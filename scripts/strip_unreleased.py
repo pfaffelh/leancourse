@@ -31,8 +31,8 @@ PLACEHOLDER = "This section is published right before the chapter is taught."
 
 # Chapters whose text is withheld on `main`, in reading order.
 WITHHELD = [
-    "Leancourse/Coursenotes/1-Lean/6-Typeclasses.lean",       # 1.6
-    "Leancourse/Coursenotes/1-Lean/7-Notation.lean",          # 1.7
+    "Leancourse/Coursenotes/1-Lean/7-FunctorsMonads.lean",    # 1.7
+    "Leancourse/Coursenotes/1-Lean/8-Notation.lean",          # 1.8
     "Leancourse/Coursenotes/2-Mathematics/1-Numbers.lean",            # 2.1
     "Leancourse/Coursenotes/2-Mathematics/2-SetsAndTypes.lean",       # 2.2
     "Leancourse/Coursenotes/2-Mathematics/3-Foundations.lean",        # 2.3
@@ -40,8 +40,7 @@ WITHHELD = [
     "Leancourse/Coursenotes/2-Mathematics/5-AlgebraicHierarchy.lean", # 2.5
     "Leancourse/Coursenotes/2-Mathematics/6-Filters.lean",            # 2.6
     "Leancourse/Coursenotes/2-Mathematics/7-Topology.lean",           # 2.7
-    "Leancourse/Coursenotes/2-Mathematics/8-MeasureTheory.lean",      # 2.8
-    "Leancourse/Coursenotes/2-Mathematics/9-Probability.lean",        # 2.9
+    "Leancourse/Coursenotes/2-Mathematics/8-Probability.lean",        # 2.8
 ]
 
 HEADING = re.compile(r"^#{1,6} ")

@@ -6,6 +6,7 @@ import Mathlib
 open Verso.Genre Manual
 open Verso.Genre.Manual.InlineLean
 open MyDef
+open scoped Filter Topology
 
 set_option pp.rawOnError true
 set_option verso.docstring.allowMissing true
@@ -70,6 +71,13 @@ This section is published right before the chapter is taught.
 # The cofinite filter
 %%%
 tag := "cofinite-filter"
+%%%
+
+This section is published right before the chapter is taught.
+
+# The neighbourhood filter `𝓝 x`
+%%%
+tag := "filter-nhds"
 %%%
 
 This section is published right before the chapter is taught.

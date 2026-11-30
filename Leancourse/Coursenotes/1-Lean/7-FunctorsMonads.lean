@@ -8,96 +8,101 @@ open Verso.Genre.Manual.InlineLean
 open MyDef
 
 set_option pp.rawOnError true
-set_option verso.docstring.allowMissing true
 
-#doc (Manual) "Measure Theory in Mathlib" =>
+#doc (Manual) "Coercions and hierarchies" =>
 %%%
 htmlSplit := .never
-tag := "measure-theory"
+tag := "functors-monads"
 %%%
 
 This section is published right before the chapter is taught.
 
-# Notation and naming conventions
+# Coercions
 %%%
-tag := "measure-notation"
-%%%
-
-This section is published right before the chapter is taught.
-
-# Sigma-algebras: MeasurableSpace
-%%%
-tag := "measurable-space"
+tag := "coercions"
 %%%
 
 This section is published right before the chapter is taught.
 
-# Measurable functions
+## `Coe`
 %%%
-tag := "measurable-functions"
-%%%
-
-This section is published right before the chapter is taught.
-
-# Measures
-%%%
-tag := "measures"
+number := false
+tag := "coe-class"
 %%%
 
 This section is published right before the chapter is taught.
 
-# The Lebesgue measure on ℝ
+## Chains of coercions
 %%%
-tag := "lebesgue-measure"
-%%%
-
-This section is published right before the chapter is taught.
-
-# A small worked computation
-%%%
-tag := "lebesgue-worked"
+number := false
+tag := "coercion-chains"
 %%%
 
 This section is published right before the chapter is taught.
 
-# Integration
+## `CoeSort`
 %%%
-tag := "integration"
-%%%
-
-This section is published right before the chapter is taught.
-
-# Convergence theorems
-%%%
-tag := "convergence-theorems"
+number := false
+tag := "coesort-class"
 %%%
 
 This section is published right before the chapter is taught.
 
-# Probability measures
+## `CoeFun`
 %%%
-tag := "probability-measures"
-%%%
-
-This section is published right before the chapter is taught.
-
-# Almost everywhere and ae-filter
-%%%
-tag := "ae-filter"
+number := false
+tag := "coefun-class"
 %%%
 
 This section is published right before the chapter is taught.
 
-# Conditional expectation
+## Pitfalls
 %%%
-tag := "conditional-expectation"
+number := false
+tag := "coercion-pitfalls"
 %%%
 
 This section is published right before the chapter is taught.
 
-# Summary of key Mathlib API for measure theory
+## Casts: from `ℕ` to `ℝ`
 %%%
-tag := "measure-api-summary"
+number := false
+tag := "nat-real-cast"
+%%%
+
+This section is published right before the chapter is taught.
+
+# Hierarchies with `extends`
+%%%
+tag := "algebraic-hierarchy"
+%%%
+
+This section is published right before the chapter is taught.
+
+# Classes from analysis
+%%%
+tag := "analysis-classes"
+%%%
+
+This section is published right before the chapter is taught.
+
+# New type, class, or structure?
+%%%
+tag := "type-or-class"
+%%%
+
+This section is published right before the chapter is taught.
+
+# Managing instances
+%%%
+tag := "managing-instances"
+%%%
+
+This section is published right before the chapter is taught.
+
+# Practical tips
+%%%
+tag := "typeclass-tips"
 %%%
 
 This section is published right before the chapter is taught.

@@ -74,7 +74,7 @@ macro_rules
   | `([$a, $as,*]) => `(List.cons $a [$as,*])
 ```
 
-`infixr` makes `::` a right-associative infix operator with binding power 67, so `1 :: 2 :: []` is `1 :: (2 :: [])`. `syntax` declares the bracket form, and `macro_rules` rewrites it, one element at a time, into `List.cons` and `List.nil` ({ref "notation"}[chapter 1.7]). So `[1, 2, 3]` is `1 :: 2 :: 3 :: []`, that is `List.cons 1 (List.cons 2 (List.cons 3 List.nil))`. Lean's own definition (`Init/Data/List/Notation.lean`) does the same, with one shortcut for lists of 64 or more elements. A function on lists has a branch for `[]` and one for `a :: l`. The pattern `_` matches anything and names nothing.
+`infixr` makes `::` a right-associative infix operator with binding power 67, so `1 :: 2 :: []` is `1 :: (2 :: [])`. `syntax` declares the bracket form, and `macro_rules` rewrites it, one element at a time, into `List.cons` and `List.nil` ({ref "syntax-macro-rules"}[chapter 1.8]). So `[1, 2, 3]` is `1 :: 2 :: 3 :: []`, that is `List.cons 1 (List.cons 2 (List.cons 3 List.nil))`. Lean's own definition (`Init/Data/List/Notation.lean`) does the same, with one shortcut for lists of 64 or more elements. A function on lists has a branch for `[]` and one for `a :: l`. The pattern `_` matches anything and names nothing.
 
 ```lean
 -- A function on Option α: extract or use a default
@@ -127,6 +127,14 @@ def loop (n : ℕ) : ℕ := loop n + 1
 ```
 
 Lean reports that the argument `n` is unchanged in the recursive call. Were the definition accepted, it would give `loop 0 = loop 0 + 1`, and subtracting `loop 0` on both sides gives `0 = 1`.
+
+For proofs the danger is more direct. A term of type `False` anywhere in the environment makes Lean inconsistent, because `False.elim` turns it into a proof of anything, and it does not matter whether that term computes: nobody runs a proof. General recursion would hand one over at once:
+
+```lean +error
+def badLoop : False := badLoop
+```
+
+Nothing about this is locally wrong. Checking `def c : T := e` asks whether `e` has type `T`, and while the body is being checked the name `c` is already in the environment with the declared type. Every step is valid; the circle is visible only from outside. A type checker will not notice it, so it has to be excluded by a separate rule, and termination is that rule. This also separates a logic from a programming language. In Haskell `undefined : a` inhabits every type, and nobody minds, because Haskell is not a logic. Read as logic, with types as propositions ({ref "curry-howard"}[chapter 1.4]), "every type is inhabited" says "every proposition is provable".
 
 The recursor `Nat.rec` of {ref "nat-intro"}[chapter 1.1] hands the step only the value at `n`, but `fib (n + 2)` needs the values at `n` and at `n + 1`. By hand, with `Nat.rec` alone, one carries the pair `(fib n, fib (n + 1))` along. Its type `ℕ × ℕ` is the type of pairs of natural numbers. In general `α × β` is a structure ({ref "structures"}[Structures]) with the two fields `fst : α` and `snd : β`; a pair is written `(a, b)`, and its fields are `p.1` and `p.2`. As for every structure, `⟨a, b⟩` works as well, but only where Lean already knows the type: `#check ⟨1, 2⟩` fails, `#check (1, 2)` gives `ℕ × ℕ`, because `(a, b)` is notation for `Prod.mk a b` alone. {ref "sigma-types"}[Chapter 1.4] treats pairs in full.
 
@@ -318,7 +326,7 @@ example : (BinTree.node .leaf 3
     (.node .leaf 4 .leaf)).sum = 7 := rfl
 ```
 
-Lean evaluates a definition in two ways. The *compiler* translates it into a program, and `#eval` runs that program. The *kernel* reduces the term with the {ref "reduction-rules"}[reduction rules], and `rfl` uses the kernel. The keyword `noncomputable` tells Lean not to compile a definition. Nothing else changes: the definition has the same type and the same value, `rfl` and all proofs work as before, and only `#eval` is unavailable. Here the keyword is needed because the compiler does not support the recursors of your own types (for `Nat` it has special support). With a `Prop`-valued motive, `BinTree.rec` is induction on trees with two induction hypotheses, one for each subtree.
+Lean evaluates a definition in two ways. The *compiler* translates it into a program, and `#eval` runs that program. The *kernel* reduces the term with the {ref "reduction-rules"}[reduction rules], and `rfl` uses the kernel. The keyword `noncomputable` tells Lean not to compile a definition. Nothing else changes: the definition has the same type and the same value, `rfl` and all proofs work as before, and only `#eval` is unavailable. Here the keyword is needed because the compiler does not support the recursors of your own types (for `Nat` it has special support). The appendix collects all reasons for the keyword ({ref "noncomputable"}[Computable and noncomputable definitions]). With a `Prop`-valued motive, `BinTree.rec` is induction on trees with two induction hypotheses, one for each subtree.
 
 # Termination by a measure
 %%%

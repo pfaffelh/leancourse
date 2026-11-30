@@ -88,3 +88,46 @@ tag := "number-casts"
 %%%
 
 This section is published right before the chapter is taught.
+
+## Which casts there are
+%%%
+number := false
+%%%
+
+This section is published right before the chapter is taught.
+
+## Where the arrow goes
+%%%
+number := false
+%%%
+
+This section is published right before the chapter is taught.
+
+## Casts and operations
+%%%
+number := false
+%%%
+
+This section is published right before the chapter is taught.
+
+## The cast tactics
+%%%
+number := false
+%%%
+
+This section is published right before the chapter is taught.
+
+## Between ℝ, ℝ≥0 and ℝ≥0∞
+%%%
+number := false
+tag := "real-nnreal-ennreal-casts"
+%%%
+
+This section is published right before the chapter is taught.
+
+## The way down
+%%%
+number := false
+%%%
+
+This section is published right before the chapter is taught.

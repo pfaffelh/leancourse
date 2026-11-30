@@ -6,6 +6,7 @@ import Mathlib
 open Verso.Genre Manual
 open Verso.Genre.Manual.InlineLean
 open MyDef
+open scoped ENNReal Topology
 
 set_option pp.rawOnError true
 set_option verso.docstring.allowMissing true
@@ -120,18 +121,10 @@ tag := "pmf-concrete"
 
 This section is published right before the chapter is taught.
 
-## Beyond PMFs: measures, expectation, independence
+## Beyond PMFs
 %%%
 number := false
 tag := "pmf-beyond"
-%%%
-
-This section is published right before the chapter is taught.
-
-## When do we still need measurability?
-%%%
-number := false
-tag := "pmf-measurability"
 %%%
 
 This section is published right before the chapter is taught.

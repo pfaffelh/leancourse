@@ -255,7 +255,7 @@ def sevenMod : (n : ℕ) → ZMod n :=
 #eval sevenMod 0    -- 7
 ```
 
-The numeral `7` in `ZMod 5` is read modulo 5, so `#eval` shows the representative `2`. How a numeral gets its meaning in a type is explained in {ref "ofnat"}[Where numerals come from].
+The numeral `7` in `ZMod 5` is read modulo 5, so `#eval` shows the representative `2`. How a numeral gets its meaning in a type is explained in chapter 1.8, {ref "ofnat"}[Where numerals come from].
 
 In terms of sets, a function `f : (x : α) → β x` chooses one element `f x ∈ β x` for every `x`. It is an element of the product $`\prod_{x \in \alpha} \beta(x)`. This is where the name Π comes from.
 
@@ -383,7 +383,7 @@ example : (⊤ : ℕ∞) = Option.none := rfl
 example : (3 : ℕ∞) = Option.some 3 := rfl
 ```
 
-The extended non-negative reals `ℝ≥0∞`, the values of a measure in {ref "measure-theory"}[Measure theory], are built the same way, as `WithTop ℝ≥0`.
+The extended non-negative reals `ℝ≥0∞`, the values of a measure, are built the same way, as `WithTop ℝ≥0`.
 
 Disjunction is an inductive type with two constructors: a proof of `P ∨ Q` is a proof of `P` or a proof of `Q`, marked by the constructor. Declared by hand:
 
@@ -603,7 +603,7 @@ example {n : ℕ} (a b : Fin n) (h : a.val = b.val) :
   cases a; cases b; cases h; rfl
 ```
 
-Mathlib calls every lemma of the form "equal if the parts are equal" `.ext`: `Fin.ext`, `Prod.ext`, `Subtype.ext`. For functions the analogous statement, `funext`, does not follow from splitting into fields; it is discussed in {ref "axiom-funext"}[Function extensionality is a theorem].
+Mathlib calls every lemma of the form "equal if the parts are equal" `.ext`: `Fin.ext`, `Prod.ext`, `Subtype.ext`. For functions the analogous statement, `funext`, does not follow from splitting into fields; it is proved in {ref "quot-funext"}[Function extensionality from `Quot.sound`] in chapter 1.4.
 
 ## Conjunction
 %%%

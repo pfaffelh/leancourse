@@ -19,62 +19,9 @@ tag := "universes-axioms"
 
 This section is published right before the chapter is taught.
 
-# Prop vs Type: proof irrelevance
-%%%
-tag := "prop-vs-type"
-%%%
-
-This section is published right before the chapter is taught.
-
-# The Calculus of Inductive Constructions
-%%%
-tag := "cic"
-%%%
-
-This section is published right before the chapter is taught.
-
 # The axioms of Lean
 %%%
 tag := "lean-axioms"
-%%%
-
-This section is published right before the chapter is taught.
-
-## Propositional extensionality (`propext`)
-%%%
-number := false
-tag := "axiom-propext"
-%%%
-
-This section is published right before the chapter is taught.
-
-## The axiom of quotients
-%%%
-number := false
-tag := "axiom-quot"
-%%%
-
-This section is published right before the chapter is taught.
-
-## The axiom of choice (`Classical.choice`)
-%%%
-number := false
-tag := "axiom-choice"
-%%%
-
-This section is published right before the chapter is taught.
-
-# What is *not* an axiom: `funext` and excluded middle
-%%%
-tag := "derived-not-axioms"
-%%%
-
-This section is published right before the chapter is taught.
-
-## Function extensionality is a theorem
-%%%
-number := false
-tag := "axiom-funext"
 %%%
 
 This section is published right before the chapter is taught.
@@ -94,48 +41,8 @@ tag := "baked-in"
 
 This section is published right before the chapter is taught.
 
-## More that the kernel bakes in
+# `partial def`: loops outside the logic
 %%%
-number := false
-tag := "baked-in-more"
-%%%
-
-This section is published right before the chapter is taught.
-
-## What this means
-%%%
-number := false
-tag := "baked-in-meaning"
-%%%
-
-This section is published right before the chapter is taught.
-
-# Why the kernel has no loops
-%%%
-tag := "termination"
-%%%
-
-This section is published right before the chapter is taught.
-
-## Recursors instead of recursion
-%%%
-number := false
-tag := "recursors-not-recursion"
-%%%
-
-This section is published right before the chapter is taught.
-
-## The second door: strict positivity
-%%%
-number := false
-tag := "strict-positivity"
-%%%
-
-This section is published right before the chapter is taught.
-
-## Non-termination is allowed, just not in proofs
-%%%
-number := false
 tag := "partial-def"
 %%%
 
@@ -191,14 +98,6 @@ This section is published right before the chapter is taught.
 %%%
 number := false
 tag := "excluded-middle"
-%%%
-
-This section is published right before the chapter is taught.
-
-## Decidability, classically
-%%%
-number := false
-tag := "decidable-classically"
 %%%
 
 This section is published right before the chapter is taught.

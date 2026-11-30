@@ -40,8 +40,28 @@ used without the other.
     {ref "type-formers"}[chapter]
   * [Rules for building types](slides/1-5-rules/) —
     {ref "rules"}[chapter]
-
-A deck appears here when its chapter is taught.
+  * [Typeclasses](slides/1-6-typeclasses/) —
+    {ref "typeclasses"}[chapter]
+  * [Coercions and hierarchies](slides/1-7-functors-monads/) —
+    {ref "functors-monads"}[chapter]
+  * [Notation and abbreviations](slides/1-8-notation/) —
+    {ref "notation"}[chapter]
+* Mathematics:
+  * [Numbers](slides/2-1-numbers/) —
+    {ref "numbers"}[chapter]
+  * [Sets and types](slides/2-2-sets-and-types/) —
+    {ref "sets-and-types"}[chapter]
+  * [Foundations: universes, axioms, well-foundedness](slides/2-3-foundations/) —
+    {ref "universes-axioms"}[chapter]
+  * [Orders and the algebraic hierarchy](slides/2-4-orders-algebra/) — one
+    lecture, chapters {ref "orders-and-lattices"}[2.4] and
+    {ref "algebraic-hierarchy-mathlib"}[2.5]
+  * [Filters in Mathlib](slides/2-6-filters/) —
+    {ref "filters"}[chapter]
+  * [Topology](slides/2-7-topology/) — {ref "topology"}[chapter],
+    for reading, no lecture
+  * [Monads and probability](slides/2-8-probability/) —
+    {ref "probability-pmf"}[chapter]
 
 Press `s` in a deck for the speaker notes, `o` for an overview of all
 slides, and `?` for the remaining keys.  Every slide carries a link in
@@ -65,7 +85,8 @@ tag := "schedule"
 Sheets are named after the chapter they belong to, so `2.6-b` is the
 second sheet on chapter 2.6. `L-a` to `L-g` are the logic block, which
 belongs to no chapter and runs alongside the first five weeks; `A-a`
-and `A-b` are the appendix, `X-a` an extra sheet. `2.0-a`, on finding
+and `A-b` are the appendix, which has no lecture of its own; `X-a`
+and `2.7-a` are extra sheets. `2.0-a`, on finding
 theorems in Mathlib, opens the mathematics part and has no chapter.
 
 Each week has two rows: the lecture on Monday presents a chapter, the
@@ -137,7 +158,7 @@ written at the start of the lab.
   + Wed 25.11.
   + Lab
   + Sheets
-  + `1.3-a`, `1.4-b`, `1.5-a`
+  + `1.3-a`, `1.4-b`
 * + 7
   + Mon 30.11.
   + Lecture
@@ -147,90 +168,93 @@ written at the start of the lab.
   + Wed 02.12.
   + Lab
   + *Test 2* ([practice tasks, PDF](static/tests/test2-practice.pdf)), then sheets
-  + `1.4-a`, `1.4-c`, `1.6-a`
+  + `1.4-a`, `1.4-c`, `1.5-a`
 * + 8
   + Mon 07.12.
   + Lecture
-  + Typeclasses: functors and monads, coercions, hierarchies; notation
-  + {ref "type-constructor-classes"}[1.6], {ref "notation"}[1.7]
+  + Typeclasses: coercions, hierarchies
+  + {ref "functors-monads"}[1.7]
 * + 8
   + Wed 09.12.
   + Lab
   + Sheets
-  + `1.6-b`, `1.6-c`, `1.7-a`
+  + `1.6-a`, `1.6-b`
 * + 9
   + Mon 14.12.
   + Lecture
-  + Numbers; sets and types
-  + {ref "numbers"}[2.1], {ref "sets-and-types"}[2.2]
+  + Notation and abbreviations
+  + {ref "notation"}[1.8]
 * + 9
   + Wed 16.12.
   + Lab
   + *Test 3*, then sheets
-  + `2.0-a`, `2.1-a`, `2.2-a`
+  + `1.7-b`
 * + 10
   + Mon 21.12.
   + Lecture
-  + Foundations: universes, axioms, well-foundedness
-  + {ref "universes-axioms"}[2.3]
+  + Numbers
+  + {ref "numbers"}[2.1]
 * + 10
   + —
   + Lab
   + No lab; sheets over the break
-  + `2.2-b`, `2.2-c`, `2.3-a`, `2.3-b`
+  + `1.8-a`, `2.0-a`, `2.1-a`
 * + 11
   + Mon 11.01.
   + Lecture
-  + Proof engineering; `conv`
-  + {ref "tactics"}[Appendix]
+  + Sets and types
+  + {ref "sets-and-types"}[2.2]
 * + 11
   + Wed 13.01.
   + Lab
   + Sheets
-  + `A-a`, `A-b`
+  + `2.2-a`, `2.2-b`, `2.2-c`
 * + 12
   + Mon 18.01.
   + Lecture
-  + Orders, the algebraic hierarchy
-  + {ref "orders-and-lattices"}[2.4], {ref "algebraic-hierarchy-mathlib"}[2.5]
+  + Foundations: universes, axioms, well-foundedness
+  + {ref "universes-axioms"}[2.3]
 * + 12
   + Wed 20.01.
   + Lab
-  + Sheets
-  + `2.4-a`, `2.5-a`
+  + Sheets; proof engineering from the {ref "tactics"}[Appendix]
+  + `2.3-a`, `2.3-b`, `A-a`, `A-b`
 * + 13
   + Mon 25.01.
   + Lecture
-  + Filters
-  + {ref "filters"}[2.6]
+  + Orders, the algebraic hierarchy
+  + {ref "orders-and-lattices"}[2.4], {ref "algebraic-hierarchy-mathlib"}[2.5]
 * + 13
   + Wed 27.01.
   + Lab
   + *Test 4*, then sheets
-  + `2.6-a`, `2.6-b`
+  + `2.4-a`, `2.5-a`
 * + 14
   + Mon 01.02.
   + Lecture
-  + Topology
-  + {ref "topology"}[2.7]
+  + Filters
+  + {ref "filters"}[2.6]
 * + 14
   + Wed 03.02.
   + Lab
   + Sheets
-  + `2.7-a`
+  + `2.6-a`, `2.6-b`
 * + 15
   + Mon 08.02.
   + Lecture
   + Monads and probability
-  + {ref "probability-pmf"}[2.9]
+  + {ref "probability-pmf"}[2.8]
 * + 15
   + Wed 10.02.
   + Lab
   + *Test 5*, then sheets
-  + `2.9-a`, `2.9-b`
+  + `2.8-a`, `2.8-b`
+* + —
+  + —
+  + Extra
+  + Topology, for reading
+  + {ref "topology"}[2.7], `2.7-a`
 :::
-
-Chapter {ref "measure-theory"}[2.8] on measure theory is not lectured. It is there to read, and `2.8-a` is an extra sheet.
 
 
 # The short tests
@@ -275,9 +299,9 @@ The course is for mathematics students.
 * *Reading formal statements.* Judging whether a formal statement says what the informal one claims ({ref "why-formalize"}[see above]).
 * *Interactive theorem proving.* A small kernel checks every logical step of a proof, and the editor reports what remains to be proved as you write ({ref "term"}[the proof state]). This is not the older use of computers in mathematics, which was to work through many cases ({ref "four-colour-episode"}[the four colour theorem]).
 * *Mathematical content.* The mathematics in the first half is deliberately easy, because explaining a proof to a computer requires understanding it first, and a proof of more than a few lines has to be planned so that the commands — {ref "tactics"}[*tactics*] — fit together. The second half goes deeper into the mathematics.
-* *Functional programming.* {ref "inductive"}[Inductive types], {ref "structures"}[structures], {ref "typeclasses"}[typeclasses] and {ref "type-constructor-classes"}[monads], needed both to use Lean and to read *Mathlib*.
+* *Functional programming.* {ref "inductive"}[Inductive types], {ref "structures"}[structures], {ref "typeclasses"}[typeclasses] and {ref "coercions"}[coercions], needed both to use Lean and to read *Mathlib*.
 * *Type theory.* Lean rests on dependent type theory: the {ref "curry-howard"}[Curry-Howard correspondence], {ref "types"}[dependent types], the {ref "type-universes"}[universe hierarchy], and {ref "lean-axioms"}[Lean's axioms].
-* *Mathematics in Mathlib.* How the library organizes {ref "orders-and-lattices"}[order theory], the {ref "algebraic-hierarchy-mathlib"}[algebraic hierarchy], {ref "filters"}[filters] (a single framework for limits), {ref "topology"}[topology], {ref "measure-theory"}[measure theory] (to read) and {ref "probability-pmf"}[discrete probability]. Textbooks rarely treat these from the point of view of formalization.
+* *Mathematics in Mathlib.* How the library organizes {ref "orders-and-lattices"}[order theory], the {ref "algebraic-hierarchy-mathlib"}[algebraic hierarchy], {ref "filters"}[filters] (a single framework for limits), {ref "topology"}[topology] and {ref "probability-pmf"}[discrete probability]. Textbooks rarely treat these from the point of view of formalization.
 * *Proof engineering.* Automation tactics, {ref "navigating-mathlib"}[searching *Mathlib*], and the {ref "common-pitfalls"}[common pitfalls] of a large formal library.
 
 # Getting Lean running
@@ -337,10 +361,10 @@ tag := "notes-layout"
 
 The notes have six parts.
 
-* *Lean and its type theory*: the natural numbers and reduction; functions, inductive types and structures; pattern matching and recursion; pairs, subtypes, propositions as types and quotients; the rules of the type theory; typeclasses; notation.
+* *Lean and its type theory*: the natural numbers and reduction; functions, inductive types and structures; pattern matching and recursion; pairs, subtypes, propositions as types and quotients; the rules of the type theory; typeclasses; coercions and hierarchies; notation.
 * *Mathematics*: numbers, sets and types, the foundations (universes, axioms, well-foundedness), then the areas of *Mathlib* listed above. Pointers into the API, not full formalizations.
 * *Appendix*: the glossary of tactics (a longer list is [here](https://github.com/haruhisa-enomoto/mathlib4-all-tactics/blob/main/all-tactics.md)), the structure of a Lean file, navigating *Mathlib*, common pitfalls, and small reference topics such as the diagnostic commands (`#print axioms`, `#find_home`, `#lint`).
-* *Projects*: seven topics for the individual formalization projects, each with a description, a sketch of an implementation, comments and references.
+* *Projects*: eight topics for the individual formalization projects, each with a description, a sketch of an implementation, comments and references.
 * *Bibliography*: the works cited throughout, with links.
 * *Organization*: what comes when, the short tests, the slides and the recordings.
 
@@ -348,6 +372,6 @@ Tactics and theory are interleaved. You usually meet a tactic in a working examp
 
 The exercises carry the course (the `Exercises` folder of the exercises repository, see below). Feedback is immediate: error messages from the elaborator, and the *proof state* in the infoview, which shows what remains to be proved at every cursor position. Start with the first sheet; the sheets explain as they go.
 
-In addition to the sheets, which run through the whole semester, you work on an individual project of about 90 hours, mostly self-chosen — an exercise from your first year, or a part of *Mathlib* you want to know; the {ref "projects"}[Projects chapter] has seven suggestions.
+In addition to the sheets, which run through the whole semester, you work on an individual project of about 90 hours, mostly self-chosen — an exercise from your first year, or a part of *Mathlib* you want to know; the {ref "projects"}[Projects chapter] has eight suggestions.
 
 Before the first lab session, get Lean running on your own machine.

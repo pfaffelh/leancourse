@@ -12,11 +12,11 @@ Deck for the chapter "Pattern matching and recursion" of part 1 (Lean
 and its type theory). It follows the chapter section by section:
 pattern matching, structural and well-founded recursion, proofs about
 recursive definitions, the recursor (with figures), `casesOn`,
-course-of-values recursion, strict positivity. It reopens the
-namespace of the deck for chapter 1.2, whose `MyNat` it uses.
+course-of-values recursion, strict positivity. It uses `MyNat` from
+the deck for chapter 1.2. Neither deck has a namespace, so that
+`#print` shows short names.
 -/
 
-namespace SlidesTypes
 #doc (Slides) "Pattern matching and recursion" =>
 
 ```css
@@ -109,7 +109,7 @@ macro_rules
   | `([$a, $as,*]) => `(List.cons $a [$as,*])
 ```
 
-`infixr` makes `::` a right-associative infix operator with binding power 67, so `1 :: 2 :: []` is `1 :: (2 :: [])`. `syntax` declares the bracket form, `macro_rules` rewrites it, one element at a time, into `List.cons` and `List.nil` (more in chapter 1.7).
+`infixr` makes `::` a right-associative infix operator with binding power 67, so `1 :: 2 :: []` is `1 :: (2 :: [])`. `syntax` declares the bracket form, `macro_rules` rewrites it, one element at a time, into `List.cons` and `List.nil` (more in chapter 1.8).
 
 # Functions on lists
 
@@ -142,6 +142,20 @@ example : fib 3 = 2 := rfl
 - `n + 2` is `succ (succ n)`; its parts are `succ n = n + 1` and `n`. Both calls are structural.
 - `fib` computes by ι: `fib 3 ⟶ fib 1 + fib 2 ⟶ 1 + (fib 0 + fib 1) ⟶ 1 + (0 + 1)`.
 - `def loop (n : ℕ) : ℕ := loop n + 1` is rejected. It would give `loop 0 = loop 0 + 1`; subtract `loop 0`: `0 = 1`.
+
+# A loop would prove `False`
+
+```lean +error -panel -stretch
+def badLoop : False := badLoop
+```
+
+- One term of type `False` gives every statement, by `False.elim`. Whether it computes does not matter: nobody runs a proof.
+- While the body is checked, `badLoop` is already in the environment with type `False`. Every step is locally valid; the circle is visible only from outside.
+- In Haskell, `undefined : a` inhabits every type. Read as logic, every proposition would be provable.
+
+:::class "key"
+Termination is the rule that keeps a logic consistent; a programming language can do without it.
+:::
 
 # Two values back
 
@@ -381,7 +395,7 @@ Read in sets, the declared type `X` satisfies `X = F(X)`:
 - With `X → Bool` instead: `X` would contain its power set. Cantor.
 
 :::class "key"
-Proved for inductive types: Aczel 1977, Dybjer 1991; for the CIC: Werner 1997; for Lean, checked in Lean: Con-Leche (Breitner).
+Proved for inductive types: Aczel 1977, Dybjer 1991; for the CIC: Werner 1997.
 :::
 
 # Summary

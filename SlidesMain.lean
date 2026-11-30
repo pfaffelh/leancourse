@@ -111,16 +111,7 @@ def main (args : List String) : IO UInt32 := do
       ("1-3-pattern-matching-recursion", fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«1-3-PatternMatchingRecursion»)),
       ("1-4-pairs-subtypes-quotients", fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«1-4-PairsSubtypesQuotients»)),
       ("1-5-rules",           fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«1-5-Rules»)),
-      ("1-6-typeclasses",     fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«1-6-Typeclasses»)),
-      ("1-7-functors-monads", fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«1-7-FunctorsMonads»)),
-      ("1-8-notation",        fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«1-8-Notation»)),
-      ("2-1-numbers",         fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«2-1-Numbers»)),
-      ("2-2-sets-and-types",  fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«2-2-SetsAndTypes»)),
-      ("2-3-foundations",     fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«2-3-Foundations»)),
-      ("2-4-orders-algebra",  fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«2-4-OrdersAlgebra»)),
-      ("2-6-filters",         fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«2-6-Filters»)),
-      ("2-7-topology",        fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«2-7-Topology»)),
-      ("2-8-probability",     fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«2-8-Probability»)) ]
+      ("1-6-typeclasses",     fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«1-6-Typeclasses»)) ]
   let mut code : UInt32 := 0
   for (name, run) in decks do
     IO.println s!"slides: {name}"

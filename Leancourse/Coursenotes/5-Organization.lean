@@ -42,26 +42,8 @@ used without the other.
     {ref "rules"}[chapter]
   * [Typeclasses](slides/1-6-typeclasses/) —
     {ref "typeclasses"}[chapter]
-  * [Coercions and hierarchies](slides/1-7-functors-monads/) —
-    {ref "functors-monads"}[chapter]
-  * [Notation and abbreviations](slides/1-8-notation/) —
-    {ref "notation"}[chapter]
-* Mathematics:
-  * [Numbers](slides/2-1-numbers/) —
-    {ref "numbers"}[chapter]
-  * [Sets and types](slides/2-2-sets-and-types/) —
-    {ref "sets-and-types"}[chapter]
-  * [Foundations: universes, axioms, well-foundedness](slides/2-3-foundations/) —
-    {ref "universes-axioms"}[chapter]
-  * [Orders and the algebraic hierarchy](slides/2-4-orders-algebra/) — one
-    lecture, chapters {ref "orders-and-lattices"}[2.4] and
-    {ref "algebraic-hierarchy-mathlib"}[2.5]
-  * [Filters in Mathlib](slides/2-6-filters/) —
-    {ref "filters"}[chapter]
-  * [Topology](slides/2-7-topology/) — {ref "topology"}[chapter],
-    for reading, no lecture
-  * [Monads and probability](slides/2-8-probability/) —
-    {ref "probability-pmf"}[chapter]
+
+A deck appears here when its chapter is taught.
 
 Press `s` in a deck for the speaker notes, `o` for an overview of all
 slides, and `?` for the remaining keys.  Every slide carries a link in

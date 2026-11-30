@@ -3496,3 +3496,19 @@ gleichen Namens im Deck 1-3, mit Con-Leche in der Schlusszeile.
   `push_cast` laesst dabei `↑n + 1 = ↑n + 1` offen (zwei verschiedene
   `1`), `push_cast; ring` schliesst es. `ring` allein scheitert an
   `((n + 1 : ℕ) : ℝ) ^ 2`.
+
+## 2026-11-30 -- Decks werden kapitelweise freigegeben
+
+- **Korrektur zum Eintrag vom 22.10.** ("Slides vollstaendig"): auf
+  `main` baut `SlidesMain.lean` nur die Decks der freigegebenen
+  Kapitel, und die Organization-Seite listet nur diese ("A deck
+  appears here when its chapter is taught"). Die Deck-Quelldateien
+  duerfen auf `main` liegen; online geht nur, was in der `decks`-Liste
+  steht.
+- Bei der Freigabe fuer W7 wurde `SlidesMain.lean` samt
+  Organization-Seite aus `preparation` uebernommen; damit waren die
+  Decks 1-7, 1-8 und 2-x kurz online. Zurueckgenommen in `60115c8`
+  (main): Liste bis 1-6.
+- **Bei jeder Freigabe** `SlidesMain.lean` und die Deckliste in
+  `5-Organization.lean` auf `main` nicht aus `preparation` holen,
+  sondern nur die Decks der freigegebenen Kapitel ergaenzen.

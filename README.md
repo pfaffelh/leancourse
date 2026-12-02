@@ -26,7 +26,11 @@ in the introduction of the course notes.
   A sheet full of `sorry` type-checks happily, so the export check
   cannot catch a broken or mis-scaffolded exercise; this tree can.
   Not teaching material, never exported. Verify with
-  `scripts/check_solvable.sh`. These are the former
+  `scripts/check_solvable.sh`. The witnesses are worked proofs, so
+  they exist only in the instructor's working branch, not on the
+  public branch `main`. On `main` the script ships without them, and
+  run without arguments it stops with `No .lean files to check.`
+  (exit status 1). These are the former
   `Exercises/Solutions/`; model solutions for students are no longer
   maintained (see `Leancourse/Checks/README.md`).
 - `.github/workflows/deploy.yml` — builds and deploys the site.

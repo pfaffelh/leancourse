@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# (witness) 1.7-b -- Coercions
+# (witness) 1.7-a -- Coercions
 
 *Notes chapter 1.7, week 9.*
 -/

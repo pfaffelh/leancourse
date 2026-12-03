@@ -42,8 +42,8 @@ used without the other.
     {ref "rules"}[chapter]
   * [Typeclasses](slides/1-6-typeclasses/) —
     {ref "typeclasses"}[chapter]
-  * [Coercions and hierarchies](slides/1-7-functors-monads/) —
-    {ref "functors-monads"}[chapter]
+  * [Coercions and hierarchies](slides/1-7-coercions-hierarchies/) —
+    {ref "coercions-hierarchies"}[chapter]
   * [Notation and abbreviations](slides/1-8-notation/) —
     {ref "notation"}[chapter]
 * Mathematics:
@@ -173,7 +173,7 @@ written at the start of the lab.
   + Mon 07.12.
   + Lecture
   + Typeclasses: coercions, hierarchies
-  + {ref "functors-monads"}[1.7]
+  + {ref "coercions-hierarchies"}[1.7]
 * + 8
   + Wed 09.12.
   + Lab
@@ -188,7 +188,7 @@ written at the start of the lab.
   + Wed 16.12.
   + Lab
   + *Test 3*, then sheets
-  + `1.7-b`
+  + `1.7-a`
 * + 10
   + Mon 21.12.
   + Lecture

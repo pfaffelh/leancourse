@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# 1.7-b -- Coercions
+# 1.7-a -- Coercions
 
 *Notes chapter 1.7, week 9.*
 

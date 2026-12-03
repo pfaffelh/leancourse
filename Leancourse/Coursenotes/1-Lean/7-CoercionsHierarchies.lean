@@ -12,12 +12,12 @@ set_option pp.rawOnError true
 #doc (Manual) "Coercions and hierarchies" =>
 %%%
 htmlSplit := .never
-tag := "functors-monads"
+tag := "coercions-hierarchies"
 %%%
 
 This chapter continues {ref "typeclasses"}[chapter 1.6] with two uses of typeclasses: coercions, which convert terms between types, and hierarchies of classes built with `extends`, with examples from algebra and analysis.
 
-The [slides](slides/1-7-functors-monads/) for this chapter follow it section by section.
+The [slides](slides/1-7-coercions-hierarchies/) for this chapter follow it section by section.
 
 # Coercions
 %%%

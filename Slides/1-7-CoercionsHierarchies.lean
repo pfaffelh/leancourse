@@ -14,7 +14,7 @@ managing instances. It continues chapter 1.6, deck
 `1-6-Typeclasses`.
 -/
 
-namespace SlidesFunctorsMonads
+namespace SlidesCoercionsHierarchies
 #doc (Slides) "Coercions and hierarchies" =>
 
 ```css

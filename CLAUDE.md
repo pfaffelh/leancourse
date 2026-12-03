@@ -3512,3 +3512,19 @@ gleichen Namens im Deck 1-3, mit Con-Leche in der Schlusszeile.
 - **Bei jeder Freigabe** `SlidesMain.lean` und die Deckliste in
   `5-Organization.lean` auf `main` nicht aus `preparation` holen,
   sondern nur die Decks der freigegebenen Kapitel ergaenzen.
+
+## 2026-12-03 -- 1.7 heisst auch in den Dateinamen *Coercions and hierarchies*
+
+- `git mv`: Kapitel `1-Lean/7-FunctorsMonads.lean` ->
+  `7-CoercionsHierarchies.lean`, Deck `Slides/1-7-FunctorsMonads.lean`
+  -> `1-7-CoercionsHierarchies.lean` (namespace
+  `SlidesCoercionsHierarchies`), Tag `functors-monads` ->
+  `coercions-hierarchies`. **Deck-URL jetzt
+  `slides/1-7-coercions-hierarchies/`**; vorher nur in der Vorschau
+  online, also kein oeffentlicher Link gebrochen.
+- Blatt `1.7-b` -> `1.7-a` (`7-a-Coercions`, Zeuge mit), weil es seit
+  dem Streichen des Monaden-Blatts kein `1.7-a` mehr gab. Organization,
+  `plan.md` (Wochentabelle), `Checks/README.md`, `WITHHELD` nachgezogen.
+- Die uebrigen Kapitel-, Deck- und Blattnamen passen zu ihren Titeln.
+  Uebrig bleibt nur der `#doc`-Titel von `1-Lean/1-Nat.lean`
+  ("Introduction"); das ist kein Dateiname und betrifft `main`.

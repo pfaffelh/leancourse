@@ -30,6 +30,25 @@ namespace SlidesFunctorsMonads
 
 Lean and its type theory — chapter 7
 
+# Example: from `Bool` to `ℕ`
+
+Without an instance:
+
+```lean +error -stretch
+example (b : Bool) : ℕ := b + 1
+```
+
+With an instance:
+
+```lean -panel -stretch
+local instance : Coe Bool ℕ where
+  coe
+    | false => 0
+    | true => 1
+#check fun (b : Bool) => (b + 1 : ℕ)
+```
+
+
 # Coercions
 
 Every term has exactly one type. A `b : Bool` is not a natural number, a set is not a type, a structure is not a function. Where Lean expects one of these, it stops. A coercion class tells Lean what to insert instead:
@@ -43,7 +62,7 @@ Every term has exactly one type. A `b : Bool` is not a natural number, a set is 
 *
   * a term of type `ℕ`
   * `b + 1`, `b : Bool`
-  * `b.toNat + 1`
+  * `(match b with …) + 1`
   * `Coe`
 *
   * a type
@@ -52,7 +71,7 @@ Every term has exactly one type. A `b : Bool` is not a natural number, a set is 
   * `CoeSort`
 *
   * a function
-  * `f 3`, `f : ℕ →+ ℕ`
+  * `f 3`, `f` a structure with a field `toFun : ℕ → ℕ`
   * `f.toFun 3`
   * `CoeFun`
 :::
@@ -60,26 +79,6 @@ Every term has exactly one type. A `b : Bool` is not a natural number, a set is 
 :::class "key"
 The term contains the function of the instance, not `Coe.coe`: `Nat.cast n`, `x.val`, `Set.Elem s`, `DFunLike.coe f`. Lean shows them as `↑n`, `↑x`, `↥s`, `⇑f`.
 :::
-
-# Example: from `Bool` to `ℕ`
-
-Without an instance:
-
-```
-#check fun (b : Bool) => (b + 1 : ℕ)
--- error: Type mismatch: b + 1 has type Bool
---   but is expected to have type ℕ
-```
-
-With an instance:
-
-```lean -panel -stretch
-local instance : Coe Bool ℕ := ⟨Bool.toNat⟩
-#check fun (b : Bool) => (b + 1 : ℕ)
-```
-
-- Lean wants `ℕ`, finds `Coe Bool ℕ` and inserts `Bool.toNat`
-- `false` becomes `0`, `true` becomes `1`
 
 # `Coe`: a term of another type
 

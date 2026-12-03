@@ -24,6 +24,8 @@ namespace SlidesFunctorsMonads
 .reveal section table th,
 .reveal section table td { padding: 0.18em 0.9em; }
 .reveal section li { font-size: 0.8em; }
+.reveal section .nowrap code, .reveal section table.nowrap code { white-space: nowrap; }
+.reveal section .errmsg pre, .reveal section pre.errmsg { color: #c0392b; box-shadow: none; margin-top: 0; }
 ```
 
 # Coercions and hierarchies
@@ -34,9 +36,16 @@ Lean and its type theory — chapter 7
 
 Without an instance:
 
-```lean +error -stretch
+```lean +error -panel -stretch
 example (b : Bool) : ℕ := b + 1
 ```
+
+:::class "errmsg"
+```
+Type mismatch: b + 1 has type Bool
+  but is expected to have type ℕ
+```
+:::
 
 With an instance:
 
@@ -45,36 +54,39 @@ local instance : Coe Bool ℕ where
   coe
     | false => 0
     | true => 1
-#check fun (b : Bool) => (b + 1 : ℕ)
+example (b : Bool) : ℕ := b + 1
+#eval (true + 1 : ℕ)
 ```
 
 
 # Coercions
 
-Every term has exactly one type. A `b : Bool` is not a natural number, a set is not a type, a structure is not a function. Where Lean expects one of these, it stops. A coercion class tells Lean what to insert instead:
+Every term has exactly one type: `b : Bool` is not a natural number, a set is not a type, a structure `F` with a field `toFun : ℕ → ℕ` is not a function. A coercion class tells Lean what to insert instead:
 
+::::class "nowrap"
 :::table +colHeaders
 *
   * Lean expects
   * we write
   * Lean inserts
-  * class
+  * instance
 *
   * a term of type `ℕ`
   * `b + 1`, `b : Bool`
   * `(match b with …) + 1`
-  * `Coe`
+  * `instance : Coe Bool ℕ := …`
 *
   * a type
   * `x : s`, `s : Set ℕ`
   * `x : {x // x ∈ s}`
-  * `CoeSort`
+  * `instance : CoeSort (Set ℕ) Type := …`
 *
   * a function
-  * `f 3`, `f` a structure with a field `toFun : ℕ → ℕ`
+  * `f 3`, `f : F`
   * `f.toFun 3`
-  * `CoeFun`
+  * `instance : CoeFun F (fun _ => ℕ → ℕ) := …`
 :::
+::::
 
 :::class "key"
 The term contains the function of the instance, not `Coe.coe`: `Nat.cast n`, `x.val`, `Set.Elem s`, `DFunLike.coe f`. Lean shows them as `↑n`, `↑x`, `↥s`, `⇑f`.
@@ -106,8 +118,9 @@ class Coe     (α : semiOutParam (Sort u)) (β : Sort v)
 class CoeTail (α : semiOutParam (Sort u)) (β : Sort v)
 class CoeOut  (α : Sort u) (β : semiOutParam (Sort v))
 class CoeHead (α : Sort u) (β : semiOutParam (Sort v))
--- each with the one field  coe : α → β
 ```
+
+Each has the one field `coe : α → β`. From the source type to the target type, Lean builds a chain `CoeHead? CoeOut* Coe* CoeTail?`:
 
 :::table +colHeaders
 *
@@ -115,30 +128,26 @@ class CoeHead (α : Sort u) (β : semiOutParam (Sort v))
   * how often in a chain
   * example
 *
-  * `Coe`
-  * any number
-  * your own types
+  * `CoeHead`
+  * once, at the start
+  * rare
 *
   * `CoeOut`
   * any number
   * `subtypeCoe : CoeOut (Subtype p) α`
 *
+  * `Coe`
+  * any number
+  * your own types
+*
   * `CoeTail`
   * once, at the end
   * `[NatCast R] → CoeTail ℕ R`
-*
-  * `CoeHead`
-  * once, at the start
-  * rare
-*
-  * `CoeDep`
-  * alone
-  * `[Decidable p] → CoeDep Prop p Bool`
 :::
 
 # Chains of coercions
 
-Lean searches the class `CoeT α x β`: a chain `CoeHead? CoeOut* Coe* CoeTail?`, or one `CoeDep`.
+A chain with two steps:
 
 ```lean -panel -stretch
 #check fun (p : PosNat) => (p : ℤ)
@@ -175,6 +184,8 @@ instance {α : Type} : Coe α ℕ := ⟨fun _ => 0⟩
 
 # `CoeDep`
 
+A proposition `p` becomes a `Bool` by `decide p`, but only if `p` is decidable. An instance `Coe Prop Bool` would have to convert every proposition. `CoeDep` has the term `p` itself as a parameter, so its instance can require `[Decidable p]`.
+
 ```
 class CoeDep (α : Sort u) (x : α) (β : Sort v) where
   coe : β
@@ -182,11 +193,25 @@ instance decPropToBool (p : Prop) [Decidable p] :
     CoeDep Prop p Bool := ⟨decide p⟩
 ```
 
-```lean -panel -stretch
+- `coe : β` takes no argument: the term is already the parameter `x`
+- a `CoeDep` is used alone, never inside a chain
+
+# `CoeDep`: decidable or not
+
+```lean +error -panel -stretch
 #check fun (n : ℕ) => (n < 5 : Bool)
+example (p : Prop) : Bool := p
 ```
 
-- whether there is an instance depends on the term `x`, not only on its type: a `Prop` becomes a `Bool` only if it is decidable, so the instance needs `p` itself
+:::class "errmsg"
+```
+Type mismatch: p has type Prop
+  but is expected to have type Bool
+```
+:::
+
+- `n < 5` is decidable, so Lean inserts `decide (n < 5)`
+- for an arbitrary `p` there is no `Decidable p`, so there is no coercion
 
 # `CoeSort`: a type
 

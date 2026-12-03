@@ -32,30 +32,54 @@ Lean and its type theory — chapter 7
 
 # Coercions
 
-A coercion: a conversion Lean inserts when a term of type `α` stands where `β` is expected. Lean finds an instance of a coercion class and inserts its function.
+Every term has exactly one type. A `b : Bool` is not a natural number, a set is not a type, a structure is not a function. Where Lean expects one of these, it stops. A coercion class tells Lean what to insert instead:
 
 :::table +colHeaders
 *
-  * Class
-  * Converts a term into ...
-  * Example
+  * Lean expects
+  * we write
+  * Lean inserts
+  * class
 *
-  * `Coe` and variants
-  * a term of another type
-  * `ℕ → ℤ`; subtype into base type
+  * a term of type `ℕ`
+  * `b + 1`, `b : Bool`
+  * `b.toNat + 1`
+  * `Coe`
 *
-  * `CoeSort`
   * a type
-  * a set as a type; `b : Bool` as the type `b = true`
+  * `x : s`, `s : Set ℕ`
+  * `x : {x // x ∈ s}`
+  * `CoeSort`
 *
-  * `CoeFun`
   * a function
-  * a bundled morphism applied as `f x`
+  * `f 3`, `f : ℕ →+ ℕ`
+  * `f.toFun 3`
+  * `CoeFun`
 :::
 
 :::class "key"
 The term contains the function of the instance, not `Coe.coe`: `Nat.cast n`, `x.val`, `Set.Elem s`, `DFunLike.coe f`. Lean shows them as `↑n`, `↑x`, `↥s`, `⇑f`.
 :::
+
+# Example: from `Bool` to `ℕ`
+
+Without an instance:
+
+```
+#check fun (b : Bool) => (b + 1 : ℕ)
+-- error: Type mismatch: b + 1 has type Bool
+--   but is expected to have type ℕ
+```
+
+With an instance:
+
+```lean -panel -stretch
+local instance : Coe Bool ℕ := ⟨Bool.toNat⟩
+#check fun (b : Bool) => (b + 1 : ℕ)
+```
+
+- Lean wants `ℕ`, finds `Coe Bool ℕ` and inserts `Bool.toNat`
+- `false` becomes `0`, `true` becomes `1`
 
 # `Coe`: a term of another type
 

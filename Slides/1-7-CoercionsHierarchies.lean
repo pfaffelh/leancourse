@@ -14,7 +14,7 @@ managing instances. It continues chapter 1.6, deck
 `1-6-Typeclasses`.
 -/
 
-namespace SlidesFunctorsMonads
+namespace SlidesCoercionsHierarchies
 #doc (Slides) "Coercions and hierarchies" =>
 
 ```css
@@ -24,34 +24,69 @@ namespace SlidesFunctorsMonads
 .reveal section table th,
 .reveal section table td { padding: 0.18em 0.9em; }
 .reveal section li { font-size: 0.8em; }
+.reveal section .nowrap code, .reveal section table.nowrap code { white-space: nowrap; }
+.reveal section .errmsg pre, .reveal section pre.errmsg { color: #c0392b; box-shadow: none; margin-top: 0; }
 ```
 
 # Coercions and hierarchies
 
 Lean and its type theory — chapter 7
 
+# Example: from `Bool` to `ℕ`
+
+Without an instance:
+
+```lean +error -panel -stretch
+example (b : Bool) : ℕ := b + 1
+```
+
+:::class "errmsg"
+```
+Type mismatch: b + 1 has type Bool
+  but is expected to have type ℕ
+```
+:::
+
+With an instance:
+
+```lean -panel -stretch
+local instance : Coe Bool ℕ where
+  coe
+    | false => 0
+    | true => 1
+example (b : Bool) : ℕ := b + 1
+#eval (true + 1 : ℕ)
+```
+
+
 # Coercions
 
-A coercion: a conversion Lean inserts when a term of type `α` stands where `β` is expected. Lean finds an instance of a coercion class and inserts its function.
+Every term has exactly one type: `b : Bool` is not a natural number, a set is not a type, a structure `F` with a field `toFun : ℕ → ℕ` is not a function. A coercion class tells Lean what to insert instead:
 
+::::class "nowrap"
 :::table +colHeaders
 *
-  * Class
-  * Converts a term into ...
-  * Example
+  * Lean expects
+  * we write
+  * Lean inserts
+  * instance
 *
-  * `Coe` and variants
-  * a term of another type
-  * `ℕ → ℤ`; subtype into base type
+  * a term of type `ℕ`
+  * `b + 1`, `b : Bool`
+  * `(match b with …) + 1`
+  * `instance : Coe Bool ℕ := …`
 *
-  * `CoeSort`
   * a type
-  * a set as a type; `b : Bool` as the type `b = true`
+  * `x : s`, `s : Set ℕ`
+  * `x : {x // x ∈ s}`
+  * `instance : CoeSort (Set ℕ) Type := …`
 *
-  * `CoeFun`
   * a function
-  * a bundled morphism applied as `f x`
+  * `f 3`, `f : F`
+  * `f.toFun 3`
+  * `instance : CoeFun F (fun _ => ℕ → ℕ) := …`
 :::
+::::
 
 :::class "key"
 The term contains the function of the instance, not `Coe.coe`: `Nat.cast n`, `x.val`, `Set.Elem s`, `DFunLike.coe f`. Lean shows them as `↑n`, `↑x`, `↥s`, `⇑f`.
@@ -83,8 +118,9 @@ class Coe     (α : semiOutParam (Sort u)) (β : Sort v)
 class CoeTail (α : semiOutParam (Sort u)) (β : Sort v)
 class CoeOut  (α : Sort u) (β : semiOutParam (Sort v))
 class CoeHead (α : Sort u) (β : semiOutParam (Sort v))
--- each with the one field  coe : α → β
 ```
+
+Each has the one field `coe : α → β`. From the source type to the target type, Lean builds a chain `CoeHead? CoeOut* Coe* CoeTail?`:
 
 :::table +colHeaders
 *
@@ -92,30 +128,26 @@ class CoeHead (α : Sort u) (β : semiOutParam (Sort v))
   * how often in a chain
   * example
 *
-  * `Coe`
-  * any number
-  * your own types
+  * `CoeHead`
+  * once, at the start
+  * rare
 *
   * `CoeOut`
   * any number
   * `subtypeCoe : CoeOut (Subtype p) α`
 *
+  * `Coe`
+  * any number
+  * your own types
+*
   * `CoeTail`
   * once, at the end
   * `[NatCast R] → CoeTail ℕ R`
-*
-  * `CoeHead`
-  * once, at the start
-  * rare
-*
-  * `CoeDep`
-  * alone
-  * `[Decidable p] → CoeDep Prop p Bool`
 :::
 
 # Chains of coercions
 
-Lean searches the class `CoeT α x β`: a chain `CoeHead? CoeOut* Coe* CoeTail?`, or one `CoeDep`.
+A chain with two steps:
 
 ```lean -panel -stretch
 #check fun (p : PosNat) => (p : ℤ)
@@ -123,18 +155,6 @@ Lean searches the class `CoeT α x β`: a chain `CoeHead? CoeOut* Coe* CoeTail?`
 
 - `PosNat → ℕ` by `Coe`, then `ℕ → ℤ` by `CoeTail` (from `NatCast ℤ`, chapter 2.1)
 - `CoeTail ℕ R` for every `R` with `NatCast R`: applied twice it would loop, so it may only end a chain
-
-# `semiOutParam`
-
-```
-class CoeTail (α : semiOutParam (Sort u)) (β : Sort v)
-instance [CoeTail β γ] [CoeHTC α β] : CoeHTCT α γ
-```
-
-- the instance builds chains (Lean's core, `Init/Coe.lean`); for `PosNat → ℤ` the middle type `β` is unknown
-- normally the search refuses a subgoal with an unknown argument
-- `semiOutParam` allows `CoeTail ?β ℤ`: each instance supplies its `β`; from `NatCast ℤ` comes `β = ℕ`, then `Coe PosNat ℕ`
-- so `Coe`, `CoeTail` are found backwards from the target, `CoeOut`, `CoeHead` forwards from the source
 
 # The condition of `semiOutParam`
 
@@ -147,10 +167,13 @@ instance {α : Type} : Coe α ℕ := ⟨fun _ => 0⟩
 --   Coe ?α ℕ
 ```
 
+- `semiOutParam`: the search may look for it, every instance must fix it
 - `outParam` (1.6): always found by the search, as `γ` in `HMul α β γ`
 - `semiOutParam`: given, as in `Coe PosNat ℕ`, or found, as in `CoeTail ?β ℤ`
 
 # `CoeDep`
+
+A proposition `p` becomes a `Bool` by `decide p`, but only if `p` is decidable. An instance `Coe Prop Bool` would have to convert every proposition. `CoeDep` has the term `p` itself as a parameter, so its instance can require `[Decidable p]`.
 
 ```
 class CoeDep (α : Sort u) (x : α) (β : Sort v) where
@@ -159,11 +182,25 @@ instance decPropToBool (p : Prop) [Decidable p] :
     CoeDep Prop p Bool := ⟨decide p⟩
 ```
 
-```lean -panel -stretch
+- `coe : β` takes no argument: the term is already the parameter `x`
+- a `CoeDep` is used alone, never inside a chain
+
+# `CoeDep`: decidable or not
+
+```lean +error -panel -stretch
 #check fun (n : ℕ) => (n < 5 : Bool)
+example (p : Prop) : Bool := p
 ```
 
-- whether there is an instance depends on the term `x`, not only on its type: a `Prop` becomes a `Bool` only if it is decidable, so the instance needs `p` itself
+:::class "errmsg"
+```
+Type mismatch: p has type Prop
+  but is expected to have type Bool
+```
+:::
+
+- `n < 5` is decidable, so Lean inserts `decide (n < 5)`
+- for an arbitrary `p` there is no `Decidable p`, so there is no coercion
 
 # `CoeSort`: a type
 
@@ -210,19 +247,19 @@ example : (⟨3, 1⟩ : AffineFn) 2 = 7 := by
 # Bundled maps
 
 - `f : ℕ →+ ℕ` is a structure: a function and the proofs that it preserves `0` and `+`
-- `f n` works through the class `DFunLike` (Mathlib); `coe_injective`: a map is determined by its function
+- `f n` works through the class `DFunLike` (Mathlib, definition below); `coe_injective`: a map is determined by its function
 
+```lean -panel -stretch
+example (f : ℕ →+ ℕ) (n : ℕ) : f n = DFunLike.coe f n := rfl
 ```
+
+```lean -panel -stretch
 class DFunLike (F : Sort*) (α : outParam (Sort*))
     (β : outParam (α → Sort*)) where
   coe : F → (a : α) → β a
   coe_injective : Function.Injective coe
 instance DFunLike.toCoeFun [DFunLike F α β] :
     CoeFun F (fun _ => (a : α) → β a) := ⟨DFunLike.coe⟩
-```
-
-```lean -panel -stretch
-example (f : ℕ →+ ℕ) (n : ℕ) : f n = DFunLike.coe f n := rfl
 ```
 
 :::class "key"
@@ -325,6 +362,23 @@ class TopologicalSpace (X : Type u) where
 - `[TopologicalSpace X]` reads "`X` with a topology"; the instance fixes which one
 - open sets, continuity, limits: chapters 2.6 and 2.7
 
+# `UniformSpace`
+
+```
+class UniformSpace (α : Type u)
+    extends TopologicalSpace α where
+  uniformity : Filter (α × α)
+  symm : Tendsto Prod.swap uniformity uniformity
+  comp : (uniformity.lift' fun s => s ○ s) ≤ uniformity
+  nhds_eq_comap_uniformity (x : α) :
+    𝓝 x = comap (Prod.mk x) uniformity
+```
+
+- `uniformity`: which pairs `(x, y)` count as close; for a metric, generated by the sets `{(x, y) | dist x y < ε}`, `ε > 0`
+- the last field fixes the topology: `y` is near `x` if `(x, y)` is close
+- a topology alone does not say when two pairs are equally close; uniform continuity and Cauchy sequences need this
+- `Filter`: chapter 2.6
+
 # `MetricSpace`
 
 ```
@@ -423,7 +477,7 @@ A class is for what follows from the type alone. `Continuous f` depends on the t
 *
   * many at once on one type
   * `structure`, objects are terms
-  * `Filter α`, `Subgroup G`, `Measure α`
+  * `ℕ →+ ℕ`, `Subgroup G`
 *
   * same elements, second structure
   * type synonym, own instance
@@ -438,16 +492,18 @@ A class is for what follows from the type alone. `Continuous f` depends on the t
 The question: how many such structures are needed on the same type at the same time?
 :::
 
-# `Filter` is a structure
+# Maps are structures
 
 ```lean -panel -stretch
-#check (Filter.atTop : Filter ℕ)
-#check (Filter.cofinite : Filter ℕ)
+#check (AddMonoidHom.id ℕ : ℕ →+ ℕ)
+#check (AddMonoidHom.mulLeft 2 : ℕ →+ ℕ)
+example (f g : ℕ →+ ℕ) (n : ℕ) :
+    (f + g) n = f n + g n := rfl
 example : (⊥ : TopologicalSpace ℕ) ≤ ⊤ := bot_le
 ```
 
-- several filters on `ℕ` at once; `Tendsto u atTop (𝓝 x)` uses two
-- a class would mean: the type determines the filter
+- many additive maps `ℕ → ℕ` at once; `f + g` uses two
+- a class would mean: the type determines the map
 - `TopologicalSpace` is a class, since a type usually has one topology; to compare topologies, the class is an ordinary type
 - a second instance on the same elements needs a type synonym: `Lex α` (1.6), `αᵒᵈ`
 
@@ -465,4 +521,4 @@ example : (⊥ : TopologicalSpace ℕ) ≤ ⊤ := bot_le
 - coercions are instances of `Coe`, `CoeSort`, `CoeFun`
 - the algebraic hierarchy is a chain of `extends`
 - `TopologicalSpace`, `MetricSpace`: classes with data; `CompleteSpace`: a class in `Prop`; `Continuous`: no class
-- class if the type determines the structure; `structure` if many are needed at once (`Filter`)
+- class if the type determines the structure; `structure` if many are needed at once (`ℕ →+ ℕ`)

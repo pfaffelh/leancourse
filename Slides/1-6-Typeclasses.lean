@@ -9,7 +9,7 @@ set_option pp.rawOnError true
 /-
 Deck for the chapter "Typeclasses" (part "Lean and its type theory"),
 up to `Decidable` and the `classical` tactic. The next chapter, with
-its own deck `1-7-FunctorsMonads`, continues with coercions and
+its own deck `1-7-CoercionsHierarchies`, continues with coercions and
 hierarchies. Small sections are merged (square brackets
 with `@`).
 -/

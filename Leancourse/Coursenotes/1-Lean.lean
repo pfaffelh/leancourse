@@ -6,7 +6,7 @@ import «Leancourse».Coursenotes.«1-Lean».«3-PatternMatchingRecursion»
 import «Leancourse».Coursenotes.«1-Lean».«4-PairsSubtypesQuotients»
 import «Leancourse».Coursenotes.«1-Lean».«5-Rules»
 import «Leancourse».Coursenotes.«1-Lean».«6-Typeclasses»
-import «Leancourse».Coursenotes.«1-Lean».«7-FunctorsMonads»
+import «Leancourse».Coursenotes.«1-Lean».«7-CoercionsHierarchies»
 import «Leancourse».Coursenotes.«1-Lean».«8-Notation»
 
 open Verso.Genre Manual
@@ -44,6 +44,6 @@ and well-foundedness, are treated in the *Mathematics* part.)
 
 {include 0  «Leancourse».Coursenotes.«1-Lean».«6-Typeclasses»}
 
-{include 0  «Leancourse».Coursenotes.«1-Lean».«7-FunctorsMonads»}
+{include 0  «Leancourse».Coursenotes.«1-Lean».«7-CoercionsHierarchies»}
 
 {include 0  «Leancourse».Coursenotes.«1-Lean».«8-Notation»}

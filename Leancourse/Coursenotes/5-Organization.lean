@@ -42,6 +42,8 @@ used without the other.
     {ref "rules"}[chapter]
   * [Typeclasses](slides/1-6-typeclasses/) —
     {ref "typeclasses"}[chapter]
+  * [Coercions and hierarchies](slides/1-7-coercions-hierarchies/) —
+    {ref "coercions-hierarchies"}[chapter]
 
 A deck appears here when its chapter is taught.
 
@@ -155,7 +157,7 @@ written at the start of the lab.
   + Mon 07.12.
   + Lecture
   + Typeclasses: coercions, hierarchies
-  + {ref "functors-monads"}[1.7]
+  + {ref "coercions-hierarchies"}[1.7]
 * + 8
   + Wed 09.12.
   + Lab

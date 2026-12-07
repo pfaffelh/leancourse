@@ -67,6 +67,13 @@ tag := "fixed-points"
 
 This section is published right before the chapter is taught.
 
+# Galois connections
+%%%
+tag := "galois-connections"
+%%%
+
+This section is published right before the chapter is taught.
+
 # Summary of key API
 %%%
 tag := "order-api-summary"

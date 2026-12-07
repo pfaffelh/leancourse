@@ -452,7 +452,7 @@ A new mathematical notion can enter Lean in several ways. Which one fits depends
   + `Add`, `Group`, `TopologicalSpace`, `MetricSpace`
 * + many at once on the same type
   + `structure`; the objects are terms
-  + `Filter α`, `Subgroup G`, `Measure α`
+  + `ℕ →+ ℕ`, `Subgroup G`
 * + the same elements with a second structure
   + type synonym with its own instance
   + `Lex α`, `αᵒᵈ`, `WithLp p V`
@@ -461,13 +461,13 @@ A new mathematical notion can enter Lean in several ways. Which one fits depends
   + `Continuous f`, `IsCompact s`
 :::
 
-A class means that the type determines the structure. Two instances on the same type lead to {ref "typeclass-diamonds"}[diamonds] or to ambiguity. This is why `Filter` is a structure and not a class: on `ℕ` alone there are `atTop` and `cofinite`, and `Tendsto u atTop (𝓝 x)` uses two filters at once. `Subgroup G` and `Measure α` are structures for the same reason.
+A class means that the type determines the structure. Two instances on the same type lead to {ref "typeclass-diamonds"}[diamonds] or to ambiguity. This is why additive maps `ℕ →+ ℕ` ({ref "coefun-class"}[`CoeFun`]) are structures and not a class: there are many of them, such as the identity and multiplication by `2`, and `f + g` uses two at once. `Subgroup G` is a structure for the same reason.
 
 ```lean
-open Filter in
-#check (atTop : Filter ℕ)
-open Filter in
-#check (cofinite : Filter ℕ)
+#check (AddMonoidHom.id ℕ : ℕ →+ ℕ)
+#check (AddMonoidHom.mulLeft 2 : ℕ →+ ℕ)
+example (f g : ℕ →+ ℕ) (n : ℕ) :
+    (f + g) n = f n + g n := rfl
 ```
 
 `TopologicalSpace` is a class, since a type usually carries one topology. To compare topologies, the class is used as an ordinary type, and its terms are topologies:

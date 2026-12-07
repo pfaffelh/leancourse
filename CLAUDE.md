@@ -3528,3 +3528,50 @@ gleichen Namens im Deck 1-3, mit Con-Leche in der Schlusszeile.
 - Die uebrigen Kapitel-, Deck- und Blattnamen passen zu ihren Titeln.
   Uebrig bleibt nur der `#doc`-Titel von `1-Lean/1-Nat.lean`
   ("Introduction"); das ist kein Dateiname und betrifft `main`.
+
+## 2026-12-03 (2) -- Galois-Verbindungen in 2.4, Folie 13 in 1.7 geprueft
+
+- 2.4 hat einen Abschnitt *Galois connections* (tag
+  `galois-connections`) zwischen Knaster-Tarski und der API-Tabelle:
+  Definition mit `{docstring GaloisConnection}`, Bild/Urbild per
+  `Set.image_subset_iff`, vier Folgerungen mit Mathlib-Namen, Beweis
+  der Monotonie von `l`, `l_sup`/`u_inf` fuer Bild und Urbild,
+  `GaloisInsertion.liftCompleteLattice` (so baut Mathlib die Verbaende
+  von σ-Algebren, Unteralgebren, Zwischenkoerpern; **nicht** den von
+  `Subgroup`), Beispieltabelle, antitone Variante ueber `βᵒᵈ`.
+  Filter kommen in 2.4 bewusst nicht vor (erst 2.6). Rueckverweise
+  aus 2.2 (*Image and preimage*), 2.5 (Untergruppen-
+  verband, `Subgroup.gi`) und 2.6 (`Filter.gc_map_comap`). 2.7 kennt
+  `induced`/`coinduced` nicht, dort nichts ergaenzt.
+- Deck 2-4: Folien *Galois connections* und *Consequences* nach
+  *A least fixed point*, eine Zeile auf *Subgroups form a complete
+  lattice* und im Summary (31 Folien, alle passen).
+- Blatt `2.4-a`, Teil 5 (Aufgaben 25-28): Bild/Urbild von Hand,
+  `f '' (s ∪ t)` per `Set.image_preimage.l_sup`, `(· * k)`/`(· / k)`
+  auf ℕ, Idempotenz von `u ∘ l` (braucht `PartialOrder α`).
+  Voraussetzungstabelle um `apply`, `constructor`, `rintro`. W13
+  jetzt 50 Aufgaben mit Test 4.
+- In Mathlib gibt es keine Quantilfunktion und keine stochastische
+  Dominanz; `GaloisConnection` kommt in `Probability/` nicht vor.
+- Deck 1.7, Folie *Bundled maps*: `class DFunLike` ist jetzt ein
+  gepruefter Block. Er steht **nach** dem `example`, weil die Kopie im
+  Deck-Namespace `SlidesCoercionsHierarchies.DFunLike` heisst und ein
+  spaeteres `DFunLike.coe` auf sie statt auf Mathlib aufloesen wuerde.
+- Deck und Kapitel 1.7 ohne Filter (Filter kommen erst in 2.6): die
+  Folie *`Filter` is a structure* heisst jetzt *Maps are structures*
+  und begruendet "structure statt class" mit `ℕ →+ ℕ`
+  (`AddMonoidHom.id ℕ`, `AddMonoidHom.mulLeft 2`, `(f + g) n = f n + g n`
+  per `rfl`); Tabelle *New type, class, or structure?* und Summary
+  entsprechend. Uebrig bleibt der Filter in den Signaturen von
+  `UniformSpace` (neue Folie mit der Mathlib-Definition, vor
+  `MetricSpace`) und `CompleteSpace`, jeweils mit Verweis auf 2.6.
+- Deck 1.7: Folie *`semiOutParam`* gestrichen; *The condition of
+  `semiOutParam`* hat dafuer die Zeile "the search may look for it,
+  every instance must fix it".
+- `#synth` ist in 1.6 *How instance resolution works* erklaert (was es
+  ausgibt, Fehlschlag heisst nicht "falsch": `Fact (Nat.Prime 7)`,
+  Trace) und in 1.2 und im Anhang bei den anderen `#`-Befehlen
+  genannt; auf `main` freigegeben (`474a1b3`).
+- **Deploy:** ein Push auf `main` oder `preparation` baut beide; der
+  zweite Push bricht den ersten Lauf ab (`cancelled`), der verbleibende
+  Lauf deployt trotzdem beide Seiten.

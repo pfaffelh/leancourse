@@ -289,6 +289,10 @@ example {α β : Type*} (f : α → β) (s : Set α)
     exact h hx
 ```
 
+Image and preimage thus form a *Galois connection*
+(`Set.image_preimage`); chapter {ref "galois-connections"}[2.4] defines
+the notion and shows what follows from it.
+
 The preimage commutes with all set operations, and the equalities are
 `rfl`, because both sides unfold to the same predicate. The image
 commutes with unions, but for intersections only `⊆` holds in general:

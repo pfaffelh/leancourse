@@ -6,7 +6,7 @@ import Mathlib
 *Notes chapter 2.4, week 13.*
 
 These exercises cover lattices, monotone functions, complete lattices,
-and the Knaster-Tarski fixed point theorem. The order on numbers and
+the Knaster-Tarski fixed point theorem, and Galois connections. The order on numbers and
 the subset order are practised on sheets `2.0-a` and `2.2-a`.
 Replace each `sorry` with a proof.
 
@@ -15,12 +15,14 @@ https://pfaffelh.github.io/leancourse/Mathematics/#orders-and-lattices
 
 ## Tactics from earlier sheets
 
-| sheet   | tactics           |
-|---------|-------------------|
-| `L-a`   | `intro`, `exact`  |
-| `1.1-a` | `induction`, `rw` |
-| `1.1-c` | `simp`, `omega`   |
-| `1.3-a` | `dsimp`           |
+| sheet   | tactics                   |
+|---------|---------------------------|
+| `L-a`   | `intro`, `exact`, `apply` |
+| `L-b`   | `constructor`             |
+| `L-f`   | `rintro`                  |
+| `1.1-a` | `induction`, `rw`         |
+| `1.1-c` | `simp`, `omega`           |
+| `1.3-a` | `dsimp`                   |
 -/
 
 variable {α : Type*}
@@ -143,4 +145,40 @@ example {X : Type*} (f : Set X →o Set X) : ∃ A : Set X, f A = A := by
 -- Exercise 24: If f a ≤ a, then iterating f keeps a as an upper bound.
 example [CompleteLattice α] (f : α →o α) (a : α) (h : f a ≤ a) (n : ℕ) :
     f^[n] a ≤ a := by
+  sorry
+
+
+/- ## Part 5: Galois connections
+
+`GaloisConnection l u` means `∀ a b, l a ≤ b ↔ a ≤ u b`. Mathlib proves
+the consequences once for all Galois connections, e.g.
+`GaloisConnection.l_sup : l (a₁ ⊔ a₂) = l a₁ ⊔ l a₂`,
+`GaloisConnection.le_u_l : a ≤ u (l a)`,
+`GaloisConnection.l_u_le : l (u b) ≤ b`,
+`GaloisConnection.monotone_u : Monotone u`.
+-/
+
+-- Exercise 25: Image and preimage form a Galois connection.
+-- Prove it by hand, without `Set.image_subset_iff`.
+example {β : Type*} (f : α → β) :
+    GaloisConnection (Set.image f) (Set.preimage f) := by
+  sorry
+
+-- Exercise 26: The image of a union is the union of the images.
+-- Do not chase elements: `Set.image_preimage` is the Galois
+-- connection of Exercise 25, and `⊔` on sets is `∪`.
+example {β : Type*} (f : α → β) (s t : Set α) :
+    f '' (s ∪ t) = f '' s ∪ f '' t := by
+  sorry
+
+-- Exercise 27: Multiplication by `k` and division by `k` form a
+-- Galois connection on ℕ. Hint: `Nat.le_div_iff_mul_le`.
+example (k : ℕ) (hk : 0 < k) :
+    GaloisConnection (fun n : ℕ => n * k) (fun n : ℕ => n / k) := by
+  sorry
+
+-- Exercise 28: `u ∘ l` is idempotent.
+example {β : Type*} [PartialOrder α] [Preorder β]
+    {l : α → β} {u : β → α} (gc : GaloisConnection l u) (a : α) :
+    u (l (u (l a))) = u (l a) := by
   sorry

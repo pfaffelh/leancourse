@@ -170,7 +170,7 @@ written at the start of the lab.
   + Wed 16.12.
   + Lab
   + *Test 3*, then sheets
-  + `1.7-b`
+  + `1.7-a`
 * + 10
   + Mon 21.12.
   + Lecture

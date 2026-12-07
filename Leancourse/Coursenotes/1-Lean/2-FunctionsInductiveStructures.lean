@@ -94,6 +94,8 @@ example : four = 4 := rfl
 
 The text after `--` is a comment; in the examples it shows what Lean prints.
 
+A fourth command of this kind, `#synth`, shows which instance of a typeclass Lean finds; it comes with typeclasses in {ref "instance-resolution"}[chapter 1.6].
+
 Why Lean keeps `theorem` apart from `def` is explained in {ref "prop-special"}[Why `Prop` is special].
 
 For a theorem, `#print` shows the proof as a term, also when tactics found it. The arguments before the colon become `∀` and `→` in the statement and `fun` in the proof:

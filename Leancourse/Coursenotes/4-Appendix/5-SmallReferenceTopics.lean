@@ -123,6 +123,9 @@ information — they do not contribute to a proof.
 - `#eval e` evaluates the term `e` (when it is computable) and prints
   the result.  It works on concrete `ℕ`, `List`, etc., but not on
   abstract propositions.
+- `#synth C` runs instance search for the class `C` and prints the
+  instance it finds, or `failed to synthesize`
+  ({ref "instance-resolution"}[How instance resolution works]).
 
 ```lean
 #check Nat.add          -- ℕ → ℕ → ℕ

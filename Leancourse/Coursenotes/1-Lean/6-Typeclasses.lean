@@ -506,6 +506,20 @@ If no such instance exists, the command fails with a readable error
 message. This is exactly the mechanism the `[...]` arguments rely on
 behind the scenes.
 
+The command `#synth C` runs the same search for the class `C` and prints the instance it finds. Like `#check` and `#eval` it only prints; in a term the search is `inferInstance`, in a proof the tactic `infer_instance`.
+
+```lean
+#synth AddCommMonoid ℕ   -- Nat.instAddCommMonoid
+#synth Add (ℕ × ℤ)       -- Prod.instAdd
+```
+
+The second instance is assembled from `Add ℕ` and `Add ℤ` (step 3 above). If the search fails, `#synth` reports `failed to synthesize`. This says only that there is no instance, not that the statement is false: `#synth Fact (Nat.Prime 7)` fails although `7` is prime, because nobody declared the instance ({ref "fact"}[`Fact`] below). To see why a search fails, or which instance it takes, switch on the trace. It lists every candidate and every subgoal:
+
+```
+set_option trace.Meta.synthInstance true in
+#synth Add (ℕ × ℤ)
+```
+
 # Output parameters
 %%%
 tag := "outparam"

@@ -19,7 +19,8 @@ import Mathlib -- import all the tactics
 | `1.1-c` | `calc`, `ring`, `linarith`, `simp`          |
 | `L-g`   | `simp only`                                 |
 | `1.5-a` | `let`                                       |
-| `2.1-a` | `norm_cast`, `exact_mod_cast`, `positivity` |
+| `1.7-a` | `norm_cast`, `exact_mod_cast`               |
+| `2.1-a` | `positivity`                                |
 | `A-a`   | `field_simp`                                |
 -/
 

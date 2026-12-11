@@ -14,8 +14,8 @@ you will trip over most often.
 Three classes do three different jobs, and the chapter calls them
 `Coe`, `CoeSort` and `CoeFun`. Numerals, which are also resolved
 through a class, are on sheet `1.8-a`. Casts between number types,
-`ℕ → ℤ → ℚ → ℝ`, are coercions too; they are practised on sheet
-`2.1-a`, together with chapter 2.1.
+`ℕ → ℤ → ℚ → ℝ`, are coercions too; they are Parts 9 and 10. Casts
+involving `ℝ≥0` and `ℝ≥0∞` follow on sheet `2.1-a`, with chapter 2.1.
 
 ## What is introduced here
 
@@ -28,6 +28,8 @@ through a class, are on sheet `1.8-a`. Casts between number types,
 | `CoeDep`          | a coercion that exists only for some terms   |
 | `instance : Coe`  | a coercion for your own structure            |
 | `extends`         | a class that contains other classes          |
+| `norm_cast`       | normalise casts, often closing the goal      |
+| `exact_mod_cast h`| `exact h`, up to casts                       |
 
 ## Tactics from earlier sheets
 
@@ -37,7 +39,8 @@ through a class, are on sheet `1.8-a`. Casts between number types,
 | `1.1-a` | `rfl`, `rw`, `show`                            |
 | `1.1-b` | `decide`                                       |
 | `L-f`   | `have`                                         |
-| `1.1-c` | `ring`, `omega`, `calc`, `exact?`              |
+| `1.1-c` | `ring`, `omega`, `calc`, `exact?`, `simp`,     |
+|         | `norm_num`, `push_cast`                        |
 -/
 
 /-
@@ -186,7 +189,7 @@ subtype it is `.val`.
 -/
 
 -- Exercise 14: Return `p` itself. Then `#print posToInt` and find the
--- two arrows.
+-- two coercions: one is printed as `↑`, the other as `.val`.
 def posToInt (p : Pos) : ℤ :=
   sorry
 
@@ -262,4 +265,57 @@ example : ((7 : ℕ) / 2 : ℚ) = sorry := by
 -- false?
 example (n : ℕ) (h : 1 ≤ n) :
     ((n - 1 : ℕ) : ℤ) = (n : ℤ) - 1 := by
+  sorry
+
+/-
+## Part 10: Casts and their tactics
+
+A cast is a coercion between number types, `ℕ → ℤ → ℚ → ℝ → ℂ`
+(chapter 1.7, *Casts: from `ℕ` to `ℝ`*). A goal can fill up with
+`↑`s, and then `ring` or `linarith` do not fire: a cast of a sum is
+not a sum of casts. Three tactics tidy this up:
+
+- `push_cast` moves `↑` inwards, towards the leaves (sheet `1.1-c`);
+- `norm_cast` moves `↑` outwards and removes it where it can; it
+  often closes the goal;
+- `exact_mod_cast h` is `exact h`, up to casts.
+
+Subtraction and division need a hypothesis before the cast moves:
+`Nat.cast_sub (h : m ≤ n)` gives `((n - m : ℕ) : R) = n - m`, and
+`Nat.cast_div (h : n ∣ m) (hn : (n : R) ≠ 0)` gives
+`((m / n : ℕ) : R) = m / n`.
+-/
+
+-- Exercise 23: The hypothesis is already cast-free inside; push the
+-- cast in the goal inwards and finish.
+example (n m : ℕ) (h : (n : ℤ) + m = 10) : (↑(n + m) : ℤ) = 10 := by
+  sorry
+
+-- Exercise 24: `ring` alone fails here -- the left side is a cast of
+-- a sum, the right side a sum of casts. Fix that first.
+example (n m : ℕ) : ((n + m : ℕ) : ℤ) ^ 2
+    = (n : ℤ) ^ 2 + 2 * n * m + (m : ℤ) ^ 2 := by
+  sorry
+
+-- Exercise 25: An inequality that survives the cast.
+example (n : ℕ) (h : n < 5) : (n : ℤ) < 5 := by
+  sorry
+
+-- Exercise 26: One tactic closes this.
+example (n : ℕ) : ((n : ℤ) = 0) ↔ n = 0 := by
+  sorry
+
+-- Exercise 27: Two steps up the chain at once.
+example (a b : ℕ) (h : (a : ℚ) = b) : a = b := by
+  sorry
+
+-- Exercise 28: `(Nat.even_mul_succ_self n).two_dvd` gives
+-- `2 ∣ n * (n + 1)`; then `Nat.cast_div`, `push_cast`, `ring`.
+example (n : ℕ) :
+    ((n * (n + 1) / 2 : ℕ) : ℝ) = n * (n + 1) / 2 := by
+  sorry
+
+-- Exercise 29: Exercise 22 in `ℝ`. `omega` does not know `ℝ`, so
+-- rewrite with `Nat.cast_sub h` first.
+example (n : ℕ) (h : 1 ≤ n) : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
   sorry

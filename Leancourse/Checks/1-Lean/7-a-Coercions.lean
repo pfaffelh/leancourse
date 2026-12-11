@@ -127,3 +127,33 @@ example : ((7 : ℕ) / 2 : ℚ) = 7 / 2 := by
 example (n : ℕ) (h : 1 ≤ n) :
     ((n - 1 : ℕ) : ℤ) = (n : ℤ) - 1 := by
   omega
+
+/- ## Part 10: Casts and their tactics -/
+
+example (n m : ℕ) (h : (n : ℤ) + m = 10) : (↑(n + m) : ℤ) = 10 := by
+  push_cast
+  exact h
+
+example (n m : ℕ) : ((n + m : ℕ) : ℤ) ^ 2
+    = (n : ℤ) ^ 2 + 2 * n * m + (m : ℤ) ^ 2 := by
+  push_cast
+  ring
+
+example (n : ℕ) (h : n < 5) : (n : ℤ) < 5 := by
+  exact_mod_cast h
+
+example (n : ℕ) : ((n : ℤ) = 0) ↔ n = 0 := by
+  norm_cast
+
+example (a b : ℕ) (h : (a : ℚ) = b) : a = b := by
+  exact_mod_cast h
+
+example (n : ℕ) :
+    ((n * (n + 1) / 2 : ℕ) : ℝ) = n * (n + 1) / 2 := by
+  rw [Nat.cast_div (Nat.even_mul_succ_self n).two_dvd (by norm_num)]
+  push_cast
+  ring
+
+example (n : ℕ) (h : 1 ≤ n) : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
+  rw [Nat.cast_sub h]
+  simp

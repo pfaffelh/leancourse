@@ -715,17 +715,23 @@ example (P Q : Prop) (hP : P) (hnP : ¬P) :
 
 # How `<|` is defined
 
-In `Init/Notation.lean`, by `syntax` and `macro_rules` (simplified):
-
 ```
+-- Init/Notation.lean, simplified
 syntax:min term " <| " term:min : term
 macro_rules
   | `($f $args* <| $a) => `($f $args* $a)
   | `($f <| $a)        => `($f $a)
 ```
 
-- `term:min` on the right: the argument takes everything up to the end, so `f <| g <| h x` is `f (g (h x))`
-- the rule appends `a` to the arguments of `f`: `f x <| y` becomes the single application `f x y`
+```
+f <| g <| h x                -- parsed as  <|(f, <|(g, h x))
+<|(g, h x)       ⟶  app(g, [h x])        -- g (h x)
+<|(f, g (h x))   ⟶  app(f, [g (h x)])    -- f (g (h x))
+```
+
+- the parser sets the brackets (`term:min`); the rule only removes `<|`
+- `$a` is one subtree; without `<|`, `f g h x` is `app(f, [g, h, x])`
+- `f x <| y` becomes `app(f, [x, y])`, like `f x y`
 
 # The `abbrev` command
 

@@ -65,30 +65,53 @@ Many lemmas in `Nat`, `Int` and `Real` are protected for this reason; you reach 
 tag := "notation-defining"
 %%%
 
-Lean allows you to define custom notation using the `notation` command. This is useful when you want a concise mathematical symbol for a frequently used expression. The general syntax is
+The command `notation` declares new syntax together with the term it stands for. Its general form is
+
 ```
-notation "symbol" arg1 arg2 ... => expression
+local notation:p "tok₁" x:q "tok₂" y:r ... => expression
 ```
-where the left-hand side describes the syntax pattern (with arguments) and the right-hand side is the Lean expression it expands to. Here is a simple example:
+
+- Left of `=>` stand tokens in quotes and named arguments, any number of them, in any order.
+- `:p` is the precedence of the whole notation, `x:q` that of the argument `x`: in place of `x` only an expression of precedence at least `q` may stand. A higher number binds tighter.
+- Without `:q`, the argument takes the longest term it can, everything to its right, even `= 4`.
+- Right of `=>` stands the expression, written in the named arguments.
+
+`local` makes the notation valid until the end of the current section or file, as a `local instance` ({ref "managing-instances"}[chapter 1.7]); without it, the notation is global.
 
 ```lean
 section NotationDemo
-
-notation "δ" => (2 : ℕ)
+local notation "δ" => (2 : ℕ)
 #check (δ : ℕ)
-
-```
-
-After this definition, `δ` is replaced by `2` everywhere. The notation is purely syntactic: Lean replaces every occurrence of the new notation by the right-hand side before type checking. Here is a more interesting example with an argument:
-
-```lean
-notation "double" x => x + x
-#eval double 5 -- 10
-
 end NotationDemo
 ```
 
-You can also define infix notation with a precedence:
+## Notation is syntax
+%%%
+number := false
+%%%
+
+Lean replaces a notation by its right-hand side _before_ type checking. There is nothing to unfold. A definition, in contrast, is a constant that `rw` has to unfold first:
+
+```lean
+namespace DoubleDemo
+def double (x : ℕ) : ℕ := x + x
+local notation "double'" x:max => x + x
+
+example (n : ℕ) (h : n + n = 4) : double' n = 4 := by
+  rw [h]          -- the goal is `n + n = 4`
+example (n : ℕ) (h : n + n = 4) : double n = 4 := by
+  rw [double, h]  -- `rw [h]` alone: n + n not found
+end DoubleDemo
+```
+
+`x:max` allows only a name, a numeral or a bracketed term as the argument. Without it, `double' n = 4` would be read as `double' (n = 4)`.
+
+## Infix operators
+%%%
+number := false
+%%%
+
+`infixl` declares an infix operator with a precedence:
 
 ```lean
 section InfixDemo
@@ -124,6 +147,32 @@ postfix:90 "°" => fun n : ℕ => 2 * n + 1
 end UnaryDemo
 ```
 
+## All of these are `notation`
+%%%
+number := false
+%%%
+
+`infixl` and the others are abbreviations. Each stands for a `notation` with fixed precedences of the arguments (`Lean/Elab/Mixfix.lean`):
+
+:::table (align := left) +header
+* + command
+  + stands for
+* + `infixl:p op => f`
+  + `notation:p a:p op b:(p+1) => f a b`
+* + `infixr:p op => f`
+  + `notation:p a:(p+1) op b:p => f a b`
+* + `infix:p op => f`
+  + `notation:p a:(p+1) op b:(p+1) => f a b`
+* + `prefix:p op => f`
+  + `notation:p op a:p => f a`
+* + `postfix:p op => f`
+  + `notation:p a:p op => f a`
+:::
+
+- `b:(p+1)` makes `infixl` group to the left: `b ⊕⊕ c` has precedence `p` and cannot stand in place of `b`, so `a ⊕⊕ b ⊕⊕ c` is `(a ⊕⊕ b) ⊕⊕ c`.
+- `=` is declared with `infix:50`. Neither side may be another equation, so `a = b = c` does not parse.
+- `infixl` and the others take a function `f`; `notation` takes an expression in the named arguments.
+
 ## Multi-argument `notation`
 %%%
 number := false
@@ -146,11 +195,8 @@ end TernaryDemo
 number := false
 %%%
 
-A notation marked `local` is valid until the end of the current
-section or file, as a `local instance`
-({ref "managing-instances"}[chapter 1.7]). If a notation should only
-be active inside a namespace (so it does not pollute the global symbol
-space), mark it `scoped`:
+If a notation should only be active inside a namespace (so it does
+not pollute the global symbol space), mark it `scoped`:
 
 ```lean
 namespace MyDemo
@@ -175,8 +221,22 @@ tag := "syntax-macro-rules"
 
 `notation` does two things at once, and Lean has a command for each.
 `syntax` declares what may be written: a new rule for the parser.
-`macro_rules` says what it is replaced by. The pieces in
-`` `(…) `` are quotations, pieces of Lean syntax with holes `$x`:
+`macro_rules` says what it is replaced by. The general form is
+
+```
+local syntax:p "tok₁" cat₁:q "tok₂" cat₂:r ... : cat
+local macro_rules
+  | `(pattern₁) => `(expression₁)
+  | `(pattern₂) => `(expression₂)
+```
+
+- Tokens and arguments are as in `notation`, but each argument names a
+  *syntax category*: `term`, `tactic`, `command`, …
+- The final `: cat` is the category of the new syntax.
+- The pieces in `` `(…) `` are quotations, pieces of Lean syntax with
+  holes `$x`. Each rule replaces a pattern by an expression.
+
+For example:
 
 ```lean
 section MacroDemo
@@ -223,26 +283,33 @@ end SumDemo
 one `syntax` line, one rule for `[]`, one for a single element, and
 one that peels off the first element.
 
-An example for 3: the tactic `trivial` is declared in Lean's core as
-`syntax "trivial" : tactic`, followed by one `macro_rules` each for
-`rfl`, `assumption`, `contradiction`, `decide` and others. Its
-documentation invites you to add more. The same in small:
+An example for 3: the tactic `trivial` is declared in Lean's core
+(`Init/Tactics.lean`) as `syntax "trivial" : tactic`, followed by one
+`macro_rules` each for `rfl`, `assumption`, `contradiction`, `decide`,
+`True.intro` and `And.intro`. Its documentation invites you to add
+more. The same in small:
 
 ```lean
 section TacticDemo
-local syntax "easy" : tactic
+local syntax "my_trivial" : tactic
 local macro_rules
-  | `(tactic| easy) => `(tactic| rfl)
+  | `(tactic| my_trivial) => `(tactic| assumption)
 local macro_rules
-  | `(tactic| easy) => `(tactic| assumption)
+  | `(tactic| my_trivial) => `(tactic| decide)
+local macro_rules
+  | `(tactic| my_trivial) =>
+    `(tactic| constructor <;> my_trivial)
 
-example : 2 + 2 = 4 := by easy
-example (p : Prop) (h : p) : p := by easy
+example (P : Prop) (h : P) :
+    P ∧ 2 + 2 = 4 ∧ 3 < 5 := by
+  my_trivial
 end TacticDemo
 ```
 
-In the first example the newer rule (`assumption`) fails, and Lean
-falls back to `rfl`.
+Lean tries the rules newest first until one closes the goal. Here the
+last rule splits the conjunction and calls `my_trivial` on each part;
+`P` is closed by `assumption`, the two arithmetic statements by
+`decide`.
 
 `notation3` is Mathlib's extension of `notation` for notation that
 binds a variable. Mathlib declares `∀ᶠ` with it:
@@ -252,9 +319,83 @@ notation3 "∀ᶠ "(...)" in "f", "r:(scoped p => Filter.Eventually p f) => r
 ```
 
 `(...)` stands for the bound variables, and `scoped p => …` turns
-the body after the comma into a function `p`. The next section lists
-what such declarations produce. Writing them is not part of this
-course.
+the body after the comma into a function `p`.
+{ref "mathlib-notation"}[Notation in Mathlib] lists what such
+declarations produce. Writing them is not part of this course.
+
+## Metaprogramming
+%%%
+number := false
+tag := "metaprogramming"
+%%%
+
+`my_trivial` is a small piece of *metaprogramming*: a program that
+writes Lean code. There are three levels:
+
+:::table (align := left) +header
+* + tool
+  + turns
+  + sees the goal?
+* + `notation`, `infixl`, …
+  + one fixed pattern into a term
+  + no
+* + `syntax` + `macro_rules`
+  + syntax into syntax, with cases and recursion
+  + no
+* + `elab`, programs in `TacticM`, `MetaM`
+  + syntax into a term or a new proof state
+  + yes
+:::
+
+- `my_trivial` rewrites itself into other tactics and never looks at
+  the goal.
+- `+` (through `binop%`), `simp`, `ring`, `omega`, `grind` read the
+  types or the goal as an `Expr`.
+- All of them run before the kernel, which checks only the finished
+  term.
+
+The next section shows one elaborator at work, and
+{ref "abreviation"}[Two useful shorthands] one more of each kind.
+
+# How `(n : ℤ)` calls the coercion
+%%%
+tag := "coercion-elaboration"
+%%%
+
+`(e : T)` is not a function but syntax, a *type ascription*. Its elaborator in Lean's source (`elabTypeAscription`) does three things, simplified:
+
+```
+let type ← elabType T       -- ℤ
+let e ← elabTerm e type     -- n, with expected type ℤ
+ensureHasType type e        -- ℕ is not ℤ: coercion
+```
+
+`ensureHasType` checks whether the type of `e` is `T`, up to definitional unfolding. If not, it searches an instance of `CoeT ℕ n ℤ` ({ref "coercion-chains"}[chapter 1.7]). Without one, the result is the error `Type mismatch`. For `(n : ℤ)` with `n : ℕ` the steps are:
+
+1. Elaborate `n` against `ℤ`. Its type is `ℕ`, a mismatch.
+2. Search `CoeT ℕ n ℤ`. It is found via `CoeTail ℕ ℤ`, which comes from `NatCast ℤ`. Lean inserts `CoeT.coe ℕ n ℤ inst`.
+3. Unfold every coercion function in this term until `Nat.cast n` is left.
+4. Display: `Nat.cast` has the attribute `@[coe]`, so Lean prints `↑n`.
+
+```lean
+def natToInt (n : ℕ) : ℤ := (n : ℤ)
+example (n : ℕ) : (n : ℤ) = @CoeT.coe ℕ n ℤ _ := rfl
+set_option pp.coercions false in
+set_option pp.fieldNotation false in
+#print natToInt
+-- fun n => Nat.cast n
+```
+
+The arrows are notation too. `↑e` elaborates `e` and then calls `ensureHasType` with the expected type; if there is none, `↑` does nothing. `⇑f` searches a `CoeFun` instance, `↥s` a `CoeSort` instance. `set_option pp.coercions false` shows the functions behind the arrows:
+
+```lean
+example (n : ℕ) : ℤ := ↑n
+example (f : ℕ →+ ℕ) : ℕ → ℕ := ⇑f
+example (s : Set ℕ) : Type := ↥s
+set_option pp.coercions false in
+#check fun (f : ℕ →+ ℕ) (s : Set ℕ) (x : s) => (f x : ℤ)
+-- fun f s x => (DFunLike.coe f x.val).cast
+```
 
 # Notation in Mathlib
 %%%
@@ -471,66 +612,127 @@ set_option pp.notation false in
 
 The body of `∫` is parsed with precedence 60, so `∫ x in 0..1, x + 1` integrates `x + 1`. When in doubt, use brackets.
 
-# How `(n : ℤ)` calls the coercion
-%%%
-tag := "coercion-elaboration"
-%%%
-
-`(e : T)` is not a function but syntax, a *type ascription*. Its elaborator in Lean's source (`elabTypeAscription`) does three things, simplified:
-
-```
-let type ← elabType T       -- ℤ
-let e ← elabTerm e type     -- n, with expected type ℤ
-ensureHasType type e        -- ℕ is not ℤ: coercion
-```
-
-`ensureHasType` checks whether the type of `e` is `T`, up to definitional unfolding. If not, it searches an instance of `CoeT ℕ n ℤ` ({ref "coercion-chains"}[chapter 1.7]). Without one, the result is the error `Type mismatch`. For `(n : ℤ)` with `n : ℕ` the steps are:
-
-1. Elaborate `n` against `ℤ`. Its type is `ℕ`, a mismatch.
-2. Search `CoeT ℕ n ℤ`. It is found via `CoeTail ℕ ℤ`, which comes from `NatCast ℤ`. Lean inserts `CoeT.coe ℕ n ℤ inst`.
-3. Unfold every coercion function in this term until `Nat.cast n` is left.
-4. Display: `Nat.cast` has the attribute `@[coe]`, so Lean prints `↑n`.
-
-```lean
-def natToInt (n : ℕ) : ℤ := (n : ℤ)
-example (n : ℕ) : (n : ℤ) = @CoeT.coe ℕ n ℤ _ := rfl
-set_option pp.coercions false in
-set_option pp.fieldNotation false in
-#print natToInt
--- fun n => Nat.cast n
-```
-
-The arrows are notation too. `↑e` elaborates `e` and then calls `ensureHasType` with the expected type; if there is none, `↑` does nothing. `⇑f` searches a `CoeFun` instance, `↥s` a `CoeSort` instance. `set_option pp.coercions false` shows the functions behind the arrows:
-
-```lean
-example (n : ℕ) : ℤ := ↑n
-example (f : ℕ →+ ℕ) : ℕ → ℕ := ⇑f
-example (s : Set ℕ) : Type := ↥s
-set_option pp.coercions false in
-#check fun (f : ℕ →+ ℕ) (s : Set ℕ) (x : s) => (f x : ℤ)
--- fun f s x => (DFunLike.coe f x.val).cast
-```
-
 # Where numerals come from (`OfNat`)
 %%%
 tag := "ofnat"
 %%%
 
-Numerals look like notation but are not declared with `notation`. The parser knows numeric literals, and a typeclass decides what they mean. `a + b` is declared notation and becomes `HAdd.hAdd a b`; the literal `2` becomes `OfNat.ofNat 2`:
+A numeral is not notation, not even `0` for `Nat.zero`. The parser knows numeric literals, and the elaborator (`elabNumLit` in `Lean/Elab/BuiltinTerm.lean`) turns `6` into the term `OfNat.ofNat α (nat_lit 6) inst`. The type `α` comes from the expected type, the instance `inst` from instance search:
 
 ```lean
-#check @OfNat.ofNat
--- {α : Type} → (n : ℕ) → [OfNat α n] → α
+set_option pp.all true in
+#check (6 : ℕ)
 ```
 
-So `(2 : α)` means "the element of `α` denoted by the numeral `2`", available for any `α` that has an `OfNat α 2` instance. That is why the same `2` works across types,
+For `ℕ` the instance is in `Init/Prelude.lean`:
+
+```
+@[default_instance 100]
+instance instOfNatNat (n : Nat) : OfNat Nat n where
+  ofNat := n
+```
+
+`@[default_instance]` means that it is used when nothing else fixes the type. So a bare numeral is a natural number:
 
 ```lean
-#check (2 : ℤ)
-#check (2 : ℝ)
+#check 2         -- 2 : ℕ
+#check (2 : ℝ)   -- 2 : ℝ
 ```
 
-and why you can give a numeral to your own type simply by providing the instance:
+## `nat_lit`
+%%%
+number := false
+%%%
+
+Lean's terms form an inductive type `Expr` (`Lean/Expr.lean`). One of its constructors holds a number:
+
+```
+inductive Literal where
+  | natVal (val : Nat)
+  | strVal (val : String)
+
+inductive Expr where
+  | lit : Literal → Expr
+  ...
+```
+
+`nat_lit 6` is `Expr.lit (.natVal 6)`, a literal in the term language. Its type is always `Nat` (`Literal.type`), without any instance. A string `"abc"` is `Expr.lit (.strVal "abc")` in the same way.
+
+## Two levels
+%%%
+number := false
+%%%
+
+The `Nat` inside `natVal (val : Nat)` is not the `Nat` of the term being checked. Lean is a program, and the number is data of that program:
+
+:::table (align := left) +header
+* + where
+  + `6` is
+* + in your file
+  + the character `6`
+* + in the program Lean (meta level)
+  + a machine number, computed from the text by `10 * val + digit` (`decodeNatLitVal?`)
+* + raw term (object level)
+  + `nat_lit 6`, of type `Nat`
+* + the term you get
+  + `OfNat.ofNat α (nat_lit 6) inst`, of type `α`
+:::
+
+At the meta level a number is stored in binary, with GMP for large values; there is no `succ`. `Nat.zero` and `Nat.succ` exist only at the object level. There is no circle: the number in the term is data of the program that checks it.
+
+## Literals and `Nat.succ`
+%%%
+number := false
+%%%
+
+The kernel treats a literal `n + 1` as `Nat.succ` applied to the literal `n`, and `0` as `Nat.zero`:
+
+```lean
+example : (6 : ℕ) = Nat.succ 5 := rfl
+example : (0 : ℕ) = Nat.zero := rfl
+example : nat_lit 6 = Nat.succ (nat_lit 5) := rfl
+#check Nat.succ (Nat.succ Nat.zero)
+```
+
+It converts only when needed, for example when a recursor or a `match` wants a constructor. The other way is not printed: Lean shows `Nat.zero.succ.succ`, not `2`. As a chain of `succ`, `10 ^ 9` would be a billion nested terms; as a literal it is one binary number.
+
+## Numerals in other types
+%%%
+number := false
+%%%
+
+In other types the instance decides what a numeral means:
+
+:::table (align := left) +header
+* + literal
+  + instance
+  + meaning
+* + `(0 : ℝ)`
+  + `Zero.toOfNat0`
+  + the `0` of `Zero ℝ`
+* + `(1 : ℝ)`
+  + `One.toOfNat1`
+  + the `1` of `One ℝ`
+* + `(6 : ℝ)`
+  + `instOfNatAtLeastTwo`, from `NatCast ℝ`
+  + `Nat.cast 6`
+:::
+
+Mathlib separates `0`, `1` and the numerals from `2` on, because every ring has a `0` and a `1`, but not every type with a `0` has a cast from `ℕ`.
+
+In {ref "pi-types"}[Dependent functions], `#eval` printed `2` for `(7 : ZMod 5)`. `#synth` names the instance Lean finds:
+
+```lean
+#synth OfNat (ZMod 5) 7   -- instOfNatAtLeastTwo
+```
+
+It turns the numeral `7` into `Nat.cast 7`. Mathlib defines the cast into `ZMod (n + 1)` as the cast into `Fin (n + 1)`, and that takes the remainder: `Fin.ofNat n i` is `⟨i % n, _⟩`. So `(7 : ZMod 5)` is `⟨7 % 5, _⟩`, and `rfl` sees it:
+
+```lean
+example : (7 : ZMod 5) = 2 := rfl
+```
+
+An own type gets numerals from an own instance:
 
 ```lean
 structure Countdown where
@@ -542,24 +744,39 @@ instance (n : Nat) : OfNat Countdown n where
 #eval (5 : Countdown).val    -- 5
 ```
 
-The instance decides what a numeral means. In {ref "pi-types"}[Dependent functions], `#eval` printed `2` for `(7 : ZMod 5)`. `#synth` names the instance Lean finds:
+## What one has to trust
+%%%
+number := false
+%%%
 
-```lean
-#synth OfNat (ZMod 5) 7   -- instOfNatAtLeastTwo
+A proof about the number `42` relies on three steps:
+
+:::table (align := left) +header
+* + step
+  + done by
+  + an error would
+* + text `"42"` to the number 42
+  + elaborator (`decodeNatLitVal?`)
+  + change the statement; visible with `pp.all`
+* + `+`, `*`, `-`, `/`, `%`, `^`, `gcd`, `log2`, `beq`, `ble` and the bit operations on literals
+  + kernel, with GMP
+  + make the kernel inconsistent; invisible
+* + `native_decide`
+  + compiled code
+  + trust the compiler; visible as an axiom
+:::
+
+The second step is why `decide` proves statements about large numbers without any axiom:
+
+```
+theorem bigMul :
+    (12345678901234567890 * 98765432109876543210 : ℕ)
+      = 1219326311370217952237463801111263526900 := by
+  decide
+#print axioms bigMul   -- does not depend on any axioms
 ```
 
-This instance exists for every type with a cast from ℕ and every numeral `n ≥ 2`; `0` and `1` come from the classes `Zero` and `One`. It turns the numeral `7` into `Nat.cast 7`. Mathlib defines the cast into `ZMod (n + 1)` as the cast into `Fin (n + 1)`, and that takes the remainder: `Fin.ofNat n i` is `⟨i % n, _⟩`. So `(7 : ZMod 5)` is `⟨7 % 5, _⟩`, and `rfl` sees it:
-
-```lean
-example : (7 : ZMod 5) = 2 := rfl
-```
-
-Without any other information Lean reads a bare numeral as a natural number: the instance `instOfNatNat : OfNat ℕ n` is marked `@[default_instance]`, which means it is used when nothing else fixes the type.
-
-```lean
-#check 2         -- 2 : ℕ
-#check (2 : ℝ)   -- 2 : ℝ
-```
+Computations in `ℤ`, `ℚ` and `ℝ` end in these `Nat` operations too ({ref "baked-in"}[chapter 2.3]).
 
 # Two useful shorthands
 %%%
@@ -598,12 +815,68 @@ example (P : ℕ → Prop) (f : ℕ → ℕ) (x : ℕ)
   h ▸ hx
 ```
 
+`▸` is declared in `Lean/Parser/Term.lean` as a parser with
+precedence 75:
+
+```
+@[builtin_term_parser] def subst := trailing_parser:75
+  " ▸ " >> sepBy1 (termParser 75) " ▸ "
+```
+
+Its meaning comes from an elaborator, `elabSubst`
+(`Lean/Elab/BuiltinNotation.lean`), not from `macro_rules`. For
+`h : a = b` and `e` it does three things:
+
+1. It abstracts `b` in the expected type to a motive: `P b` becomes
+   `fun z _ => P z`. If `b` does not occur, it uses `a` and `h.symm`.
+2. It elaborates `e` against `P a`.
+3. It returns `Eq.rec (motive := …) e h`. If the motive does not type
+   check, it tries `by subst h; exact e` instead.
+
+```lean
+example (P : ℕ → Prop) (x y : ℕ) (h : x = y)
+    (hx : P x) : P y :=
+  Eq.rec (motive := fun z _ => P z) hx h
+```
+
+`#print` of a proof by `h ▸ hx` shows `h ▸ hx`; with
+`set_option pp.notation false` it shows `Eq.rec hx h`. With
+`h : y = x` instead, `#print` shows `Eq.symm h ▸ hx`. Since `▸` needs
+the expected type to find the motive, it belongs to the third level
+of the table in {ref "metaprogramming"}[Metaprogramming].
+
 Long terms often have the form `f (g (h x))`, and the closing brackets end up far from their opening counterparts. `f <| g <| h x` means the same and needs no closing symbol: everything to the right of `<|` is the argument.
 
 ```lean
 example (P Q : Prop) (hP : P) (hnP : ¬P) : Q := by
     apply False.elim <| hnP hP
 ```
+
+`<|` is defined in `Init/Notation.lean` by `syntax` and `macro_rules`,
+here simplified:
+
+```
+syntax:min term " <| " term:min : term
+macro_rules
+  | `($f $args* <| $a) => `($f $args* $a)
+  | `($f <| $a)        => `($f $a)
+```
+
+The rules seem to do nothing but delete `<|`. The brackets come from
+the parser, before any rule runs. `term:min` on the right lets the
+argument reach to the end, so the parser reads `f <| g <| h x` as a
+tree, and the rules work on that tree from the inside:
+
+```
+f <| g <| h x                -- parsed as  <|(f, <|(g, h x))
+<|(g, h x)       ⟶  app(g, [h x])        -- g (h x)
+<|(f, g (h x))   ⟶  app(f, [g (h x)])    -- f (g (h x))
+```
+
+`$a` is inserted as one subtree, which acts like brackets. Without
+`<|`, `f g h x` is the single application `app(f, [g, h, x])`. The
+first rule appends to an application that is already there:
+`f x <| y` becomes `app(f, [x, y])`, the same as `f x y`.
 
 # The `abbrev` command
 %%%

@@ -173,7 +173,7 @@ written at the start of the lab.
 * + 9
   + Wed 16.12.
   + Lab
-  + *Test 3*, then sheets
+  + *Test 3* ([practice tasks, PDF](static/tests/test3-practice.pdf)), then sheets
   + `1.7-a`
 * + 10
   + Mon 21.12.
@@ -274,6 +274,9 @@ task has three parts), with answers on the last pages or without:
 * Test 2, eighteen tasks:
   [with answers (PDF)](static/tests/test2-practice.pdf),
   [without answers (PDF)](static/tests/test2-practice-tasks.pdf)
+* Test 3, twelve tasks:
+  [with answers (PDF)](static/tests/test3-practice.pdf),
+  [without answers (PDF)](static/tests/test3-practice-tasks.pdf)
 
 # Goals
 %%%

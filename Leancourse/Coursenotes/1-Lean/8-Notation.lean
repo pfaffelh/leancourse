@@ -17,6 +17,49 @@ tag := "notation"
 
 The [slides](slides/1-8-notation/) for this chapter follow it section by section.
 
+# Names and namespaces
+%%%
+tag := "names-namespaces"
+%%%
+
+Every declaration has a full name such as `Nat.add_comm`. The part before the last dot is its *namespace*. `namespace N … end N` puts declarations into `N`; `open N` makes them available under the short name. More on files and sections is in the appendix ({ref "namespaces"}[Namespaces]).
+
+```lean
+namespace Disc
+def area (r : ℕ) : ℕ := 3 * r * r
+end Disc
+
+#check Disc.area
+open Disc in
+#check area
+```
+
+*Dot notation.* If `p : Pt` and `Pt.norm1` takes a `Pt`, then `p.norm1` means `Pt.norm1 p`. Lean looks up the function in the namespace named after the type of `p`. This is what `h.mp` for `h : P ↔ Q` and `h.1` for `h : P ∧ Q` have done since chapter 1.2.
+
+```lean
+structure Pt where
+  x : ℤ
+  y : ℤ
+
+def Pt.norm1 (p : Pt) : ℤ := |p.x| + |p.y|
+
+example (p : Pt) : p.norm1 = Pt.norm1 p := rfl
+example (P Q : Prop) (h : P ↔ Q) : h.mp = Iff.mp h :=
+  rfl
+```
+
+*`protected`.* A protected name is not shortened by `open`. Mathlib has the general `add_comm` for every commutative addition, and `Nat.add_comm` for `ℕ`. `Nat.add_comm` is protected, so after `open Nat` the short name `add_comm` still means the general lemma:
+
+```lean
+open Nat in
+#check add_comm      -- the general lemma
+#check Nat.add_comm  -- the one for ℕ
+```
+
+Many lemmas in `Nat`, `Int` and `Real` are protected for this reason; you reach them by their full name.
+
+*`private`.* A private declaration is visible only in its own file. Mathlib uses it for auxiliary lemmas.
+
 # Defining new notation
 %%%
 tag := "notation-defining"

@@ -8,7 +8,7 @@ set_option pp.rawOnError true
 
 /-
 Deck for the chapter "Notation and abbreviations" (part 1 of the
-notes). It follows the chapter section by section: `notation`, infix,
+notes). It follows the chapter section by section: names and namespaces, `notation`, infix,
 prefix and postfix operators, scoped notation, `syntax` and `macro_rules`,
 the tables of common Mathlib notation, `deriv`,
 numerals, `▸` and `<|`, `abbrev`.
@@ -31,6 +31,36 @@ namespace SlidesNotation
 # Notation and abbreviations
 
 Lean and its type theory — notation, shorthands, `abbrev`.
+
+# Names and namespaces
+
+```
+namespace Disc
+def area (r : ℕ) : ℕ := 3 * r * r
+end Disc
+#check Disc.area   -- Disc.area (r : ℕ) : ℕ
+open Disc in
+#check area        -- Disc.area (r : ℕ) : ℕ
+```
+
+- full name `Disc.area`; `open Disc` allows `area`
+- dot notation: `p.norm1` is `Pt.norm1 p`, looked up in the namespace of the type of `p`
+- so `h.mp` is `Iff.mp h`, `h.1` is `And.left h` (since 1.2)
+
+# `protected` and `private`
+
+```
+open Nat in
+#check add_comm
+-- add_comm [AddCommMagma G] (a b : G) : a + b = b + a
+#check Nat.add_comm
+-- Nat.add_comm (n m : ℕ) : n + m = m + n
+```
+
+- `protected`: `open` does not shorten the name; `Nat.add_comm` stays `Nat.add_comm`
+- otherwise `add_comm` would be ambiguous after `open Nat`
+- many lemmas in `Nat`, `Int`, `Real` are protected
+- `private`: visible only in its own file
 
 # Defining new notation
 
@@ -229,6 +259,23 @@ example (P : Prop) (h : P) : P ∧ 2 + 2 = 4 ∧ 3 < 5 := by
 - `my_trivial`: rewrites itself into other tactics, never looks at the goal
 - `+` (through `binop%`), `simp`, `ring`, `omega`, `grind`: read the types or the goal as an `Expr`
 - all of them run before the kernel, which checks only the finished term
+
+# Elaborating `(n : ℤ)`
+
+```
+-- elaborator of the syntax (e : T), simplified
+let type ← elabType T       -- ℤ
+let e ← elabTerm e type     -- n, with expected type ℤ
+ensureHasType type e        -- ℕ is not ℤ: coercion
+```
+
+```lean -panel -stretch
+set_option pp.coercions false in
+#check fun (n : ℕ) => (n : ℤ)
+```
+
+- `ensureHasType`: search `CoeT ℕ n ℤ` (1.7), insert `Nat.cast n`, printed `↑n` because of `@[coe]`
+- `↑e`: the same against the expected type; without one, `↑` does nothing
 
 # Are `∀` and `∃` notation?
 
@@ -470,48 +517,6 @@ set_option pp.notation false in
 When in doubt, bracket: `∑ i ∈ s, (f i + 1)`.
 :::
 
-# `(n : ℤ)` is a type ascription
-
-`(e : T)` is syntax, not a function. Its elaborator, from Lean's source (`elabTypeAscription`), simplified:
-
-```
-let type ← elabType T       -- ℤ
-let e ← elabTerm e type     -- n, with expected type ℤ
-ensureHasType type e        -- ℕ is not ℤ: coercion
-```
-
-- `ensureHasType`: if the type of `e` is `T` (up to definitional unfolding), done
-- otherwise Lean searches an instance of `CoeT ℕ n ℤ` (chapter 1.7) and inserts `CoeT.coe ℕ n ℤ inst`
-- no instance: the error `Type mismatch`
-
-# `(n : ℤ)` step by step
-
-```lean -panel -stretch
-example (n : ℕ) : (n : ℤ) = @CoeT.coe ℕ n ℤ _ := rfl
-set_option pp.coercions false in
-set_option pp.fieldNotation false in
-#check fun (n : ℕ) => (n : ℤ)
-```
-
-1. elaborate `n` against `ℤ`: type `ℕ`, mismatch
-2. search `CoeT ℕ n ℤ`: found via `CoeTail ℕ ℤ` from `NatCast ℤ`
-3. unfold `CoeT.coe ℕ n ℤ inst` until `Nat.cast n` is left
-4. `Nat.cast` has the attribute `@[coe]`: Lean prints `↑n`
-
-# `↑`, `⇑`, `↥`
-
-```lean -panel -stretch
-example (n : ℕ) : ℤ := ↑n
-example (f : ℕ →+ ℕ) : ℕ → ℕ := ⇑f
-example (s : Set ℕ) : Type := ↥s
-set_option pp.coercions false in
-#check fun (f : ℕ →+ ℕ) (s : Set ℕ) (x : s) => (f x : ℤ)
-```
-
-- `↑e`: elaborate `e`, then `ensureHasType` against the expected type; without one, `↑` does nothing
-- `⇑f`: search `CoeFun`; `↥s`: search `CoeSort`
-- `pp.coercions false` shows the functions behind the arrows
-
 # Where numerals come from
 
 Not declared notation: the parser knows literals, an instance gives the meaning.
@@ -603,6 +608,7 @@ example : ¬((1, 5) ≤ ((2, 0) : LexA (ℕ × ℕ))) := by
 
 # Summary
 
+- `namespace`, `open`, dot notation; `protected` names stay long after `open`
 - `notation` is syntax, expanded before type checking
 - `infixl`, `infixr`, `infix`, `prefix`, `postfix` abbreviate `notation` with fixed argument precedences
 - `syntax` declares a form, `macro_rules` says what it becomes

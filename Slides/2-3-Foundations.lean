@@ -7,17 +7,16 @@ open VersoSlides
 set_option pp.rawOnError true
 
 /-
-Deck for the chapter "Foundations: universes, axioms, well-foundedness"
+Deck for the chapter "Foundations: axioms, well-foundedness, ZFC"
 of part 2 (Mathematics). It follows the chapter section by section:
-`propext` and Diaconescu, what the kernel bakes in, `partial def`,
-well-foundedness and paradoxes, constructive vs classical logic, ZFC,
-other type theories. Material lectured in part 1 (chapters 1.3 and
-1.5) is only recalled.
+Diaconescu, what a proof is trusted for, axiom K and univalence,
+well-foundedness and paradoxes, ZFC. Material lectured in part 1
+(chapters 1.3 to 1.5) is not repeated.
 -/
 
 -- no namespace: `#print` shows the full name of a declaration
 
-#doc (Slides) "Foundations: universes, axioms, well-foundedness" =>
+#doc (Slides) "Foundations: axioms, well-foundedness, ZFC" =>
 
 ```css
 .reveal section p { font-size: 0.8em; line-height: 1.32; margin: 0.42em 0; }
@@ -31,19 +30,17 @@ other type theories. Material lectured in part 1 (chapters 1.3 and
 .reveal section .small td, .reveal section table.small td { padding: 0.1em 0.6em; }
 ```
 
-# Foundations: universes, axioms, well-foundedness
+# Foundations: axioms, well-foundedness, ZFC
 
 Mathematics — chapter 3
 
 :::class "key"
-Lean's mathematics rests on a kernel with a few rules, three axioms, and two mechanisms against vicious circles.
+Excluded middle from choice, what a proof is trusted for, well-founded relations, and ZFC.
 :::
 
-# Recall from chapter 1.5
+# Three axioms
 
-- Lean's rules form a variant of the _Calculus of Inductive Constructions_ (CIC): dependent functions (Coquand, Huet 1988), inductive types (Coquand, Paulin-Mohring 1990), universes.
-- `Prop` is proof irrelevant and impredicative; it eliminates into `Type` only for subsingletons (`False`, `Eq`, `And`, `Acc`), never for `∨`, `∃`.
-- Three axioms: `propext`, `Quot.sound`, `Classical.choice`. `funext` is a theorem from `Quot.sound` (chapter 1.4).
+Rules and axioms are in chapter 1.5: `propext`, `Quot.sound`, `Classical.choice`. The excluded middle is not among them.
 
 ```lean -panel -stretch
 #print axioms Classical.em
@@ -51,79 +48,30 @@ Lean's mathematics rests on a kernel with a few rules, three axioms, and two mec
 ```
 
 :::class "key"
-This chapter: what the axioms give, what the kernel adds silently, and what rules out vicious circles.
-:::
-
-# `propext`
-
-```lean -panel -stretch
-#check @propext  -- (a ↔ b) → a = b
-
-example (P : Prop) : (P ∧ True) = P := by
-  ext
-  simp
-```
-
-- A set `s : Set α` is a predicate `α → Prop`.
-- Same members: `propext` makes the predicates equal at every point, `funext` makes them equal.
-
-:::class "key"
-`propext` and `funext` together make set equality extensional.
+`Classical.em` is a theorem. Its proof uses all three axioms.
 :::
 
 # Diaconescu's theorem
 
-Fix `p : Prop`. Define two predicates on `Prop`:
+_Choice, `propext` and `funext` imply `p ∨ ¬p`._
 
-- `U x := (x = True) ∨ p` and `V x := (x = False) ∨ p`.
-- `True` satisfies `U`, `False` satisfies `V`. Choice gives `u`, `v` with `u = True ∨ p` and `v = False ∨ p`.
-- If one of them is the right branch: `p`.
-- Otherwise `u = True`, `v = False`, so `u ≠ v`. If `p` held, `U = V` (`propext`, `funext`). `u` and `v` are `Classical.choose` applied to equal arguments, so `u = v`. Hence `¬p`.
+Fix `p`. Let `U x := (x = True) ∨ p` and `V x := (x = False) ∨ p`. Choice gives `u`, `v` with `u = True ∨ p` and `v = False ∨ p`.
 
-Concluding `¬p` from a contradiction under `p` is the definition of `¬`, not `by_contra`.
+1. One of the two holds by its right side: then `p`.
+2. Otherwise `u = True`, `v = False`, so `u ≠ v`. If `p` held, then `U = V` (`propext`, `funext`), and choice on equal predicates gives `u = v`. Hence `¬p`.
+
+Step 2 derives `False` from `p`: that is the definition of `¬p`, not `by_contra`.
 
 :::class "key"
-The only non-constructive step is choice: it turns the proposition `p` into data, `True` or `False`, that can be compared.
+The only non-constructive step is choice: it turns the proposition `p` into data, `u` and `v`, that can be compared.
 :::
 
-# Built in, not declared
+# What a proof is trusted for
 
-::::class "small"
-:::table +colHeaders +rowSeps
-*
-  * principle
-  * what it gives
-  * where
-*
-  * proof irrelevance
-  * any two proofs of `P : Prop` are equal
-  * 1.5
-*
-  * η for functions and structures
-  * `fun x => f x ≡ f`, `⟨s.1, s.2⟩ ≡ s`
-  * 1.5
-*
-  * reduction (β, δ, ζ, ι)
-  * `2 + 2 = 4` by `rfl`
-  * 1.1
-*
-  * quotient computation
-  * `Quot.lift f h (Quot.mk r a) ≡ f a`
-  * 1.4
-*
-  * impredicative `Prop`, universes
-  * `∀ p : Prop, p → p` is a `Prop`; no `Type : Type`
-  * 1.5, 1.2
-*
-  * strict positivity
-  * no type `Bad`
-  * 1.3
-*
-  * restricted elimination
-  * no data from `∨`, `∃`; exception: subsingletons (`False`, `Eq`, `And`, `Acc`)
-  * 1.5
-:::
-::::
+`#print axioms` lists only declared axioms. The kernel also builds in:
+
+- the rules of 1.5 (proof irrelevance, η, impredicative `Prop`, restricted elimination, universes), the computation rules (1.1, 1.4), strict positivity (1.3)
+- arithmetic on `Nat` literals with GMP: `+`, `*`, `-`, `/`, `%`, `^`, `gcd`, `log2`, `beq`, `ble`, bit operations; `Int`, `Fin`, `Rat` reduce to these
 
 ```lean -panel -stretch
 theorem pf_irrel (p : Prop) (h1 h2 : p) : h1 = h2 := rfl
@@ -131,73 +79,36 @@ theorem pf_irrel (p : Prop) (h1 h2 : p) : h1 = h2 := rfl
 ```
 
 :::class "key"
-`#print axioms` reports only the declared `axiom` constants. None of these can be switched off.
+Believing a Lean theorem means believing the kernel, not only three axioms. `native_decide` adds the compiler, visible as an axiom.
 :::
 
-# Literal arithmetic
+# Axiom K and univalence
 
-- The kernel stores `Nat` literals in binary and computes `+`, `*`, `-`, `/`, `%`, `^`, `gcd`, `Nat.beq`, `Nat.ble` with bignum operations, not as towers of `succ`.
-- This is why `decide` handles large numbers.
-- `String` literals are kernel primitives too. `Int` has no such support; it reduces through its `Nat` components.
+- Proof irrelevance: any two proofs of `a = b` are equal (_axiom K_).
+- Homotopy type theory (Voevodsky): _univalence_, equivalent types are equal, and different equivalences give different equalities.
+- `Bool ≃ Bool` has two equivalences, `id` and `not`. Univalence makes them two different proofs of `Bool = Bool`.
 
 :::class "key"
-An implementation choice, not a rule of the type theory, and part of what one trusts.
+Lean is incompatible with univalence. Equivalent structures are related by `≃`, not by `=`.
 :::
 
-# What `#print axioms` does not see
-
-- The trusted base of a Lean proof is the whole kernel: the CIC with proof irrelevance, η, quotient reduction, native computation and the universe rules.
-- Proof irrelevance makes all proofs of `a = b` equal. This is _uniqueness of identity proofs_ (axiom K).
-- Univalence (equivalent types are equal, see "Other type theories") needs distinct proofs of equality, so it contradicts this.
-
-:::class "key"
-Believing a Lean theorem means believing the kernel, not only three axioms.
-:::
-
-# `partial def`
-
-A non-terminating recursion would prove `False` (chapter 1.3). But Lean is also a programming language, and programs may loop:
-
-```lean -panel -stretch
-partial def spin (_ : Unit) : Nat := spin ()
-```
-
-A `partial` definition is opaque to the logic: it has no defining equation, so no proof can unfold it. One more requirement:
-
-```lean +error -panel -stretch
-partial def spinFalse (_ : Unit) : False := spinFalse ()
-```
-
-`could not prove that the type ∀ (x : Unit), False is nonempty`.
-
-:::class "key"
-`partial` is accepted only if the result type is already known to be inhabited.
-:::
-
-# The first inhabitant
+# Two mechanisms against vicious circles
 
 :::table +colHeaders +rowSeps
 *
-  * way to a term of `False`
-  * blocked by
+  * ruled out
+  * mechanism
 *
-  * `def c : False := c`
-  * recursion only through recursors or `WellFounded.fix`
+  * infinite descent, non-terminating recursion
+  * `Acc`, `WellFounded`: an inductive predicate within a type
 *
-  * `Bad.mk : (Bad → False) → Bad`
-  * strict positivity
-*
-  * `partial def c : False`
-  * the result type must be nonempty
-:::
-
-:::class "key"
-Loops are not forbidden. A loop may only return a value of a type that is already known to be inhabited.
+  * `s ∈ s`, `{x | x ∉ x}`, `Type : Type`
+  * typing and the universe hierarchy
 :::
 
 # Well-founded relations
 
-`r : α → α → Prop` is _well-founded_ if there is no infinite descending chain `… r a₂ r a₁ r a₀`. Then one may recurse and induct along `r`: to prove `P x`, assume `P y` for all `y` with `r y x`.
+`r : α → α → Prop` is _well-founded_ if one may induct along `r`: to prove `P x`, assume `P y` for all `y` with `r y x`. Classically equivalent: no infinite descending chain; every nonempty set has an `r`-minimal element (`WellFounded.has_min`).
 
 :::table +colHeaders +rowSeps
 *
@@ -223,7 +134,7 @@ Loops are not forbidden. A loop may only return a value of a type that is alread
 :::
 
 :::class "key"
-Well-founded means: recursion and induction along `r` are valid.
+Well-founded means: induction, recursion and minimal counterexamples along `r` are valid.
 :::
 
 # Accessibility
@@ -251,7 +162,7 @@ inductive Acc (r : α → α → Prop) : α → Prop where
 - `0`: vacuously, there is no `m < 0`.
 - `n + 1`: a predecessor `m < n + 1` is `n` (induction hypothesis) or `m < n`, and then `Acc n` gives `Acc m` (`Acc.inv`).
 
-Every inductive type has `sizeOf` (number of constructors used); `sizeOfWFRel` compares by it. With `termination_by` (1.3) you only show that the measure decreases.
+Induction along `<` on `ℕ` is strong induction, `Nat.strong_induction_on`.
 
 :::class "key"
 A natural number is a finite tower of `succ`: nothing infinite to descend through.
@@ -285,41 +196,6 @@ In Lean, `s ∈ s` is not false but ill-formed. Russell's `{x | x ∉ x}` cannot
 - Diagonal: `{x | x ∉ f x}` is no `f a`, else `a ∈ f a ↔ a ∉ f a`.
 - This set is Russell's `{x | x ∉ x}`. Cantor concludes that no surjection exists where naive set theory finds a contradiction. The same diagonal makes a negative occurrence fatal (chapter 1.3).
 - One level up, `Type : Type` gives Girard's paradox; the universe hierarchy rules it out (Project 4).
-
-# Two mechanisms against vicious circles
-
-:::table +colHeaders +rowSeps
-*
-  * ruled out
-  * mechanism
-*
-  * infinite descent, non-terminating recursion
-  * `Acc`, `WellFounded`: an inductive predicate within a type
-*
-  * `s ∈ s`, `{x | x ∉ x}`, `Type : Type`
-  * typing and the universe hierarchy
-:::
-
-:::class "key"
-The first is a theorem-level tool used for recursion. The second is part of the rules for well-formed terms.
-:::
-
-# Classical reasoning in use
-
-```lean -panel -stretch
-example (P : Prop) : ¬¬P → P := by
-  intro hnnP
-  by_contra hnP
-  exact hnnP hnP
-```
-
-- Constructive: a proof of `∃ x, P x` contains a witness, a proof of `P ∨ Q` names a side.
-- Needs choice: `by_cases`, `by_contra` on any proposition; an element of a nonempty type without a witness; a `Decidable` instance without an algorithm (`classical`, chapter 1.6).
-- Does not: decidable propositions, defining functions by an algorithm, direct proofs and induction.
-
-:::class "key"
-Mathlib uses classical logic freely: its subject is mathematical truth, not computation.
-:::
 
 # Lean and ZFC
 
@@ -417,48 +293,10 @@ Werner 1997: ZFC embeds into the CIC, and a dialect of the CIC embeds into ZFC w
 Of the ten ZFC axioms, two remain axioms. The rest become rules, inductive types or definitions.
 :::
 
-# Other type theories
-
-:::table +colHeaders +rowSeps
-*
-  * system
-  * since
-  * in short
-*
-  * simply typed λ-calculus
-  * Church 1940
-  * no dependent types
-*
-  * System F
-  * Girard, Reynolds, 1970s
-  * polymorphism; basis of Haskell, OCaml
-*
-  * Martin-Löf type theory
-  * 1971
-  * dependent types; Agda
-*
-  * CIC
-  * 1988, 1990
-  * Lean, Rocq
-*
-  * homotopy type theory
-  * 2013
-  * univalence: equivalent types are equal
-*
-  * cubical type theory
-  * 2015
-  * univalence that computes
-:::
-
-:::class "key"
-Lean works in the CIC with proof irrelevance, quotients and choice. Univalence contradicts its proof irrelevance.
-:::
-
 # Summary
 
-- `propext` and `funext` make set equality extensional.
 - Diaconescu: choice gives excluded middle, so `Classical.em` is a theorem.
-- The kernel also bakes in proof irrelevance, η, quotient computation and positivity; `#print axioms` does not show them.
-- Recursors, strict positivity, `partial` only into nonempty types: a loop may only return a value of a type already known to be inhabited.
-- `Acc` rules out infinite descent; typing rules out `s ∈ s`.
-- The core is constructive, choice makes it classical. ZFC axioms become rules, types and definitions.
+- The kernel builds in the rules of 1.5, computation and literal arithmetic; `#print axioms` does not show them.
+- Proof irrelevance makes Lean incompatible with univalence.
+- Well-founded: induction along `r`; classically, minimal elements exist. `Acc` rules out infinite descent; typing rules out `s ∈ s`.
+- Of the ten ZFC axioms, two remain axioms; the rest become rules, types and definitions.

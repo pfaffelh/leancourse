@@ -519,20 +519,146 @@ When in doubt, bracket: `∑ i ∈ s, (f i + 1)`.
 
 # Where numerals come from
 
-Not declared notation: the parser knows literals, an instance gives the meaning.
-`2` becomes `OfNat.ofNat 2`; it works for every `α` with an `OfNat α 2` instance.
+Not notation, not even `0` for `Nat.zero`. The elaborator (`elabNumLit`) turns `6` into `OfNat.ofNat α (nat_lit 6) inst`.
+
+```lean -panel -stretch
+set_option pp.all true in
+#check (6 : ℕ)
+```
+
+- `α` from the expected type, `inst` by instance search; for `ℕ` (`Init/Prelude.lean`):
+
+```
+@[default_instance 100]
+instance instOfNatNat (n : Nat) : OfNat Nat n where
+  ofNat := n
+```
+
+# `nat_lit`
+
+Lean's terms form an inductive type `Expr`. One constructor holds a number (`Lean/Expr.lean`):
+
+```
+inductive Literal where
+  | natVal (val : Nat)
+  | strVal (val : String)
+
+inductive Expr where
+  | lit : Literal → Expr
+  ...
+```
+
+- `nat_lit 6` is `Expr.lit (.natVal 6)`, a literal in the term language
+- its type is always `Nat` (`Literal.type`), without any instance
+- `"abc"` is `Expr.lit (.strVal "abc")` in the same way
+
+# Two levels
+
+:::table +colHeaders +rowSeps
+*
+  * where
+  * `6` is
+*
+  * in your file
+  * the character `6`
+*
+  * in the program Lean (meta level)
+  * a machine number, computed from the text: `10 * val + digit` (`decodeNatLitVal?`)
+*
+  * raw term (object level)
+  * `nat_lit 6`, of type `Nat`
+*
+  * the term you get
+  * `OfNat.ofNat α (nat_lit 6) inst`, of type `α`
+:::
+
+- the `Nat` in `natVal (val : Nat)` is the `Nat` of the running program: stored in binary (GMP for large values), no `succ`
+- `Nat.zero` and `Nat.succ` exist only at the object level
+
+:::class "key"
+No circle: the number in the term is data of the program that checks it.
+:::
+
+# Literals and `Nat.succ`
+
+```lean -panel -stretch
+example : (6 : ℕ) = Nat.succ 5 := rfl
+example : (0 : ℕ) = Nat.zero := rfl
+example : nat_lit 6 = Nat.succ (nat_lit 5) := rfl
+#check Nat.succ (Nat.succ Nat.zero)
+```
+
+- the kernel treats a literal `n + 1` as `Nat.succ` of the literal `n`, and `0` as `Nat.zero`
+- it converts only when needed, e.g. when a recursor or `match` wants a constructor
+- the other way is not printed: `Nat.zero.succ.succ`, not `2`
+
+:::class "key"
+As a chain of `succ`, `10 ^ 9` would be a billion nested terms. As a literal it is one binary number.
+:::
+
+# Numerals in other types
+
+:::table +colHeaders +rowSeps
+*
+  * literal
+  * instance
+  * meaning
+*
+  * `(0 : ℝ)`
+  * `Zero.toOfNat0`
+  * the `0` of `Zero ℝ`
+*
+  * `(1 : ℝ)`
+  * `One.toOfNat1`
+  * the `1` of `One ℝ`
+*
+  * `(6 : ℝ)`
+  * `instOfNatAtLeastTwo`, from `NatCast ℝ`
+  * `Nat.cast 6`
+:::
+
+- `0`, `1`, from `2` on: every ring has `0` and `1`, not every type with `0` has a cast from `ℕ`
+- an own type gets numerals from an own instance:
 
 ```lean -panel -stretch
 structure Countdown where
   val : Nat
-
-instance (n : Nat) : OfNat Countdown n where
-  ofNat := ⟨n⟩
-
-#eval (5 : Countdown).val    -- 5
+instance (n : Nat) : OfNat Countdown n := ⟨⟨n⟩⟩
+#eval (5 : Countdown).val
 ```
 
-A bare `2` is a natural number: the instance `OfNat ℕ n` is marked `@[default_instance]`, used when nothing else fixes the type.
+# What one has to trust
+
+:::table +colHeaders +rowSeps
+*
+  * step
+  * done by
+  * an error would
+*
+  * text `"42"` → number 42
+  * elaborator (`decodeNatLitVal?`)
+  * change the statement; visible with `pp.all`
+*
+  * `+`, `*`, `-`, `/`, `%`, `^`, `gcd`, `log2`, `beq`, `ble`, bit operations on literals
+  * kernel, with GMP
+  * make the kernel inconsistent; invisible
+*
+  * `native_decide`
+  * compiled code
+  * trust the compiler; visible as an axiom
+:::
+
+```
+theorem bigMul :
+    (12345678901234567890 * 98765432109876543210 : ℕ)
+      = 1219326311370217952237463801111263526900 := by
+  decide
+#print axioms bigMul   -- does not depend on any axioms
+```
+
+:::class "key"
+Computations in `ℤ`, `ℚ`, `ℝ` end in these `Nat` operations too (2.3).
+:::
 
 # Rewriting with `▸`
 
@@ -548,6 +674,35 @@ example (P : ℕ → Prop) (x y : ℕ) (h : x = y)
 - similar to the tactic `subst h`: it replaces the variable `y` by `x` everywhere and removes `y` and `h`
 - `subst` needs a variable on one side, `▸` does not (`h : f x = 3` works); `▸` changes one term and the goal, `subst` the whole context
 
+# How `▸` is defined
+
+```
+-- Lean/Parser/Term.lean
+@[builtin_term_parser] def subst := trailing_parser:75
+  " ▸ " >> sepBy1 (termParser 75) " ▸ "
+```
+
+The meaning comes from an elaborator, `elabSubst` (`Lean/Elab/BuiltinNotation.lean`), not from `macro_rules`. For `h : a = b` and `e`:
+
+1. abstract `b` in the expected type to a motive, `P b` to `fun z _ => P z`; if `b` does not occur, use `a` and `h.symm`
+2. elaborate `e` against `P a`
+3. return `Eq.rec (motive := …) e h`; if the motive does not type check, `by subst h; exact e`
+
+# What `h ▸ hx` becomes
+
+```lean -panel -stretch
+example (P : ℕ → Prop) (x y : ℕ) (h : x = y)
+    (hx : P x) : P y :=
+  Eq.rec (motive := fun z _ => P z) hx h
+```
+
+- `#print` of a proof by `h ▸ hx` shows `h ▸ hx`; with `pp.notation false` it shows `Eq.rec hx h`
+- with `h : y = x` instead, `#print` shows `Eq.symm h ▸ hx`
+
+:::class "key"
+`h ▸ e` needs the expected type to find the motive: level 3 of the metaprogramming table.
+:::
+
 # Brackets with `<|`
 
 `f (g (h x))` becomes `f <| g <| h x` — no closing bracket.
@@ -557,6 +712,20 @@ example (P Q : Prop) (hP : P) (hnP : ¬P) :
     Q := by
   apply False.elim <| hnP hP
 ```
+
+# How `<|` is defined
+
+In `Init/Notation.lean`, by `syntax` and `macro_rules` (simplified):
+
+```
+syntax:min term " <| " term:min : term
+macro_rules
+  | `($f $args* <| $a) => `($f $args* $a)
+  | `($f <| $a)        => `($f $a)
+```
+
+- `term:min` on the right: the argument takes everything up to the end, so `f <| g <| h x` is `f (g (h x))`
+- the rule appends `a` to the arguments of `f`: `f x <| y` becomes the single application `f x y`
 
 # The `abbrev` command
 
@@ -616,6 +785,6 @@ example : ¬((1, 5) ≤ ((2, 0) : LexA (ℕ × ℕ))) := by
 - `∀` and `→` are not notation
 - `pp.notation false` shows what notation stands for
 - `scoped` keeps notation inside a namespace
-- numerals are literals, read through `OfNat`
+- numerals are literals: `OfNat.ofNat α (nat_lit n) inst`; the kernel converts to `succ` only when needed and computes on literals with GMP
 - `h ▸ hx` rewrites, `f <| x` saves brackets
 - instance search and `simp` see through `abbrev`, not through `def`; `def` can carry its own instances (`Lex`)

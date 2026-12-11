@@ -112,7 +112,8 @@ def main (args : List String) : IO UInt32 := do
       ("1-4-pairs-subtypes-quotients", fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«1-4-PairsSubtypesQuotients»)),
       ("1-5-rules",           fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«1-5-Rules»)),
       ("1-6-typeclasses",     fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«1-6-Typeclasses»)),
-      ("1-7-coercions-hierarchies", fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«1-7-CoercionsHierarchies»)) ]
+      ("1-7-coercions-hierarchies", fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«1-7-CoercionsHierarchies»)),
+      ("1-8-notation",        fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«1-8-Notation»)) ]
   let mut code : UInt32 := 0
   for (name, run) in decks do
     IO.println s!"slides: {name}"

@@ -8,7 +8,7 @@ set_option pp.rawOnError true
 
 /-
 Deck for the chapter "Notation and abbreviations" (part 1 of the
-notes). It follows the chapter section by section: `notation`, infix,
+notes). It follows the chapter section by section: names and namespaces, `notation`, infix,
 prefix and postfix operators, scoped notation, `syntax` and `macro_rules`,
 the tables of common Mathlib notation, `deriv`,
 numerals, `▸` and `<|`, `abbrev`.
@@ -32,30 +32,67 @@ namespace SlidesNotation
 
 Lean and its type theory — notation, shorthands, `abbrev`.
 
+# Names and namespaces
+
+```
+namespace Disc
+def area (r : ℕ) : ℕ := 3 * r * r
+end Disc
+#check Disc.area   -- Disc.area (r : ℕ) : ℕ
+open Disc in
+#check area        -- Disc.area (r : ℕ) : ℕ
+```
+
+- full name `Disc.area`; `open Disc` allows `area`
+- dot notation: `p.norm1` is `Pt.norm1 p`, looked up in the namespace of the type of `p`
+- so `h.mp` is `Iff.mp h`, `h.1` is `And.left h` (since 1.2)
+
+# `protected` and `private`
+
+```
+open Nat in
+#check add_comm
+-- add_comm [AddCommMagma G] (a b : G) : a + b = b + a
+#check Nat.add_comm
+-- Nat.add_comm (n m : ℕ) : n + m = m + n
+```
+
+- `protected`: `open` does not shorten the name; `Nat.add_comm` stays `Nat.add_comm`
+- otherwise `add_comm` would be ambiguous after `open Nat`
+- many lemmas in `Nat`, `Int`, `Real` are protected
+- `private`: visible only in its own file
+
 # Defining new notation
 
 ```
-notation "symbol" arg1 arg2 ... => expression
+local notation:p "tok₁" x:q "tok₂" y:r ... => expression
 ```
 
-Left: the syntax pattern. Right: what it expands to.
+- left of `=>`: tokens in quotes and named arguments, any number, in any order
+- `:p`: precedence of the whole notation; `x:q`: precedence of the argument `x`
+- without `:q`, `x` swallows everything to its right, even `= 4`
+- right of `=>`: the expression it stands for, in the named arguments
 
 ```lean -panel -stretch
 local notation "δ" => (2 : ℕ)
 #check (δ : ℕ)
 ```
 
-`local`: valid until the end of the section or file (as `local instance`, 1.7).
+`local`: valid until the end of the section or file (as `local instance`, 1.7); without it, global.
 
 # Notation is syntax
 
 ```lean -panel -stretch
-local notation "double" x => x + x
-#eval double 5 -- 10
+def double (x : ℕ) : ℕ := x + x
+local notation "double'" x:max => x + x
+example (n : ℕ) (h : n + n = 4) : double' n = 4 := by
+  rw [h]          -- the goal is `n + n = 4`
+example (n : ℕ) (h : n + n = 4) : double n = 4 := by
+  rw [double, h]  -- `rw [h]` alone: n + n not found
 ```
 
 :::class "key"
-Lean replaces the notation by the right-hand side _before_ type checking.
+Lean replaces the notation by the right-hand side _before_ type checking. There is nothing to unfold.
 :::
 
 # Infix operators
@@ -85,6 +122,34 @@ local postfix:90 "°" => fun n : ℕ => 2 * n + 1
 #eval 4°   -- 9
 ```
 
+# All of these are `notation`
+
+:::table +colHeaders
+*
+  * command
+  * stands for
+*
+  * `infixl:p op => f`
+  * `notation:p a:p op b:(p+1) => f a b`
+*
+  * `infixr:p op => f`
+  * `notation:p a:(p+1) op b:p => f a b`
+*
+  * `infix:p op => f`
+  * `notation:p a:(p+1) op b:(p+1) => f a b`
+*
+  * `prefix:p op => f`
+  * `notation:p op a:p => f a`
+*
+  * `postfix:p op => f`
+  * `notation:p a:p op => f a`
+:::
+
+- `a:q`: in place of `a`, only an expression of precedence at least `q`
+- `b:(p+1)` makes `infixl` group to the left: `b ⊕⊕ c` cannot stand there
+- `=` is `infix:50`, so `a = b = c` does not parse
+- `infixl` etc. take a function `f`; `notation` takes an expression in named arguments
+
 # Multi-argument notation
 
 Custom tokens mixed with several arguments:
@@ -111,17 +176,30 @@ this for `𝓝` (`open Topology`), `𝓟` (`open Filter`) and `n !` (`open Nat`)
 
 # `syntax` and `macro_rules`
 
+```
+local syntax:p "tok₁" cat₁:q "tok₂" cat₂:r ... : cat
+local macro_rules
+  | `(pattern₁) => `(expression₁)
+  | `(pattern₂) => `(expression₂)
+```
+
+- `syntax`: a new parser rule; tokens and arguments as in `notation`
+- `cat` is a syntax category: `term`, `tactic`, `command`, …
+- the final `: cat` is the category of the new syntax
+- `macro_rules`: `` `(…) `` is syntax with holes `$x`; each rule replaces a pattern by an expression
+- `notation` does both at once, for one fixed shape
+
+# Example: `twice`
+
 ```lean -panel -stretch
 local syntax "twice " term:max : term
 local macro_rules
   | `(twice $x) => `($x + $x)
-#eval twice 5   -- 10
+#eval twice 5
 ```
 
-- `syntax`: what may be written, a new rule for the parser
-- `term:max`: the argument is a term of maximal precedence (a name, a numeral, or something in brackets); `: term` makes the whole a term again
-- `macro_rules`: what it is replaced by; `` `(…) `` is syntax with holes `$x`
-- `notation` does both at once, for one fixed shape
+- `term:max`: a name, a numeral, or something in brackets
+- the same as `notation "twice " x:max => x + x`
 - `notation3`: Mathlib's `notation` for symbols that bind a variable
 
 # What `notation` cannot do
@@ -138,6 +216,66 @@ local macro_rules
 - *any number of arguments*: `term,*`; so is the list literal `[1, 2, 3]` (1.3)
 - *cases on the input*: several rules, like a `match`; recursion allowed
 - *extension later*: another `macro_rules` for the same syntax, also in another file. The tactic `trivial` is `syntax "trivial" : tactic` plus one rule each for `rfl`, `assumption`, `contradiction`, `decide`, …; Lean tries them, newest first, until one succeeds
+
+# How `trivial` could be built
+
+```lean -panel -stretch
+local syntax "my_trivial" : tactic
+local macro_rules
+  | `(tactic| my_trivial) => `(tactic| assumption)
+local macro_rules
+  | `(tactic| my_trivial) => `(tactic| decide)
+local macro_rules
+  | `(tactic| my_trivial) =>
+    `(tactic| constructor <;> my_trivial)
+example (P : Prop) (h : P) : P ∧ 2 + 2 = 4 ∧ 3 < 5 := by
+  my_trivial
+```
+
+- one `macro_rules` per case, tried newest first until one closes the goal; the last one recurses on `∧`
+- Lean's `trivial` (`Init/Tactics.lean`) has also `rfl`, `contradiction`, `True.intro`
+
+# Metaprogramming
+
+:::table +colHeaders
+*
+  * tool
+  * turns
+  * sees the goal?
+*
+  * `notation`, `infixl`, …
+  * one fixed pattern into a term
+  * no
+*
+  * `syntax` + `macro_rules`
+  * syntax into syntax, with cases and recursion
+  * no
+*
+  * `elab`, programs in `TacticM`, `MetaM`
+  * syntax into a term or a new proof state
+  * yes
+:::
+
+- `my_trivial`: rewrites itself into other tactics, never looks at the goal
+- `+` (through `binop%`), `simp`, `ring`, `omega`, `grind`: read the types or the goal as an `Expr`
+- all of them run before the kernel, which checks only the finished term
+
+# Elaborating `(n : ℤ)`
+
+```
+-- elaborator of the syntax (e : T), simplified
+let type ← elabType T       -- ℤ
+let e ← elabTerm e type     -- n, with expected type ℤ
+ensureHasType type e        -- ℕ is not ℤ: coercion
+```
+
+```lean -panel -stretch
+set_option pp.coercions false in
+#check fun (n : ℕ) => (n : ℤ)
+```
+
+- `ensureHasType`: search `CoeT ℕ n ℤ` (1.7), insert `Nat.cast n`, printed `↑n` because of `@[coe]`
+- `↑e`: the same against the expected type; without one, `↑` does nothing
 
 # Are `∀` and `∃` notation?
 
@@ -379,64 +517,148 @@ set_option pp.notation false in
 When in doubt, bracket: `∑ i ∈ s, (f i + 1)`.
 :::
 
-# `(n : ℤ)` is a type ascription
-
-`(e : T)` is syntax, not a function. Its elaborator, from Lean's source (`elabTypeAscription`), simplified:
-
-```
-let type ← elabType T       -- ℤ
-let e ← elabTerm e type     -- n, with expected type ℤ
-ensureHasType type e        -- ℕ is not ℤ: coercion
-```
-
-- `ensureHasType`: if the type of `e` is `T` (up to definitional unfolding), done
-- otherwise Lean searches an instance of `CoeT ℕ n ℤ` (chapter 1.7) and inserts `CoeT.coe ℕ n ℤ inst`
-- no instance: the error `Type mismatch`
-
-# `(n : ℤ)` step by step
-
-```lean -panel -stretch
-example (n : ℕ) : (n : ℤ) = @CoeT.coe ℕ n ℤ _ := rfl
-set_option pp.coercions false in
-set_option pp.fieldNotation false in
-#check fun (n : ℕ) => (n : ℤ)
-```
-
-1. elaborate `n` against `ℤ`: type `ℕ`, mismatch
-2. search `CoeT ℕ n ℤ`: found via `CoeTail ℕ ℤ` from `NatCast ℤ`
-3. unfold `CoeT.coe ℕ n ℤ inst` until `Nat.cast n` is left
-4. `Nat.cast` has the attribute `@[coe]`: Lean prints `↑n`
-
-# `↑`, `⇑`, `↥`
-
-```lean -panel -stretch
-example (n : ℕ) : ℤ := ↑n
-example (f : ℕ →+ ℕ) : ℕ → ℕ := ⇑f
-example (s : Set ℕ) : Type := ↥s
-set_option pp.coercions false in
-#check fun (f : ℕ →+ ℕ) (s : Set ℕ) (x : s) => (f x : ℤ)
-```
-
-- `↑e`: elaborate `e`, then `ensureHasType` against the expected type; without one, `↑` does nothing
-- `⇑f`: search `CoeFun`; `↥s`: search `CoeSort`
-- `pp.coercions false` shows the functions behind the arrows
-
 # Where numerals come from
 
-Not declared notation: the parser knows literals, an instance gives the meaning.
-`2` becomes `OfNat.ofNat 2`; it works for every `α` with an `OfNat α 2` instance.
+Not notation, not even `0` for `Nat.zero`. The elaborator (`elabNumLit`) turns `6` into `OfNat.ofNat α (nat_lit 6) inst`.
+
+```lean -panel -stretch
+set_option pp.all true in
+#check (6 : ℕ)
+```
+
+- `α` from the expected type, `inst` by instance search; for `ℕ` (`Init/Prelude.lean`):
+
+```
+@[default_instance 100]
+instance instOfNatNat (n : Nat) : OfNat Nat n where
+  ofNat := n
+```
+
+# `nat_lit`
+
+Lean's terms form an inductive type `Expr`. One constructor holds a number (`Lean/Expr.lean`):
+
+```
+inductive Literal where
+  | natVal (val : Nat)
+  | strVal (val : String)
+
+inductive Expr where
+  | lit : Literal → Expr
+  ...
+```
+
+- `nat_lit 6` is `Expr.lit (.natVal 6)`, a literal in the term language
+- its type is always `Nat` (`Literal.type`), without any instance
+- `"abc"` is `Expr.lit (.strVal "abc")` in the same way
+
+# Two levels
+
+:::table +colHeaders +rowSeps
+*
+  * where
+  * `6` is
+*
+  * in your file
+  * the character `6`
+*
+  * in the program Lean (meta level)
+  * a machine number, computed from the text: `10 * val + digit` (`decodeNatLitVal?`)
+*
+  * raw term (object level)
+  * `nat_lit 6`, of type `Nat`
+*
+  * the term you get
+  * `OfNat.ofNat α (nat_lit 6) inst`, of type `α`
+:::
+
+- the `Nat` in `natVal (val : Nat)` is the `Nat` of the running program: stored in binary (GMP for large values), no `succ`
+- `Nat.zero` and `Nat.succ` exist only at the object level
+
+:::class "key"
+No circle: the number in the term is data of the program that checks it.
+:::
+
+# Literals and `Nat.succ`
+
+```lean -panel -stretch
+example : (6 : ℕ) = Nat.succ 5 := rfl
+example : (0 : ℕ) = Nat.zero := rfl
+example : nat_lit 6 = Nat.succ (nat_lit 5) := rfl
+#check Nat.succ (Nat.succ Nat.zero)
+```
+
+- the kernel treats a literal `n + 1` as `Nat.succ` of the literal `n`, and `0` as `Nat.zero`
+- it converts only when needed, e.g. when a recursor or `match` wants a constructor
+- the other way is not printed: `Nat.zero.succ.succ`, not `2`
+
+:::class "key"
+As a chain of `succ`, `10 ^ 9` would be a billion nested terms. As a literal it is one binary number.
+:::
+
+# Numerals in other types
+
+:::table +colHeaders +rowSeps
+*
+  * literal
+  * instance
+  * meaning
+*
+  * `(0 : ℝ)`
+  * `Zero.toOfNat0`
+  * the `0` of `Zero ℝ`
+*
+  * `(1 : ℝ)`
+  * `One.toOfNat1`
+  * the `1` of `One ℝ`
+*
+  * `(6 : ℝ)`
+  * `instOfNatAtLeastTwo`, from `NatCast ℝ`
+  * `Nat.cast 6`
+:::
+
+- `0`, `1`, from `2` on: every ring has `0` and `1`, not every type with `0` has a cast from `ℕ`
+- an own type gets numerals from an own instance:
 
 ```lean -panel -stretch
 structure Countdown where
   val : Nat
-
-instance (n : Nat) : OfNat Countdown n where
-  ofNat := ⟨n⟩
-
-#eval (5 : Countdown).val    -- 5
+instance (n : Nat) : OfNat Countdown n := ⟨⟨n⟩⟩
+#eval (5 : Countdown).val
 ```
 
-A bare `2` is a natural number: the instance `OfNat ℕ n` is marked `@[default_instance]`, used when nothing else fixes the type.
+# What one has to trust
+
+:::table +colHeaders +rowSeps
+*
+  * step
+  * done by
+  * an error would
+*
+  * text `"42"` → number 42
+  * elaborator (`decodeNatLitVal?`)
+  * change the statement; visible with `pp.all`
+*
+  * `+`, `*`, `-`, `/`, `%`, `^`, `gcd`, `log2`, `beq`, `ble`, bit operations on literals
+  * kernel, with GMP
+  * make the kernel inconsistent; invisible
+*
+  * `native_decide`
+  * compiled code
+  * trust the compiler; visible as an axiom
+:::
+
+```
+theorem bigMul :
+    (12345678901234567890 * 98765432109876543210 : ℕ)
+      = 1219326311370217952237463801111263526900 := by
+  decide
+#print axioms bigMul   -- does not depend on any axioms
+```
+
+:::class "key"
+Computations in `ℤ`, `ℚ`, `ℝ` end in these `Nat` operations too (2.3).
+:::
 
 # Rewriting with `▸`
 
@@ -452,6 +674,35 @@ example (P : ℕ → Prop) (x y : ℕ) (h : x = y)
 - similar to the tactic `subst h`: it replaces the variable `y` by `x` everywhere and removes `y` and `h`
 - `subst` needs a variable on one side, `▸` does not (`h : f x = 3` works); `▸` changes one term and the goal, `subst` the whole context
 
+# How `▸` is defined
+
+```
+-- Lean/Parser/Term.lean
+@[builtin_term_parser] def subst := trailing_parser:75
+  " ▸ " >> sepBy1 (termParser 75) " ▸ "
+```
+
+The meaning comes from an elaborator, `elabSubst` (`Lean/Elab/BuiltinNotation.lean`), not from `macro_rules`. For `h : a = b` and `e`:
+
+1. abstract `b` in the expected type to a motive, `P b` to `fun z _ => P z`; if `b` does not occur, use `a` and `h.symm`
+2. elaborate `e` against `P a`
+3. return `Eq.rec (motive := …) e h`; if the motive does not type check, `by subst h; exact e`
+
+# What `h ▸ hx` becomes
+
+```lean -panel -stretch
+example (P : ℕ → Prop) (x y : ℕ) (h : x = y)
+    (hx : P x) : P y :=
+  Eq.rec (motive := fun z _ => P z) hx h
+```
+
+- `#print` of a proof by `h ▸ hx` shows `h ▸ hx`; with `pp.notation false` it shows `Eq.rec hx h`
+- with `h : y = x` instead, `#print` shows `Eq.symm h ▸ hx`
+
+:::class "key"
+`h ▸ e` needs the expected type to find the motive: level 3 of the metaprogramming table.
+:::
+
 # Brackets with `<|`
 
 `f (g (h x))` becomes `f <| g <| h x` — no closing bracket.
@@ -461,6 +712,26 @@ example (P Q : Prop) (hP : P) (hnP : ¬P) :
     Q := by
   apply False.elim <| hnP hP
 ```
+
+# How `<|` is defined
+
+```
+-- Init/Notation.lean, simplified
+syntax:min term " <| " term:min : term
+macro_rules
+  | `($f $args* <| $a) => `($f $args* $a)
+  | `($f <| $a)        => `($f $a)
+```
+
+```
+f <| g <| h x                -- parsed as  <|(f, <|(g, h x))
+<|(g, h x)       ⟶  app(g, [h x])        -- g (h x)
+<|(f, g (h x))   ⟶  app(f, [g (h x)])    -- f (g (h x))
+```
+
+- the parser sets the brackets (`term:min`); the rule only removes `<|`
+- `$a` is one subtree; without `<|`, `f g h x` is `app(f, [g, h, x])`
+- `f x <| y` becomes `app(f, [x, y])`, like `f x y`
 
 # The `abbrev` command
 
@@ -512,13 +783,13 @@ example : ¬((1, 5) ≤ ((2, 0) : LexA (ℕ × ℕ))) := by
 
 # Summary
 
+- `namespace`, `open`, dot notation; `protected` names stay long after `open`
 - `notation` is syntax, expanded before type checking
-- `infixl`, `infixr`, `prefix`, `postfix` with a precedence
-- `syntax` declares a form, `macro_rules` says what it becomes
-- almost every Mathlib symbol is a named constant; `∑`, `∫`, `∃` turn a bound variable into a `fun`
-- `∀` and `→` are not notation
-- `pp.notation false` shows what notation stands for
+- `infixl`, `infixr`, `infix`, `prefix`, `postfix` are `notation` with fixed precedences
 - `scoped` keeps notation inside a namespace
-- numerals are literals, read through `OfNat`
-- `h ▸ hx` rewrites, `f <| x` saves brackets
-- instance search and `simp` see through `abbrev`, not through `def`; `def` can carry its own instances (`Lex`)
+- `syntax` + `macro_rules`: syntax to syntax; `elab` also sees types
+- `∀`, `→` are not notation; `∑`, `∫`, `∃` turn a bound variable into a `fun`
+- `pp.notation false` shows what notation stands for
+- numerals: `OfNat.ofNat α (nat_lit n) inst`; the kernel computes on literals (GMP)
+- `h ▸ hx` rewrites (an elaborator), `f <| x` saves brackets (a macro)
+- instance search and `simp` see through `abbrev`, not `def`; a `def` can carry its own instances

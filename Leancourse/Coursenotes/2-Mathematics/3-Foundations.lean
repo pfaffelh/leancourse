@@ -11,7 +11,7 @@ open MyDef
 
 set_option pp.rawOnError true
 
-#doc (Manual) "Foundations: universes, axioms, well-foundedness" =>
+#doc (Manual) "Foundations: axioms, well-foundedness, ZFC" =>
 %%%
 htmlSplit := .never
 tag := "universes-axioms"
@@ -34,16 +34,17 @@ tag := "em-derived"
 
 This section is published right before the chapter is taught.
 
-# Declared axioms vs. what the kernel bakes in
+# What a proof is trusted for
 %%%
 tag := "baked-in"
 %%%
 
 This section is published right before the chapter is taught.
 
-# `partial def`: loops outside the logic
+## Axiom K and univalence
 %%%
-tag := "partial-def"
+number := false
+tag := "other-type-theories"
 %%%
 
 This section is published right before the chapter is taught.
@@ -79,47 +80,9 @@ tag := "wf-membership"
 
 This section is published right before the chapter is taught.
 
-## Two kinds of "no vicious circle"
-%%%
-number := false
-tag := "wf-summary"
-%%%
-
-This section is published right before the chapter is taught.
-
-# Constructive vs classical logic
-%%%
-tag := "constructive-classical"
-%%%
-
-This section is published right before the chapter is taught.
-
-## Excluded middle in use
-%%%
-number := false
-tag := "excluded-middle"
-%%%
-
-This section is published right before the chapter is taught.
-
-## When do you need Classical.choice?
-%%%
-number := false
-tag := "when-classical"
-%%%
-
-This section is published right before the chapter is taught.
-
 # Comparison with ZFC set theory
 %%%
 tag := "comparison-zfc"
-%%%
-
-This section is published right before the chapter is taught.
-
-# Brief mention of other type theories
-%%%
-tag := "other-type-theories"
 %%%
 
 This section is published right before the chapter is taught.

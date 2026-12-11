@@ -44,6 +44,8 @@ used without the other.
     {ref "typeclasses"}[chapter]
   * [Coercions and hierarchies](slides/1-7-coercions-hierarchies/) —
     {ref "coercions-hierarchies"}[chapter]
+  * [Notation and abbreviations](slides/1-8-notation/) —
+    {ref "notation"}[chapter]
 
 A deck appears here when its chapter is taught.
 
@@ -196,7 +198,7 @@ written at the start of the lab.
 * + 12
   + Mon 18.01.
   + Lecture
-  + Foundations: universes, axioms, well-foundedness
+  + Foundations: axioms, well-foundedness, ZFC
   + {ref "universes-axioms"}[2.3]
 * + 12
   + Wed 20.01.
@@ -346,7 +348,7 @@ tag := "notes-layout"
 The notes have six parts.
 
 * *Lean and its type theory*: the natural numbers and reduction; functions, inductive types and structures; pattern matching and recursion; pairs, subtypes, propositions as types and quotients; the rules of the type theory; typeclasses; coercions and hierarchies; notation.
-* *Mathematics*: numbers, sets and types, the foundations (universes, axioms, well-foundedness), then the areas of *Mathlib* listed above. Pointers into the API, not full formalizations.
+* *Mathematics*: numbers, sets and types, the foundations (axioms, well-foundedness, ZFC), then the areas of *Mathlib* listed above. Pointers into the API, not full formalizations.
 * *Appendix*: the glossary of tactics (a longer list is [here](https://github.com/haruhisa-enomoto/mathlib4-all-tactics/blob/main/all-tactics.md)), the structure of a Lean file, navigating *Mathlib*, common pitfalls, and small reference topics such as the diagnostic commands (`#print axioms`, `#find_home`, `#lint`).
 * *Projects*: eight topics for the individual formalization projects, each with a description, a sketch of an implementation, comments and references.
 * *Bibliography*: the works cited throughout, with links.

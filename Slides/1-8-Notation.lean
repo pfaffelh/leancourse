@@ -54,10 +54,10 @@ local notation "δ" => (2 : ℕ)
 
 ```lean -panel -stretch
 def double (x : ℕ) : ℕ := x + x
-local notation "double'" x => x + x
-example (n : ℕ) (h : n + n = 4) : 4 = double' n := by
-  rw [h]          -- the goal is `4 = n + n`
-example (n : ℕ) (h : n + n = 4) : 4 = double n := by
+local notation "double'" x:max => x + x
+example (n : ℕ) (h : n + n = 4) : double' n = 4 := by
+  rw [h]          -- the goal is `n + n = 4`
+example (n : ℕ) (h : n + n = 4) : double n = 4 := by
   rw [double, h]  -- `rw [h]` alone: n + n not found
 ```
 
@@ -146,17 +146,30 @@ this for `𝓝` (`open Topology`), `𝓟` (`open Filter`) and `n !` (`open Nat`)
 
 # `syntax` and `macro_rules`
 
+```
+local syntax:p "tok₁" cat₁:q "tok₂" cat₂:r ... : cat
+local macro_rules
+  | `(pattern₁) => `(expression₁)
+  | `(pattern₂) => `(expression₂)
+```
+
+- `syntax`: a new parser rule; tokens and arguments as in `notation`
+- `cat` is a syntax category: `term`, `tactic`, `command`, …
+- the final `: cat` is the category of the new syntax
+- `macro_rules`: `` `(…) `` is syntax with holes `$x`; each rule replaces a pattern by an expression
+- `notation` does both at once, for one fixed shape
+
+# Example: `twice`
+
 ```lean -panel -stretch
 local syntax "twice " term:max : term
 local macro_rules
   | `(twice $x) => `($x + $x)
-#eval twice 5   -- 10
+#eval twice 5
 ```
 
-- `syntax`: what may be written, a new rule for the parser
-- `term:max`: the argument is a term of maximal precedence (a name, a numeral, or something in brackets); `: term` makes the whole a term again
-- `macro_rules`: what it is replaced by; `` `(…) `` is syntax with holes `$x`
-- `notation` does both at once, for one fixed shape
+- `term:max`: a name, a numeral, or something in brackets
+- the same as `notation "twice " x:max => x + x`
 - `notation3`: Mathlib's `notation` for symbols that bind a variable
 
 # What `notation` cannot do
@@ -173,6 +186,49 @@ local macro_rules
 - *any number of arguments*: `term,*`; so is the list literal `[1, 2, 3]` (1.3)
 - *cases on the input*: several rules, like a `match`; recursion allowed
 - *extension later*: another `macro_rules` for the same syntax, also in another file. The tactic `trivial` is `syntax "trivial" : tactic` plus one rule each for `rfl`, `assumption`, `contradiction`, `decide`, …; Lean tries them, newest first, until one succeeds
+
+# How `trivial` could be built
+
+```lean -panel -stretch
+local syntax "my_trivial" : tactic
+local macro_rules
+  | `(tactic| my_trivial) => `(tactic| assumption)
+local macro_rules
+  | `(tactic| my_trivial) => `(tactic| decide)
+local macro_rules
+  | `(tactic| my_trivial) =>
+    `(tactic| constructor <;> my_trivial)
+example (P : Prop) (h : P) : P ∧ 2 + 2 = 4 ∧ 3 < 5 := by
+  my_trivial
+```
+
+- one `macro_rules` per case, tried newest first until one closes the goal; the last one recurses on `∧`
+- Lean's `trivial` (`Init/Tactics.lean`) has also `rfl`, `contradiction`, `True.intro`
+
+# Metaprogramming
+
+:::table +colHeaders
+*
+  * tool
+  * turns
+  * sees the goal?
+*
+  * `notation`, `infixl`, …
+  * one fixed pattern into a term
+  * no
+*
+  * `syntax` + `macro_rules`
+  * syntax into syntax, with cases and recursion
+  * no
+*
+  * `elab`, programs in `TacticM`, `MetaM`
+  * syntax into a term or a new proof state
+  * yes
+:::
+
+- `my_trivial`: rewrites itself into other tactics, never looks at the goal
+- `+` (through `binop%`), `simp`, `ring`, `omega`, `grind`: read the types or the goal as an `Expr`
+- all of them run before the kernel, which checks only the finished term
 
 # Are `∀` and `∃` notation?
 

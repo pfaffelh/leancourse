@@ -69,3 +69,61 @@ prüfen.
   - Mathlib: `Mathlib/Data/Set/Functor.lean`,
     `Mathlib/Order/Filter/Map.lean`,
     `Mathlib/Probability/ProbabilityMassFunction/Monad.lean`.
+
+### Metaprogrammierung: eigene Taktiken
+
+- *Worum es geht:* Taktiken sind Lean-Programme. Wie schreibt man
+  eigene, von der Makro-Ebene bis zu Programmen, die das Ziel lesen?
+- *Stichworte:*
+  - drei Ebenen: `notation` (ein Muster → Term), `syntax` +
+    `macro_rules` (Syntax → Syntax, mit Fällen und Rekursion), `elab`
+    mit Programmen in `TacticM`/`TermElabM`/`MetaM` (sehen Typen,
+    Ziel, lokalen Kontext);
+  - Makro-Taktiken: `trivial` in `Init/Tactics.lean` ist `syntax
+    "trivial" : tactic` plus je eine `macro_rules` pro Fall; Lean
+    probiert sie, neueste zuerst; eine `macro_rules` mit zwei gleichen
+    Mustern ergibt "redundant alternative";
+  - `Expr`, `MVarId` (das Ziel ist eine Metavariable), `isDefEq`,
+    `LocalContext`, `withMainContext`, `getMainGoal`,
+    `replaceMainGoal`;
+  - eine einfache Taktik von Hand (geprüft, v4.34):
+
+    ```lean
+    import Lean
+    open Lean Elab Tactic Meta
+
+    elab "my_assumption" : tactic => withMainContext do
+      let goal ← getMainGoal
+      let target ← goal.getType
+      for decl in ← getLCtx do
+        if decl.isImplementationDetail then continue
+        if ← isDefEq decl.type target then
+          goal.assign decl.toExpr
+          replaceMainGoal []
+          return
+      throwError "my_assumption: no hypothesis has type {target}"
+
+    example (P Q : Prop) (hp : P) (hq : Q) : Q := by my_assumption
+    -- bis auf Definitionsgleichheit: `n + 0 = 3` passt zu `n = 3`
+    example (n : Nat) (h : n + 0 = 3) : n = 3 := by my_assumption
+    ```
+
+    Ausbaustufen: auch `h : ¬P` und `P` im Kontext erkennen
+    (`contradiction`), Konjunktionen im Kontext zerlegen, eine
+    Taktik, die Hypothesen `a = b` von selbst zum Umschreiben benutzt;
+  - `binop%` hinter `+` als Beispiel eines Elaborators (Casts nach
+    Typen einsetzen);
+  - warum das sicher ist: Taktiken laufen vor dem Kern, der nur den
+    fertigen Term prüft. Eine fehlerhafte Taktik kann scheitern, aber
+    nichts Falsches beweisen.
+- *Bezug zur Vorlesung:* Kapitel 1.8 (Deck: Folien *How `trivial`
+  could be built* und *Metaprogramming*), Kapitel 1.5 (*The kernel and
+  the elaborator*).
+- *Voraussetzungen:* Kapitel 1 der Vorlesung, `do`-Notation (wird im
+  Vortrag kurz erklärt).
+- *Quellen:*
+  - *Metaprogramming in Lean 4*,
+    <https://leanprover-community.github.io/lean4-metaprogramming-book/>;
+  - Lean-Quelltext `Init/Tactics.lean` (`trivial`),
+    `Lean/Elab/Tactic/` (eingebaute Taktiken);
+  - Mathlib: `Mathlib/Tactic/` für mittelgroße Beispiele.

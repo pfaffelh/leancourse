@@ -35,27 +35,34 @@ Lean and its type theory — notation, shorthands, `abbrev`.
 # Defining new notation
 
 ```
-notation "symbol" arg1 arg2 ... => expression
+local notation:p "tok₁" x:q "tok₂" y:r ... => expression
 ```
 
-Left: the syntax pattern. Right: what it expands to.
+- left of `=>`: tokens in quotes and named arguments, any number, in any order
+- `:p`: precedence of the whole notation; `x:q`: precedence of the argument `x`
+- without `:q`, `x` swallows everything to its right, even `= 4`
+- right of `=>`: the expression it stands for, in the named arguments
 
 ```lean -panel -stretch
 local notation "δ" => (2 : ℕ)
 #check (δ : ℕ)
 ```
 
-`local`: valid until the end of the section or file (as `local instance`, 1.7).
+`local`: valid until the end of the section or file (as `local instance`, 1.7); without it, global.
 
 # Notation is syntax
 
 ```lean -panel -stretch
-local notation "double" x => x + x
-#eval double 5 -- 10
+def double (x : ℕ) : ℕ := x + x
+local notation "double'" x => x + x
+example (n : ℕ) (h : n + n = 4) : 4 = double' n := by
+  rw [h]          -- the goal is `4 = n + n`
+example (n : ℕ) (h : n + n = 4) : 4 = double n := by
+  rw [double, h]  -- `rw [h]` alone: n + n not found
 ```
 
 :::class "key"
-Lean replaces the notation by the right-hand side _before_ type checking.
+Lean replaces the notation by the right-hand side _before_ type checking. There is nothing to unfold.
 :::
 
 # Infix operators
@@ -84,6 +91,34 @@ local prefix:80 "¡" => fun n : ℕ => n * n
 local postfix:90 "°" => fun n : ℕ => 2 * n + 1
 #eval 4°   -- 9
 ```
+
+# All of these are `notation`
+
+:::table +colHeaders
+*
+  * command
+  * stands for
+*
+  * `infixl:p op => f`
+  * `notation:p a:p op b:(p+1) => f a b`
+*
+  * `infixr:p op => f`
+  * `notation:p a:(p+1) op b:p => f a b`
+*
+  * `infix:p op => f`
+  * `notation:p a:(p+1) op b:(p+1) => f a b`
+*
+  * `prefix:p op => f`
+  * `notation:p op a:p => f a`
+*
+  * `postfix:p op => f`
+  * `notation:p a:p op => f a`
+:::
+
+- `a:q`: in place of `a`, only an expression of precedence at least `q`
+- `b:(p+1)` makes `infixl` group to the left: `b ⊕⊕ c` cannot stand there
+- `=` is `infix:50`, so `a = b = c` does not parse
+- `infixl` etc. take a function `f`; `notation` takes an expression in named arguments
 
 # Multi-argument notation
 
@@ -513,7 +548,7 @@ example : ¬((1, 5) ≤ ((2, 0) : LexA (ℕ × ℕ))) := by
 # Summary
 
 - `notation` is syntax, expanded before type checking
-- `infixl`, `infixr`, `prefix`, `postfix` with a precedence
+- `infixl`, `infixr`, `infix`, `prefix`, `postfix` abbreviate `notation` with fixed argument precedences
 - `syntax` declares a form, `macro_rules` says what it becomes
 - almost every Mathlib symbol is a named constant; `∑`, `∫`, `∃` turn a bound variable into a `fun`
 - `∀` and `→` are not notation

@@ -779,12 +779,11 @@ example : ¬((1, 5) ≤ ((2, 0) : LexA (ℕ × ℕ))) := by
 
 - `namespace`, `open`, dot notation; `protected` names stay long after `open`
 - `notation` is syntax, expanded before type checking
-- `infixl`, `infixr`, `infix`, `prefix`, `postfix` abbreviate `notation` with fixed argument precedences
-- `syntax` declares a form, `macro_rules` says what it becomes
-- almost every Mathlib symbol is a named constant; `∑`, `∫`, `∃` turn a bound variable into a `fun`
-- `∀` and `→` are not notation
-- `pp.notation false` shows what notation stands for
+- `infixl`, `infixr`, `infix`, `prefix`, `postfix` are `notation` with fixed precedences
 - `scoped` keeps notation inside a namespace
-- numerals are literals: `OfNat.ofNat α (nat_lit n) inst`; the kernel converts to `succ` only when needed and computes on literals with GMP
-- `h ▸ hx` rewrites, `f <| x` saves brackets
-- instance search and `simp` see through `abbrev`, not through `def`; `def` can carry its own instances (`Lex`)
+- `syntax` + `macro_rules`: syntax to syntax; `elab` also sees types
+- `∀`, `→` are not notation; `∑`, `∫`, `∃` turn a bound variable into a `fun`
+- `pp.notation false` shows what notation stands for
+- numerals: `OfNat.ofNat α (nat_lit n) inst`; the kernel computes on literals (GMP)
+- `h ▸ hx` rewrites (an elaborator), `f <| x` saves brackets (a macro)
+- instance search and `simp` see through `abbrev`, not `def`; a `def` can carry its own instances

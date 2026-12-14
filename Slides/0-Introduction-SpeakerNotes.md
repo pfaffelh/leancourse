@@ -123,12 +123,16 @@ is not chronological, so say February first.
 ## 5. Where people are going
 
 
-- Chart: new GitHub repositories per quarter, Lean vs. Coq/Rocq vs.
+- Chart: new GitHub repositories per month, Lean vs. Coq/Rocq vs.
   Isabelle, per million new repositories overall.
 - Why per million: GitHub itself grew steeply in 2026.
-- One distortion left in: the Justin Sun Prize (Sept 2026) pays only
-  against a machine-verified proof; about a fifth of that month's new Lean
-  repositories carry a prize identifier.
+- November 2026: Lean about 600 per million (6 046 repositories), from
+  more than 3 000 accounts, the largest with 114. Broad, not a few
+  accounts.
+- Spike Feb/Mar 2020: one GitHub Classroom organization (UVM-M52), 272
+  repositories, i.e. one course. Marked in the chart.
+- Data fetched 14.12.2026. September's counts have dropped since October
+  (deleted repositories, among them Justin Sun Prize bursts).
 - Until about 2023 the three were comparable, and Coq was the larger.
 - **Not** evidence that Lean is better. Isabelle's automation is still
   ahead in places; Rocq has decades of verified-software work behind it.
@@ -140,10 +144,13 @@ is not chronological, so say February first.
 
 
 - Share, not count — the denominator moved: ~1 000 arXiv math submissions
-  a week in January, ~2 500 in early October.
-- Highest week so far: first week of October, 62 of 2 567 papers, 2.4 per 100.
-  Week of 12.10.: 48 of 2 366, 2.0 per 100.
-  One week, so not a trend by itself.
+  a week in January, ~2 800 at the end of November.
+- Highest week checked by hand: first week of October, 62 of 2 567 papers,
+  2.4 per 100. Since September every week is near 2 per 100.
+- Light bars: Lean papers not yet checked by hand. Height estimated from
+  the automatic classification (rule verdict yes / check / no, confirmed
+  by hand in 97 % / 80 % / 28 % of earlier cases). Week of 23.11.: about
+  3 per 100, not confirmed. Data as of 08.12.2026.
 - Within a few years, reading and writing a formal proof will be ordinary
   equipment. **This is the answer to "why spend a semester on this".**
 

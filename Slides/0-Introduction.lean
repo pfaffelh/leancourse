@@ -145,18 +145,18 @@ theorem and which only a supporting result.
 
 # Where people are going
 
-{image "../static/figures/itp_github_repos_per_million.png" (class := "chart")}[New GitHub repositories per quarter for Lean, Coq/Rocq and Isabelle, 2018 to 2026]
+{image "../static/figures/itp_github_repos_per_million.png" (class := "chart")}[New GitHub repositories per month for Lean, Coq/Rocq and Isabelle, 2018 to 2026]
 
 :::class "caption"
-New GitHub repositories per quarter for the three large proof
+New GitHub repositories per month for the three large proof
 assistants, counted per million new repositories overall.
 :::
 
 :::notes
-Per million, because GitHub itself grew steeply in 2026. One
-distortion is left in: the Justin Sun Prize pays only against a
-machine-verified proof, and about a fifth of September's new Lean
-repositories carry a prize identifier.
+Per million, because GitHub itself grew steeply in 2026. Lean in
+November 2026: about 600 per million, from more than 3 000 accounts,
+none with more than about a hundred. So not a few accounts. The spike
+in early 2020 is one course (UVM-M52) with 272 repositories.
 
 Until about 2023 the three were comparable, and Coq was the larger.
 
@@ -175,16 +175,18 @@ per 100 submissions, by week of submission in 2026.
 :::
 
 :::class "key"
-The denominator doubled too: about 1 000 submissions a week in January, about 2 500 in October.
+The denominator nearly tripled: about 1 000 submissions a week in January, about 2 800 in late November.
 :::
 
 :::notes
 A share, not a count: a rising count would partly be that growth in
 submissions, which is itself worth a sentence.
 
-The highest bar so far: 62 of 2 567 papers in the first week of
-October, 2.4 per 100; the week after, 48 of 2 366, 2.0 per 100.
-One week, so not a trend by itself.
+Highest week checked by hand: 62 of 2 567 papers in the first week
+of October, 2.4 per 100. Since September every week is near 2 per
+100. The light bars at the end are not yet checked by hand: an
+estimate from the automatic classification, about 3 per 100 for the
+week of 23 November.
 
 Within a few years, reading and writing a formal proof will be
 ordinary equipment. This is the answer to "why spend a semester on

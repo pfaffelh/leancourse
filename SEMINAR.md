@@ -127,3 +127,107 @@ prüfen.
   - Lean-Quelltext `Init/Tactics.lean` (`trivial`),
     `Lean/Elab/Tactic/` (eingebaute Taktiken);
   - Mathlib: `Mathlib/Tactic/` für mittelgroße Beispiele.
+
+## Themen aus der Wahrscheinlichkeitstheorie
+
+Gewonnen aus zwei Abgleichen mit Mathlib (v4.34, Stand 13.12.2026):
+
+- [seminar/kallenberg-mathlib.md](seminar/kallenberg-mathlib.md):
+  Kallenberg, *Foundations of Modern Probability*, 3. Aufl. 2021,
+  alle 35 Kapitel, 338 Resultate (145 ✓, 33 ◐, 160 ✗);
+- [seminar/verteilungen-mathlib.md](seminar/verteilungen-mathlib.md):
+  Forbes, Evans, Hastings, Peacock, *Statistical Distributions*,
+  4. Aufl. 2011, 38 Verteilungen (12 definiert, 2 indirekt, 24 fehlen).
+
+Dazu [Statlib](https://github.com/stat-lib/statlib), die Lean-Bibliothek für
+mathematische Statistik (CMU/ICARM, kein `sorry`): Divergenzen, Testtheorie,
+Bayes-Risiko, e-Werte. Was dort schon steht, ist unten als (b) geführt.
+
+Dort stehen zu jedem Thema die Mathlib-Grundlagen mit Namen und Dateien.
+Art (a): eine Lücke in Mathlib füllen; (b): einen vorhandenen
+Mathlib-Beweis durcharbeiten und vorstellen. Schwierigkeit geschätzt für
+rund 40 Stunden Vorbereitung. K = Kapitel bei Kallenberg, F = Forbes.
+
+### Verteilungen
+
+| Thema | Art | Schwierigkeit | Quelle |
+|---|---|---|---|
+| Momente der Standardverteilungen (die Binomial-Varianz fehlt, obwohl der Docstring von `Binomial.lean` sie verspricht) | a | leicht | F |
+| Gedächtnislosigkeit von Exponential- und geometrischer Verteilung, und dass sie sie charakterisiert | a | leicht bis mittel | F |
+| Fehlende diskrete Verteilungen: negativ binomial, hypergeometrisch, Multinomial; `Bin(n₁,p) ∗ Bin(n₂,p)` | a | leicht bis mittel | F |
+| Gamma-Familie: `Γ(a,r) ∗ Γ(b,r) = Γ(a+b,r)`, Erlang, χ² | a | mittel | F |
+| Cauchy, Rayleigh und Box–Muller über Polarkoordinaten | a | mittel | F |
+| Exponentialfamilien als gekippte Maße; Erwartung und Varianz aus der `cgf` | a | mittel | F |
+| Multivariate Normalverteilung: lineare Bilder, Dichte, Cochran | a | mittel bis schwer | F, K6 |
+| χ², t und F: Dichten von Bildern und Quotienten | a | schwer | F |
+| Ordnungsstatistiken und Beta (Minimum und Maximum allein: leicht) | a | schwer | F |
+
+### Grenzwertsätze
+
+| Thema | Art | Schwierigkeit | Quelle |
+|---|---|---|---|
+| Mehrdimensionaler ZGS aus dem eindimensionalen und Cramér–Wold | a | leicht bis mittel | K6 |
+| Poisson-Konvergenz für Dreiecksschemata als Verteilungskonvergenz; de Moivre–Laplace | a | mittel | K6, F |
+| Verteilungskonvergenz auf ℝ ⇔ Konvergenz der Verteilungsfunktionen an Stetigkeitsstellen | a | mittel | K5 |
+| Skorohod-Darstellung auf ℝ über die Quantiltransformation (die Quantilfunktion fehlt in Mathlib) | a | mittel | K23 |
+| Glivenko–Cantelli | a | mittel | K5 |
+| Kolmogorovs Konvergenzkriterium und der Drei-Reihen-Satz (hinreichende Richtung) | a | mittel | K5 |
+| Unbegrenzt teilbare Verteilungen, zusammengesetzte Poisson-Verteilung | a | leicht bis mittel | K7, K16 |
+| Lindeberg–Feller (realistisch: Lyapunov) | a | schwer | K6 |
+| Etemadis Beweis des starken Gesetzes in `StrongLaw.lean` | b | mittel | K5 |
+| Der Beweis des ZGS: Taylor-Entwicklung, Straffheit, Prokhorov | b | mittel | K6, K23 |
+
+### Martingale, Markov-Ketten, Prozesse
+
+| Thema | Art | Schwierigkeit | Quelle |
+|---|---|---|---|
+| Ruin des Spielers per Optional Stopping | a | leicht bis mittel | K9, K12 |
+| Wald-Identität: der Beweis in Statlib (`Testing/Sequential/Wald.lean`) | b | leicht bis mittel | K12 |
+| Doobs Lᵖ-Ungleichung aus `maximal_ineq` (im BM-Projekt noch mit `sorry`) | a | mittel | K9 |
+| Rückwärtsmartingale: Konvergenz f.s. und in L¹ | a | mittel | K9 |
+| Markov-Ketten aus Ionescu-Tulcea; Ehrenfest-Kette | a | mittel | K11 |
+| Konvergenz endlicher Ketten gegen die stationäre Verteilung (Doeblin oder Kopplung) | a | mittel | K11, K26 |
+| Galton–Watson: Aussterbewahrscheinlichkeit als kleinster Fixpunkt; Martingal `Zₙ/mⁿ` | a | mittel | K13 |
+| Poisson-Prozess aus Exponentialzeiten; Ausdünnung; Poissonsches Zufallsmaß mit endlicher Intensität | a | mittel | K15, K30 |
+| Hewitt–Savage-0-1-Gesetz | a | mittel | K4, K27 |
+| de Finetti für {0,1}-Folgen; Vergleich mit dem Exchangeability-Projekt | a, b | mittel | K27 |
+| Martingalkonvergenz über Upcrossings in Mathlib | b | mittel | K9 |
+| Desintegration auf Standard-Borel-Räumen; Ionescu-Tulcea (`Kernel.traj`) | b | mittel bis schwer | K3, K8 |
+
+### Brownsche Bewegung und stochastische Analysis
+
+| Thema | Art | Schwierigkeit | Quelle |
+|---|---|---|---|
+| Diskretes stochastisches Integral, diskrete Itô-Isometrie | a | leicht bis mittel | K18 |
+| Gaußsche Schwanzasymptotik `P(Z > x) ~ φ(x)/x` (offenes `sorry` im BM-Projekt) | a | leicht bis mittel | K14 |
+| Quadratische Variation der Brownschen Bewegung in L² | a | mittel | K14, K18 |
+| Zeitinversion der Brownschen Bewegung | a | mittel | K14 |
+| Kolmogorov–Chentsov oder Doob–Meyer für Klasse D im BM-Projekt | b | schwer | K4, K10 |
+
+### Ergodentheorie und große Abweichungen
+
+| Thema | Art | Schwierigkeit | Quelle |
+|---|---|---|---|
+| Cramér, obere Schranke (Chernoff und Legendre-Transformation) | a | leicht bis mittel | K24 |
+| Mittelergodensatz für maßerhaltende Abbildungen über den Koopman-Operator | a | leicht bis mittel | K25 |
+| Mischen ⇒ ergodisch | a | leicht | K25 |
+| Cramér, untere Schranke (Kippen) | a | schwer | K24 |
+| Kingmans subadditiver Ergodensatz (Fekete ist in Mathlib) | a | mittel bis schwer | K25 |
+
+### Statistik
+
+Weder in Mathlib noch in Statlib: Neyman–Pearson, Suffizienz,
+Rao–Blackwell, Fisher-Information, Cramér–Rao, Pinsker. Statlib plant
+das meiste davon ([Roadmap](https://stat-lib.github.io/roadmap.html)),
+ein Seminarbeitrag kann also dorthin gehen; Statlib verlangt vor
+größeren Beiträgen ein Design-Issue.
+
+| Thema | Art | Schwierigkeit | Quelle |
+|---|---|---|---|
+| Neyman–Pearson-Lemma für zwei Maße (Statlib hat die Bayes-Version: `binaryArgminEstimator` ist optimal) | a | leicht bis mittel | Statlib-Roadmap 1.1 |
+| Pinsker-Ungleichung `TV ≤ √(KL/2)` | a | mittel | K24 |
+| Suffizienz, Faktorisierungssatz für dominierte Familien, Rao–Blackwell | a | mittel bis schwer | Statlib-Roadmap 1.1 |
+| Fisher-Information und Cramér–Rao (eindimensional, reguläres Modell) | a | mittel | Statlib-Roadmap 1.3 |
+| f-Divergenzen und die Datenverarbeitungsungleichung in Statlib | b | mittel | K24 |
+| Bayes-Risiko beim binären Testen und Bretagnolle–Huber (Grundlage von Le Cams Zwei-Punkte-Methode, die selbst fehlt) | b | mittel | Statlib |
+| e-Werte: e-Variablen, Numeraire nach Larsson–Ramdas–Ruf | b | mittel bis schwer | Statlib |

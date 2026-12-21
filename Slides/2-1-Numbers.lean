@@ -148,6 +148,64 @@ This equation is the computation rule `Quot.lift φ h (Quot.mk r a) ⟶ φ a`.
 
 `+` on `ℝ` unwraps the structure and uses this.
 
+# When two real numbers are equal
+
+```lean -panel -stretch
+example (f g : CauSeq ℚ abs) :
+    Real.mk f = Real.mk g ↔ f ≈ g := Real.mk_eq
+```
+
+- `←`: `Quotient.sound`, the axiom `Quot.sound`.
+- `→`: `Quotient.exact`, a theorem with `propext`. It needs `≈` to be an equivalence relation; for `Quot r` one only gets `EqvGen r`.
+- So `x ≠ y` means: `f - g` does not tend to `0`. Nothing else is identified.
+- For Cauchy sequences this gives `x < y` or `y < x` (`CauSeq.trichotomy`, with `Classical.choice`).
+
+:::class "key"
+Constructively, `x ≠ y` is weaker than _apartness_: `|x - y| ≥ K` for some `K > 0`.
+:::
+
+# Equal classes
+
+```lean -panel -stretch
+example {α : Type} {a b : α} (r : α → α → Prop)
+    (hr : Equivalence r)
+    (h : Quot.mk r a = Quot.mk r b) : r a b := by
+  let P : Quot r → Prop :=
+    Quot.lift (fun x => r a x) fun x y hxy =>
+      propext ⟨fun hx => hr.trans hx hxy,
+               fun hy => hr.trans hy (hr.symm hxy)⟩
+  have : P (Quot.mk r a) := hr.refl a
+  rw [h] at this
+  exact this
+```
+
+`P x`: "`x` lies in the class of `a`". Symmetry and transitivity give `↔`, `propext` makes it `=`. Reflexivity gives `P ⟦a⟧`, `rw [h]` gives `P ⟦b⟧`, that is `r a b`.
+
+# Set theory and Lean
+
+:::table +colHeaders +rowSeps
+*
+  * —
+  * set theory
+  * Lean
+*
+  * a class `[a]`
+  * the set of its elements
+  * a term of a new type
+*
+  * `[a] = [b] → a ∼ b`
+  * `b ∈ [b] = [a]`, no argument
+  * a theorem, with `propext`
+*
+  * information from `[a]`
+  * look at its elements
+  * only through `Quot.lift`
+:::
+
+:::class "key"
+A class in Lean has no elements to look at: the proof has to go through a predicate on the quotient.
+:::
+
 # Computing with real numbers
 
 ```lean -panel -stretch

@@ -3575,3 +3575,42 @@ gleichen Namens im Deck 1-3, mit Con-Leche in der Schlusszeile.
 - **Deploy:** ein Push auf `main` oder `preparation` baut beide; der
   zweite Push bricht den ersten Lauf ab (`cancelled`), der verbleibende
   Lauf deployt trotzdem beide Seiten.
+
+## 2026-12-20 -- Blatt `2.0-a` gestrichen
+
+- `2.0-a` (*Finding theorems*) samt Zeuge geloescht (`git rm`), bevor
+  es freigegeben war (weder `main` noch das Export-Repo hatten es).
+  Seit dem 10.11. steht die Suche auf `1.1-c` Teil 2, `apply?` auf
+  `L-g`, Muellwerte wie `√x ^ 2 = x` auf `2.1-a`; uebrig waren nur
+  Wiederholungen und zwei Aufgaben mit `Set` vor Kapitel 2.2.
+- Nachgezogen: `plan.md` (W10 jetzt `1.8-a`, `2.1-a`; 36
+  Pflichtblaetter), Organization (W10-Zeile, Satz zu `2.0-a`),
+  `Checks/README.md`, die Kopfzeilen von `A-a` (verweist jetzt auf
+  `1.1-c`) und `2.4-a` (nur noch `2.2-a`), je Blatt und Zeuge.
+- `Checks/README.md` behauptete "39 of 39", es waren 38 Dateien; jetzt
+  37 of 37 (`find Leancourse/Checks -name '*.lean' | wc -l`).
+
+## 2026-12-20 (2) -- Plan fuer ein Spiel *Ordnungen und Algebra*
+
+- `GAME-ORDERS-ALGEBRA.md`: Plan eines Spiels nach Art des Filter-Spiels, das `2.4-a` und `2.5-a`
+  (W13) ersetzen soll. Zehn Welten plus Extra-Welt, rund 85 Levels, je Level Aussage, freigeschaltetes
+  Lemma und Quelle (FM 2025 `643fa2b`, MIL `cff0128`, unsere Blaetter); Tabelle, welche Blattaufgabe
+  in welchem Level wiederkommt. Noch nichts gebaut.
+- Alle genannten Mathlib-Namen gegen die Mathlib des Journals (v4.36) geprueft. Falsch geraten waren
+  `compl_subset_compl` (heisst `Set.compl_subset_compl`), `neg_eq_of_add_eq_zero`
+  (`neg_eq_of_add_eq_zero_right`); `OrderHom.lfp_id` gibt es nicht.
+- `game.js` (`refuse`) weist Lemmata ausserhalb des Inventars ab; Welten koennen also mit Mathlibs
+  Klassen arbeiten. Nur die Axiom-Welt der Gruppen braucht eine eigene Klasse `WeakGroup`.
+
+## 2026-12-20 (3) -- Plan fuer die Ergaenzung des Filterspiels
+
+- `GAME-FILTER-ADDITIONS.md`: was ins Filterspiel (`~/Code/lean/filter-game`) muss, damit es
+  `2.6-a` und `2.6-b` ersetzt. 24 neue Levels (63 -> 87): je eins bis sechs in den Welten 3, 4, 5, 7
+  und eine neue Welt 8 *Grenzwertsaetze* (11 Levels, `tendsto_order` als Schluessel; die geplante
+  Welt *Closure* wird 9). Abdeckungstabelle Aufgabe -> Level. Noch nichts gebaut.
+- Alle Aussagen und Musterbeweise in v4.36 geprueft. Mit dem Import des Spiels fehlt
+  `tendsto_natCast_atTop_atTop`; `Rules.lean` braucht zusaetzlich
+  `Mathlib.Order.Filter.AtTopBot.Archimedean`. Das Spiel sperrt `simp only`; sein `simp` braucht fuer
+  `1/(n+1)` zusaetzlich `Function.comp_def`. `mem_setOf_eq` ist veraltet (`mem_ofPred_eq`).
+- Startseiten von fg und ag tragen jetzt einen Hinweis "In development" (EN/DE), in den jeweiligen
+  Repos; nicht committet, nicht deployt.

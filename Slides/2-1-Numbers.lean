@@ -10,8 +10,8 @@ set_option pp.rawOnError true
 Deck for the chapter "Numbers" of part 2 (Mathematics). It follows the
 chapter section by section: how the number types are built, the real
 numbers as a quotient, arithmetic in ℕ and ℤ, junk values, the three
-powers, nonnegative and extended reals, casts. Chapter 2.2 has its own
-deck, `2-2-SetsAndTypes`.
+powers, nonnegative and extended reals, casts. Chapter 2.3 has its own
+deck, `2-3-SetsAndTypes`.
 -/
 
 namespace SlidesNumbers

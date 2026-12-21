@@ -61,7 +61,7 @@ prüfen.
   `Leancourse/Exercises/1-Lean/7-a-Monads.lean`, Stand vor dem
   27.11.2026).
 - *Voraussetzungen:* Typklassen (Kapitel 1.6), Mengen und Filter
-  (2.2, 2.6).
+  (2.3, 2.6).
 - *Quellen:*
   - *Functional Programming in Lean*, Kapitel zu Funktoren,
     Applicatives und Monaden;

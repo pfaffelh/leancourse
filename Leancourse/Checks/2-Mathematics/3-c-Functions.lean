@@ -1,9 +1,9 @@
 import Mathlib.Tactic
 
 /-!
-# (witness) 2.2-c -- Injective and surjective functions
+# (witness) 2.3-c -- Injective and surjective functions
 
-*Notes chapter 2.2, week 11.*
+*Notes chapter 2.3, week 12.*
 -/
 
 open Function

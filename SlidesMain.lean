@@ -9,8 +9,8 @@ import Slides.«1-6-Typeclasses»
 import Slides.«1-7-CoercionsHierarchies»
 import Slides.«1-8-Notation»
 import Slides.«2-1-Numbers»
-import Slides.«2-2-SetsAndTypes»
-import Slides.«2-3-Foundations»
+import Slides.«2-2-Foundations»
+import Slides.«2-3-SetsAndTypes»
 import Slides.«2-4-OrdersAlgebra»
 import Slides.«2-6-Filters»
 import Slides.«2-7-Topology»
@@ -115,8 +115,8 @@ def main (args : List String) : IO UInt32 := do
       ("1-7-coercions-hierarchies", fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«1-7-CoercionsHierarchies»)),
       ("1-8-notation",        fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«1-8-Notation»)),
       ("2-1-numbers",         fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«2-1-Numbers»)),
-      ("2-2-sets-and-types",  fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«2-2-SetsAndTypes»)),
-      ("2-3-foundations",     fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«2-3-Foundations»)),
+      ("2-2-foundations",     fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«2-2-Foundations»)),
+      ("2-3-sets-and-types",  fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«2-3-SetsAndTypes»)),
       ("2-4-orders-algebra",  fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«2-4-OrdersAlgebra»)),
       ("2-6-filters",         fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«2-6-Filters»)),
       ("2-7-topology",        fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«2-7-Topology»)),

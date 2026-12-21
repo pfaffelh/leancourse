@@ -3,7 +3,7 @@ import Mathlib
 /-
 # (witness) A-b -- `conv`
 
-*Appendix, week 12.*
+*Appendix, week 11.*
 -/
 
 -- 1. Rewrite only the first `a`.

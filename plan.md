@@ -39,14 +39,25 @@ Kontext, ohne Lean.
 | 9 | 14.12. | 16.12. | Notation | 1.8 | 1.7-a | **Test 3** |
 | 10 | 21.12. | -- | Zahlen | 2.1 | 1.8-a, 2.1-a | |
 | | | | *Pause 23.12. -- 06.01.* | | | |
-| 11 | 11.01. | 13.01. | Mengen und Typen | 2.2 | 2.2-a, 2.2-b, 2.2-c | |
-| 12 | 18.01. | 20.01. | Grundlagen: Universen, Axiome, Fundiertheit | 2.3 | 2.3-a, 2.3-b, A-a, A-b | |
-| 13 | 25.01. | 27.01. | Ordnungen, algebraische Hierarchie | 2.4, 2.5 | 2.4-a, 2.5-a | **Test 4** |
-| 14 | 01.02. | 03.02. | Filter | 2.6 | 2.6-a, 2.6-b | |
+| 11 | 11.01. | 13.01. | Grundlagen: Axiome, Fundiertheit, ZFC | 2.2 | 2.2-a, 2.2-b, A-a, A-b | |
+| 12 | 18.01. | 20.01. | Mengen und Typen | 2.3 | Spiel ag, Welten *Sets*, *Functions* (statt 2.3-a, 2.3-b, 2.3-c) | |
+| 13 | 25.01. | 27.01. | Ordnungen, algebraische Hierarchie | 2.4, 2.5 | Spiel ag ab Welt *Orders* (statt 2.4-a, 2.5-a) | **Test 4** |
+| 14 | 01.02. | 03.02. | Filter | 2.6 | Spiel fg (statt 2.6-a, 2.6-b) | |
 | 15 | 08.02. | 10.02. | Monaden und Wahrscheinlichkeit | 2.8 | 2.8-a, 2.8-b | **Test 5** |
 
-36 Pflichtblätter, dazu die Extrablätter `X-a` (Woche 5) und `2.7-a`
+36 Blätter, davon 29 Pflicht; die sieben Blätter `2.3-a/b/c`,
+`2.4-a`, `2.5-a`, `2.6-a/b` ersetzen ab W12 die Spiele *Ordnungen und
+Algebra* (`lean.mathematik.uni-freiburg.de/ag/`) und *Filter*
+(`/fg/`). Dazu die Extrablätter `X-a` (Woche 5) und `2.7-a`
 (Topologie, ohne Vorlesung). Über die Pause laufen `1.8-a` und `2.1-a`.
+
+Seit dem 21.12.2026: Grundlagen (jetzt 2.2) vor Mengen (jetzt 2.3).
+Grund: ab Mengen wird gespielt, davor stehen die klassischen Blätter.
+Die einzige Abhängigkeit (Grundlagen braucht `Set α = α → Prop` für
+`s ∈ s` und Cantor) deckt ein Absatz in 2.2. `A-a` und `A-b` laufen
+in W11; ihre drei Mengenaufgaben brauchen nur diesen Absatz, und
+`field_simp` aus `A-a` brauchte nur `2.6-a`, das das Filterspiel
+ersetzt.
 
 Seit dem 24.11.2026 (Variante C): Proof Engineering hat keine Vorlesung
 mehr, `A-a` und `A-b` laufen als Blätter in W12 (nicht früher: `A-a`

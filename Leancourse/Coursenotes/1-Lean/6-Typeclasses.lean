@@ -300,7 +300,7 @@ example : 2 + 3 = 5 := by show_term decide
 -- of_decide_eq_true (Eq.refl true)
 ```
 
-`of_decide_eq_true : decide p = true → p`. It remains to check `decide (2 + 3 = 5) = true` by `rfl`: the kernel computes `Nat.decEq (2 + 3) 5`, that is `Nat.beq 5 5 = true`, gets `isTrue _`, and `decide` of that is `true`. On numerals the kernel computes `+` and `Nat.beq` with built-in binary arithmetic instead of unary `succ` ({ref "baked-in"}[chapter 2.3]).
+`of_decide_eq_true : decide p = true → p`. It remains to check `decide (2 + 3 = 5) = true` by `rfl`: the kernel computes `Nat.decEq (2 + 3) 5`, that is `Nat.beq 5 5 = true`, gets `isTrue _`, and `decide` of that is `true`. On numerals the kernel computes `+` and `Nat.beq` with built-in binary arithmetic instead of unary `succ` ({ref "baked-in"}[chapter 2.2]).
 
 An instance can be written by hand. Decidability of "is `n` zero?", by cases on `n`:
 
@@ -817,7 +817,7 @@ example (P : Prop) : ∃ b : Bool, (b = true ↔ P) := by
   exact ⟨decide P, decide_eq_true_iff⟩
 ```
 
-`decide P` needs `Decidable P`. Without the line `classical`, the `exact` fails with `failed to synthesize Decidable P`. The same happens with finite sets (`Finset`: {ref "finite-sets"}[chapter 2.2]):
+`decide P` needs `Decidable P`. Without the line `classical`, the `exact` fails with `failed to synthesize Decidable P`. The same happens with finite sets (`Finset`: {ref "finite-sets"}[chapter 2.3]):
 
 ```lean
 example (P : ℕ → Prop) (s : Finset ℕ) :

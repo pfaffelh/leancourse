@@ -246,7 +246,7 @@ example {α β : Type*} (m : α → β) (F : Filter α)
 ```
 
 :::class "key"
-`map m F ≤ G ↔ F ≤ comap m G`, as `m '' s ⊆ t ↔ s ⊆ m ⁻¹' t` (chapter 2.2). A pair of maps with this property is a *Galois connection* (`GaloisConnection`, lemma `Filter.gc_map_comap`).
+`map m F ≤ G ↔ F ≤ comap m G`, as `m '' s ⊆ t ↔ s ⊆ m ⁻¹' t` (chapter 2.3). A pair of maps with this property is a *Galois connection* (`GaloisConnection`, lemma `Filter.gc_map_comap`).
 :::
 
 # `Filter.Tendsto`

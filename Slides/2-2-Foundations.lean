@@ -32,7 +32,7 @@ well-foundedness and paradoxes, ZFC. Material lectured in part 1
 
 # Foundations: axioms, well-foundedness, ZFC
 
-Mathematics — chapter 3
+Mathematics — chapter 2
 
 :::class "key"
 Excluded middle from choice, what a proof is trusted for, well-founded relations, and ZFC.
@@ -167,6 +167,18 @@ Induction along `<` on `ℕ` is strong induction, `Nat.strong_induction_on`.
 :::class "key"
 A natural number is a finite tower of `succ`: nothing infinite to descend through.
 :::
+
+# Sets are predicates
+
+```lean -panel -stretch
+example : Set ℕ = (ℕ → Prop) := rfl
+example (p : ℕ → Prop) (x : ℕ) :
+    x ∈ {y | p y} ↔ p x := Iff.rfl
+```
+
+- `Set α` is `α → Prop`; `x ∈ s` means `s x`.
+- Two sets with the same elements are equal: `Set.ext`, from `funext` and `propext`.
+- Sets in detail: chapter 2.3.
 
 # Why `s ∈ s` is impossible
 

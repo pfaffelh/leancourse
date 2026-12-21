@@ -1,9 +1,9 @@
 import Mathlib.Tactic -- imports all the Lean tactics
 
 /-!
-# 2.2-b -- Image and preimage
+# 2.3-b -- Image and preimage
 
-*Notes chapter 2.2, week 11.*
+*Notes chapter 2.3, week 12.*
 
 ## Tactics from earlier sheets
 
@@ -17,7 +17,7 @@ import Mathlib.Tactic -- imports all the Lean tactics
 | `1.5-a` | `ext`, `change`         |
 -/
 
-/- Read the section *Image and preimage* of chapter 2.2 first.
+/- Read the section *Image and preimage* of chapter 2.3 first.
 
 For `f : α → β`, `s : Set α` and `t : Set β`:
 
@@ -91,7 +91,7 @@ example (s₁ s₂ : Set α) : f '' (s₁ ∪ s₂) = f '' s₁ ∪ f '' s₂ :=
 
 -- Exercise 9:
 -- The image of an intersection is contained in the intersection of
--- images; equality needs injectivity (sheet 2.2-c). The notes cite
+-- images; equality needs injectivity (sheet 2.3-c). The notes cite
 -- `Set.image_inter_subset`; prove it by hand.
 example (s₁ s₂ : Set α) : f '' (s₁ ∩ s₂) ⊆ f '' s₁ ∩ f '' s₂ := by
   sorry

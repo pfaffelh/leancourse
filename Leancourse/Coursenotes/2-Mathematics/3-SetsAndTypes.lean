@@ -26,7 +26,7 @@ formulas with quantifiers. Finite sets, sums and counting use
 covered in {ref "curry-howard"}[Propositions as types] in the
 {ref "lean"}[Lean part].
 
-The [slides](slides/2-2-sets-and-types/) for this chapter follow it section by section.
+The [slides](slides/2-3-sets-and-types/) for this chapter follow it section by section.
 
 # Sets versus types
 %%%
@@ -232,8 +232,8 @@ extensionality* principle `Set.ext`. This is not a definition but a
 consequence of the axioms — a set is a function into `Prop`, so it
 rests on `propext` and `funext`. `funext` is a theorem, proved from
 `Quot.sound` in {ref "quot-funext"}[chapter 1.4]; `propext` is an
-axiom ({ref "rules-axioms"}[chapter 1.5]) and comes back in chapter
-2.3.
+axiom ({ref "rules-axioms"}[chapter 1.5]); chapter
+{ref "lean-axioms"}[2.2] derives the excluded middle from it.
 
 ```lean
 -- equality of sets is membership-wise equality

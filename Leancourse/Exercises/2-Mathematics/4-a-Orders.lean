@@ -7,7 +7,7 @@ import Mathlib
 
 These exercises cover lattices, monotone functions, complete lattices,
 the Knaster-Tarski fixed point theorem, and Galois connections. The order on numbers and
-the subset order are practised on sheet `2.2-a`.
+the subset order are practised on sheet `2.3-a`.
 Replace each `sorry` with a proof.
 
 Explanations and worked examples are in the course notes:

@@ -776,7 +776,7 @@ theorem bigMul :
 #print axioms bigMul   -- does not depend on any axioms
 ```
 
-Computations in `ℤ`, `ℚ` and `ℝ` end in these `Nat` operations too ({ref "baked-in"}[chapter 2.3]).
+Computations in `ℤ`, `ℚ` and `ℝ` end in these `Nat` operations too ({ref "baked-in"}[chapter 2.2]).
 
 # Two useful shorthands
 %%%

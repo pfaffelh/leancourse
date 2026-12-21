@@ -148,7 +148,7 @@ example (n : ℕ) (h₁ : (n + n) % 2 = 0) (h₂ : (2 * n) % 2 = 0) :
 
 -- Exercise 7) From a subtype to `∃`. This direction forgets data and
 -- needs no axiom. The converse, from `∃` to a subtype, needs choice;
--- it is on sheet `2.3-a`.
+-- it is on sheet `2.2-a`.
 theorem subtypeToExists {α : Type} {P : α → Prop}
     (s : {x : α // P x}) : ∃ (x : α), P x :=
   sorry

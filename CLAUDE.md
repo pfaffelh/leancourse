@@ -3614,3 +3614,29 @@ gleichen Namens im Deck 1-3, mit Con-Leche in der Schlusszeile.
   `1/(n+1)` zusaetzlich `Function.comp_def`. `mem_setOf_eq` ist veraltet (`mem_ofPred_eq`).
 - Startseiten von fg und ag tragen jetzt einen Hinweis "In development" (EN/DE), in den jeweiligen
   Repos; nicht committet, nicht deployt.
+
+## 2026-12-21 -- Grundlagen vor Mengen, ab 2.3 wird gespielt
+
+- **2.2 und 2.3 getauscht** (Wunsch des Autors): 2.2 ist jetzt
+  *Foundations* (`2-Foundations.lean`, tag `universes-axioms`), 2.3
+  *Sets and types* (`3-SetsAndTypes.lean`, tag `sets-and-types`). Tags
+  unveraendert. Decks `Slides/2-2-Foundations.lean`,
+  `Slides/2-3-SetsAndTypes.lean`, **URLs** `slides/2-2-foundations/`,
+  `slides/2-3-sets-and-types/` (beide nie freigegeben). Blaetter und
+  Zeugen: `3-a-Axioms` -> `2-a-Axioms`, `3-b-WellFoundedness` ->
+  `2-b-WellFoundedness`, `2-a/b/c` (Sets, ImagePreimage, Functions) ->
+  `3-a/b/c`. Ueberall "2.2" <-> "2.3" getauscht (Skript per Regex
+  `(?<![\d.\w])2\.[23](?![\d])`; Achtung, er hat den von Hand schon
+  korrigierten Teil von `Checks/README.md` zurueckgedreht).
+- Einzige Abhaengigkeit: Grundlagen braucht `Set α = α → Prop` (fuer
+  `s ∈ s`, Cantor, `WellFounded.has_min`). Neuer Absatz vorn in
+  *Why `s ∈ s` is impossible* (mit `rfl`/`Iff.rfl`-Beispielen) und neue
+  Folie *Sets are predicates* im Deck 2-2.
+- Wochen: W11 Grundlagen mit `2.2-a`, `2.2-b`, `A-a`, `A-b`; W12 Mengen,
+  W13 Ordnungen/Algebra, W14 Filter **mit den Spielen** (ag Welten
+  *Sets*/*Functions* in W12, ag ab *Orders* in W13, fg in W14) statt
+  `2.3-a/b/c`, `2.4-a`, `2.5-a`, `2.6-a/b`. Die Blaetter bleiben im
+  Repo. Organization (Absatz zu den Spielen, Zeilen W11-W14), `plan.md`,
+  `Checks/README.md` nachgezogen.
+- Die Logikblaetter auf `main` und im Export-Repo sagen noch "axioms
+  (2.3)"; beim naechsten Release mitziehen.

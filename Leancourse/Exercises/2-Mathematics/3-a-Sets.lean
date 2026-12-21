@@ -1,9 +1,9 @@
 import Mathlib
 
 /-!
-# 2.2-a -- Sets
+# 2.3-a -- Sets
 
-*Notes chapter 2.2, week 11.*
+*Notes chapter 2.3, week 12.*
 
 ## Introduced here
 
@@ -151,7 +151,7 @@ example : s = ∅ ↔ s ⊆ ∅ := by
 `⋃ n, s n` is the union of the sets `s 0, s 1, …`. Membership is an
 `∃`: `x ∈ ⋃ n, s n ↔ ∃ n, x ∈ s n`, which is `Set.mem_iUnion`.
 `∑ i ∈ Finset.range n, f i` is the finite sum `f 0 + ⋯ + f (n - 1)`
-from section *Finite sets and sums* of chapter 2.2. -/
+from section *Finite sets and sums* of chapter 2.3. -/
 
 -- Exercise 11) `ext x`, `simp only [Set.mem_iUnion, Set.mem_Icc,
 -- Set.mem_Ici]`, then `exists_nat_ge`.

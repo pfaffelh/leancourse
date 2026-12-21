@@ -19,7 +19,7 @@ tag := "universes-axioms"
 
 The rules of Lean's type theory, its three axioms and proof irrelevance are in chapter {ref "rules"}[1.5]; recursion, the recursor and strict positivity in chapter {ref "pattern-matching-and-recursion"}[1.3]; `Quot.sound` and the proof of `funext` in chapter {ref "quotient-types"}[1.4]. This chapter adds four things: how the excluded middle follows from the axioms, what a Lean proof has to be trusted for beyond the axioms, well-founded relations, and a comparison with ZFC.
 
-The [slides](slides/2-3-foundations/) for this chapter follow it section by section.
+The [slides](slides/2-2-foundations/) for this chapter follow it section by section.
 
 # The axioms of Lean
 %%%
@@ -186,14 +186,22 @@ number := false
 tag := "wf-membership"
 %%%
 
-Membership is typed: `x ∈ s` needs `x : α` and `s : Set α`.
+A set of elements of `α` is a predicate on `α`: `Set α` is `α → Prop`, `x ∈ s` means `s x`, and `{x | p x}` is the set given by `p`. Two sets with the same elements are equal (`Set.ext`), by `funext` and `propext`. Sets are treated in detail in chapter {ref "sets-and-types"}[2.3].
+
+```lean
+example : Set ℕ = (ℕ → Prop) := rfl
+example (p : ℕ → Prop) (x : ℕ) :
+    x ∈ {y | p y} ↔ p x := Iff.rfl
+```
+
+Membership is therefore typed: `x ∈ s` needs `x : α` and `s : Set α`.
 
 ```lean
 #check @Set.instMembership
 -- Membership α (Set α)
 ```
 
-For `s ∈ s` the same `s` would need both types, so `α = (α → Prop)` ({ref "foundations-sets"}[a set is a predicate]). There is no such `α`. `s ∈ s` is not false, it is not a term:
+For `s ∈ s` the same `s` would need both types, so `α = (α → Prop)`. There is no such `α`. `s ∈ s` is not false, it is not a term:
 
 ```lean
 def mySet : Set ℕ := {0}

@@ -1,9 +1,9 @@
 import Mathlib
 
 /-!
-# (witness) 2.2-a -- Sets
+# (witness) 2.3-a -- Sets
 
-*Notes chapter 2.2, week 11.*
+*Notes chapter 2.3, week 12.*
 -/
 
 variable (α β : Type)

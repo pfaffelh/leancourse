@@ -1,6 +1,8 @@
 # Spiel *Ordnungen und Algebra*: Plan
 
-Stand 20.12.2026. Noch nicht angelegt; dieses Dokument legt fest, was das Spiel enthalten soll.
+Stand 20.12.2026: der ursprüngliche Plan. Das Spiel ist am 20.12. gebaut worden (100 Levels, Repo
+`~/Code/lean/order-algebra-game`, dort `PLAN.md` mit den Abweichungen). Am 21.12. kam der Abschnitt
+*Ergänzung: Mengen und Funktionen* dazu; er ist noch nicht gebaut.
 
 ## Zweck
 
@@ -262,6 +264,119 @@ Dual zu W3, für wer mehr will. `OrderHom.gfp`, gegeben `gfp_def : gfp f = sSup 
 | 4 | `lfp f ≤ gfp f` | `OrderHom.lfp_le_gfp` | 2.4-a Ex 20 |
 | Boss | Jede monotone Abbildung `Set X →o Set X` hat einen Fixpunkt | | 2.4-a Ex 23 |
 
+## Ergänzung: Mengen und Funktionen (21.12.2026)
+
+**Ziel.** Das Spiel ersetzt auch die Blätter `2.3-a`, `2.3-b`, `2.3-c` (W12, Kapitel 2.3; bis 21.12. hieß es 2.2). Grund: `Set α`
+ist das Standardbeispiel eines vollständigen booleschen Verbands, und in der Mathlib des Spiels (v4.36)
+ist das wörtlich so, alles per `rfl` geprüft:
+
+| Menge | Ordnung |
+|---|---|
+| `s ⊆ t` | `s ≤ t` |
+| `s ∩ t`, `s ∪ t` | `s ⊓ t`, `s ⊔ t` |
+| `∅`, `univ` | `⊥`, `⊤` |
+| `⋃₀ S` | `sSup S` |
+
+Zwei neue Welten **vor** Welt 1. Sie beweisen elementweise (`intro x hx`). Die Welten 1–4 und 7 holen
+die Mengen dann als Beispiel wieder: derselbe Satz, jetzt als Ordnungsaussage. Die Studierenden spielen
+Welt S und F in W12, den Rest in W13; der Fortschritt bleibt gespeichert.
+
+**Tausch der Einführungen.** Heute führt Welt 1 `intro`, `exact`, `rw` ein, Welt 2 `obtain` und
+`constructor`, Welt 7 `ext`, Welt 8 `left`/`right`. Alle wandern nach Welt S; die Leveltexte an den
+alten Stellen sind anzupassen.
+
+### Welt S: Mengen
+
+`{α : Type} (s t u : Set α)`. Kap. 2.3 `sets-are-predicates`, *Subset, union, intersection,
+complement*, *Indexed unions and intersections*, *Set equality*.
+Gegeben: `mem_inter_iff`, `mem_union`, `mem_compl_iff`, `mem_sdiff`, `notMem_empty`, `mem_sUnion`,
+`mem_iUnion`, `not_not`, `not_or`.
+
+| # | Aussage | Lemma | Quelle |
+|---|---|---|---|
+| 1 | `s ⊆ s` | `Subset.refl` | 2.3-a Ex 1 |
+| 2 | `s ⊆ t → t ⊆ u → s ⊆ u` | `Subset.trans` | 2.3-a Ex 4 |
+| 3 | `s ∩ t ⊆ s` | `inter_subset_left` | 2.3-a Ex 2 |
+| 4 | `s ⊆ s ∪ t` (neu: `left`) | `subset_union_left` | 2.3-a Ex 3 |
+| 5 | `u ⊆ s → u ⊆ t → u ⊆ s ∩ t` | `subset_inter` | Kap. |
+| 6 | `s ⊆ u → t ⊆ u → s ∪ t ⊆ u` (`obtain h \| h`) | `union_subset` | Kap. |
+| 7 | `s \ t ⊆ s` | `sdiff_subset` | 2.3-a Ex 5 |
+| 8 | `s \ t ⊆ tᶜ` | | 2.3-a Ex 6 |
+| 9 | `s = t ↔ s ⊆ t ∧ t ⊆ s` (neu: `ext`) | `Subset.antisymm_iff` | 2.3-a Ex 8 |
+| 10 | `sᶜᶜ = s` | `compl_compl` | 2.3-a Ex 9 |
+| 11 | `s = ∅ ↔ s ⊆ ∅` | | 2.3-a Ex 10; Mathlib `subset_empty_iff` |
+| 12 | `(s ∪ t)ᶜ = sᶜ ∩ tᶜ` | `compl_union` | Kap. |
+| 13 | `s ∩ (t ∪ u) = s ∩ t ∪ s ∩ u` | `inter_union_distrib_left` | Kap.; gebraucht in W2 |
+| 14 (E) | `(∀ x, x ∈ s) ↔ ¬∃ x, x ∈ sᶜ`, mit `not_exists` | | 2.3-a Ex 7 |
+| 15 | `s ∈ S → s ⊆ ⋃₀ S` | `subset_sUnion_of_mem` | Kap. |
+| Boss | `(⋃ n : ℕ, Icc (0 : ℝ) n) = Ici 0`, gegeben `exists_nat_ge` | | 2.3-a Ex 11 |
+
+`compl_compl` ist in Mathlib der Satz für boolesche Algebren; das Level beweist ihn für Mengen. Das
+Spiel macht es bei `Subset.refl` usw. ebenso.
+
+### Welt F: Funktionen
+
+`f : α → β`, `g : β → γ`. Kap. 2.3 `image-preimage`, `injective-surjective`.
+Gegeben: `mem_preimage`, `mem_image`, `mem_range`, `Function.comp_apply`; `Injective` und
+`Surjective` sind Definitionen, `intro` öffnet sie.
+
+| # | Aussage | Lemma | Quelle |
+|---|---|---|---|
+| 1 | `f ⁻¹' (U ∩ V) = f ⁻¹' U ∩ f ⁻¹' V` | `preimage_inter` | 2.3-b Ex 7 |
+| 2 | `f ⁻¹' (U ∪ V) = f ⁻¹' U ∪ f ⁻¹' V` | `preimage_union` | 2.3-b Ex 6 |
+| 3 | `U ⊆ V → f ⁻¹' U ⊆ f ⁻¹' V` | `preimage_mono` | 2.3-b Ex 11 |
+| 4 | `(g ∘ f) ⁻¹' W = f ⁻¹' (g ⁻¹' W)` | `preimage_comp` | 2.3-b Ex 4 |
+| 5 | `s ⊆ t → f '' s ⊆ f '' t` (`obtain ⟨x, hx, rfl⟩`) | `image_mono` | 2.3-b Ex 10 |
+| 6 | `f '' (s ∩ t) ⊆ f '' s ∩ f '' t` | `image_inter_subset` | 2.3-b Ex 9 |
+| 7 | `(g ∘ f) '' s = g '' (f '' s)` | `image_comp` | 2.3-b Ex 5 |
+| 8 | `f '' (f ⁻¹' U) = U ∩ range f` | `image_preimage_eq_inter_range` | 2.3-b Ex 1 |
+| 9 | `Injective f → Injective g → Injective (g ∘ f)` | `Injective.comp` | 2.3-c Ex 1 |
+| 10 | `Surjective f → Surjective g → Surjective (g ∘ f)` | `Surjective.comp` | 2.3-c Ex 2 |
+| 11 | `Injective (g ∘ f) → Injective f` | `Injective.of_comp` | 2.3-c Ex 5 |
+| 12 | `Surjective (g ∘ f) → Surjective g` | `Surjective.of_comp` | 2.3-c Ex 6 |
+| 13 | `(∀ x, k (f x) = x) → Injective f` | `LeftInverse.injective` | 2.3-c Ex 7 |
+| 14 | `(∀ y, f (k y) = y) → Surjective f` | `RightInverse.surjective` | 2.3-c Ex 8 |
+| 15 (E) | `n ↦ n + 1` auf `ℕ` ist injektiv, aber nicht surjektiv | | 2.3-c Ex 9, 10 |
+| Boss | `Injective f → f ⁻¹' (f '' s) = s` und `Surjective f → f '' (f ⁻¹' U) = U` | `preimage_image_eq`, `image_preimage_eq` | Kap. |
+
+Welt 4, Level 1 (`Set.image_preimage` von Hand) bleibt; `mem_image` und `mem_preimage` sind dann
+schon bekannt.
+
+### Wiedersehen in den vorhandenen Welten
+
+| Welt | neues Level | Beweis | verbindet mit |
+|---|---|---|---|
+| 1 | `s ⊆ t → t ⊆ u → s ⊆ u` | `le_trans` | S.2: `⊆` ist `≤` |
+| 1 | `Monotone (preimage f)` | `preimage_mono` | F.3 |
+| 2 | `s ∩ t ⊆ s` | `inf_le_left` | S.3 |
+| 2, nach dem Boss | `s ∪ (t ∩ u) = (s ∪ t) ∩ (s ∪ u)` | Boss von W2 mit S.13 | S.13 |
+| 3 | `s ∈ S → s ⊆ ⋃₀ S` | `le_sSup` | S.15 |
+| 3 | `⋃₀ (∅ : Set (Set α)) = ∅` | `sSup_empty` | |
+| 4 | `f '' (f ⁻¹' U) ⊆ U` und `s ⊆ f ⁻¹' (f '' s)` | `l_u_le`, `le_u_l` | 2.3-b, vorgerechnete Beispiele |
+| 4 (E) | `Injective f → Injective (image f)` | F.Boss und F.13 | Mathlib `image_injective` |
+| 9 | `∑ i ∈ range n, (2 * i + 1) = n ^ 2`, gegeben `Finset.sum_range_succ` | `induction`, `ring` | 2.3-a Ex 12 |
+
+Welt 7 braucht nichts Neues: ihr Boss `injective_iff_map_eq_one` benutzt `Injective` aus Welt F.
+
+**Finsets.** `Finset α` (mit `DecidableEq α`) ist ein distributiver Verband mit `⊥`
+(`Finset.instDistribLattice`; `⊆`, `∪`, `∅` sind `≤`, `⊔`, `⊥` per `rfl`), aber ohne `⊤` und nicht
+vollständig. In Welt 3 ein Satz im Leveltext als Gegenbeispiel, kein Level. Der Finset-Stoff des
+Kapitels sind Summen; die gehören zur Algebra (Welt 9, nach `ring`).
+
+**Nicht im Spiel:** Subtypen und Koerzion (`↥s`), Kap. 2.3 letzter Abschnitt. Ebenso die Einzeiler
+`2.3-b` Ex 2, 3, 12, 13 (`id ⁻¹' s = s`, `id '' s = s`, Urbild von `univ` und `∅`) und `2.3-c` Ex 3, 4,
+11–13 (konstante Funktion, `id` bijektiv, Assoziativität und Identität der Komposition).
+
+**Umfang.** Welt S 16, Welt F 16, Wiedersehen 10: zusammen 42 Levels, das Spiel hat dann rund 140.
+Die drei Blätter haben heute 38 Aufgaben.
+
+**Folgen im Filter-Spiel.** Seine Welt 0 *Sets* (10 Levels) wiederholt dann S.1–3, S.5 und F.1, F.3.
+Sie bleibt, damit das Filter-Spiel für sich spielbar ist; der Leveltext sagt, wer *Ordnungen und
+Algebra* gespielt hat, kennt sie.
+
+**Offen.** Titel des Spiels (*Mengen, Ordnungen und Algebra*?); beim Einsatz `plan.md` (W12),
+Organization, Kopf von Kapitel 2.3, `Checks/README.md`.
+
 ## Abdeckung der Blätter
 
 Jede Aufgabe kommt wieder:
@@ -269,6 +384,9 @@ Jede Aufgabe kommt wieder:
 | Blatt | Aufgabe → Welt.Level |
 |---|---|
 | `2.4-a` | 1→2.2 · 2→2.3 · 3→2.1 · 4→2.7 · 5→2.4 · 6→1.4 · 7→1.7 · 8→1.6 · 9→1.5 · 10→1.Boss · 11, 12→3.1 · 13→3.2 · 14→3.5 · 15→3.Boss · 16→3.6 · 17→3.8 · 18→E.2 · 19→E.1 · 20→E.4 · 21→3.9 · 22→E.3 · 23→E.Boss · 24→3.10 · 25→4.1 · 26→4.Boss 2 · 27→4.5 · 28→4.6 |
+| `2.3-a` | 1→S.1 · 2→S.3 · 3→S.4 · 4→S.2 · 5→S.7 · 6→S.8 · 7→S.14 · 8→S.9 · 9→S.10 · 10→S.11 · 11→S.Boss · 12→9 (Wiedersehen) |
+| `2.3-b` | 1→F.8 · 4→F.4 · 5→F.7 · 6→F.2 · 7→F.1 · 8→4.Boss 2 · 9→F.6 · 10→F.5 · 11→F.3; 2, 3, 12, 13 entfallen |
+| `2.3-c` | 1→F.9 · 2→F.10 · 5→F.11 · 6→F.12 · 7→F.13 · 8→F.14 · 9, 10→F.15; 3, 4, 11–13 entfallen |
 | `2.5-a` | 1→6.6 · 2→5.2 · 3→6.7 · 4→6.3 · 5→9.7 · 6→9.8 · 7→10.1 · 8→10.2 · 9→10.3 · 10, 11→9.9 · 12→7.4 · 13→7.5 · 14, 15→8.1 · 16, 17→8.2 · 18→8.5 · 19→10.5 · 20→10.6 · 21→10.7 · 22→9.10 |
 
 Neu gegenüber den Blättern: alle Bosse außer denen von W1, W3 und Boss 2 von W4 (die stehen schon auf

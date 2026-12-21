@@ -86,8 +86,7 @@ Sheets are named after the chapter they belong to, so `2.6-b` is the
 second sheet on chapter 2.6. `L-a` to `L-g` are the logic block, which
 belongs to no chapter and runs alongside the first five weeks; `A-a`
 and `A-b` are the appendix, which has no lecture of its own; `X-a`
-and `2.7-a` are extra sheets. `2.0-a`, on finding
-theorems in Mathlib, opens the mathematics part and has no chapter.
+and `2.7-a` are extra sheets.
 
 Each week has two rows: the lecture on Monday presents a chapter, the
 lab on Wednesday works on the sheets of that week. The short tests are
@@ -198,7 +197,7 @@ written at the start of the lab.
   + —
   + Lab
   + No lab; sheets over the break
-  + `1.8-a`, `2.0-a`, `2.1-a`
+  + `1.8-a`, `2.1-a`
 * + 11
   + Mon 11.01.
   + Lecture

@@ -37,7 +37,7 @@ Kontext, ohne Lean.
 | 7 | 30.11. | 02.12. | Typklassen: Instanzen, Suche, `Decidable`, `classical` | 1.6 | 1.4-a, 1.4-c, 1.5-a | **Test 2** |
 | 8 | 07.12. | 09.12. | Koerzionen, Hierarchien | 1.7 | 1.6-a, 1.6-b | |
 | 9 | 14.12. | 16.12. | Notation | 1.8 | 1.7-a | **Test 3** |
-| 10 | 21.12. | -- | Zahlen | 2.1 | 1.8-a, 2.0-a, 2.1-a | |
+| 10 | 21.12. | -- | Zahlen | 2.1 | 1.8-a, 2.1-a | |
 | | | | *Pause 23.12. -- 06.01.* | | | |
 | 11 | 11.01. | 13.01. | Mengen und Typen | 2.2 | 2.2-a, 2.2-b, 2.2-c | |
 | 12 | 18.01. | 20.01. | Grundlagen: Universen, Axiome, Fundiertheit | 2.3 | 2.3-a, 2.3-b, A-a, A-b | |
@@ -45,9 +45,8 @@ Kontext, ohne Lean.
 | 14 | 01.02. | 03.02. | Filter | 2.6 | 2.6-a, 2.6-b | |
 | 15 | 08.02. | 10.02. | Monaden und Wahrscheinlichkeit | 2.8 | 2.8-a, 2.8-b | **Test 5** |
 
-37 Pflichtblätter, dazu die Extrablätter `X-a` (Woche 5) und `2.7-a`
-(Topologie, ohne Vorlesung). Über die Pause laufen `1.8-a`, `2.0-a`
-und `2.1-a`.
+36 Pflichtblätter, dazu die Extrablätter `X-a` (Woche 5) und `2.7-a`
+(Topologie, ohne Vorlesung). Über die Pause laufen `1.8-a` und `2.1-a`.
 
 Seit dem 24.11.2026 (Variante C): Proof Engineering hat keine Vorlesung
 mehr, `A-a` und `A-b` laufen als Blätter in W12 (nicht früher: `A-a`
@@ -108,8 +107,8 @@ Seitdem: `L-e` in W5 (vor `L-g`), `1.3-a` in W6, `1.4-a` in W7. `1.4-b` bleibt i
 Übungen mit Test sollen höchstens zwei längere Blätter haben.
 Am 25.11.2026 waren W6 (74 Aufgaben), W12 (66) und W13 (65 mit Test 4)
 zu voll. Seitdem rücken die Blätter ab W6 bis zur Pause je eine Woche
-nach: `1.5-a` in W7, `1.6-a` in W8, `1.7-a`/`1.7-b` in W9, `1.8-a` und
-`2.0-a` über die Pause. Die Blätter zu 1.5 bis 1.8 laufen damit eine
+nach: `1.5-a` in W7, `1.6-a` in W8, `1.7-a`/`1.7-b` in W9, `1.8-a` über
+die Pause. Die Blätter zu 1.5 bis 1.8 laufen damit eine
 Woche nach ihrer Vorlesung. `1.4-a` ist auf rund 10 Aufgaben neu geschrieben; gekürzt
 sind `A-a` (Teile B und C, Wiederholungen von `1.7-b`, `2.0-a`,
 `2.2-b`), `2.4-a` (Aufgaben 1–13 und 27), `2.5-a` (Aufgaben 1–5, 10,
@@ -134,9 +133,9 @@ Ein Blatt heißt nach seinem Kapitel: `1.1-a` bis `1.1-c` zu Kapitel
 `Exercises/1-Lean/1-a-NatRec.lean`,
 `Exercises/2-Mathematics/6-b-Filters.lean`. `L-a` bis `L-g` ist der
 Logikblock ohne Kapitel, `A-a`/`A-b` der Anhang, `X-a` das Extrablatt.
-`2.0-a` (Suchen in Mathlib: `exact?`, `rw?`, `apply?`, Namen,
-`#loogle`) eröffnet den Mathematikteil und hat kein Kapitel; der
-Abschnitt *Finding theorems* in 1.2 ist dafür am 29.10. entfallen.
+Das Blatt `2.0-a` (Suchen in Mathlib) ist am 20.12.2026 entfallen:
+die Suche steht seit dem 10.11. auf `1.1-c` Teil 2, `apply?` auf
+`L-g`, Müllwerte auf `2.1-a`.
 
 Kein Blatt läuft vor seinem Kapitel. Der Logikblock `L-b` bis `L-g`
 läuft in den Wochen 2 bis 5 und damit vor seiner Theorie (1.4 und

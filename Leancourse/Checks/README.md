@@ -78,7 +78,6 @@ The tree mirrors `../Exercises/` file for file. As of October 2026:
 | `1-Lean/6-b-Trool` | 1.6 | 8 | yes |
 | `1-Lean/7-a-Coercions` | 1.7 | 9 | yes |
 | `1-Lean/8-a-Notation` | 1.8 | 10 | yes |
-| `2-Mathematics/0-a-Search` | — | 10 | yes |
 | `2-Mathematics/1-a-Numbers` | 2.1 | 10 | yes |
 | `2-Mathematics/2-a-Sets` | 2.2 | 11 | yes |
 | `2-Mathematics/2-b-ImagePreimage` | 2.2 | 11 | yes |
@@ -96,7 +95,7 @@ The tree mirrors `../Exercises/` file for file. As of October 2026:
 | `4-Appendix/b-Conv` | Appendix | 12 | yes |
 | `9-Extra/a-Puzzles` | — | 5 | yes |
 
-Every sheet has a witness: 39 of 39, all sorry-free apart from the
+Every sheet has a witness: 37 of 37, all sorry-free apart from the
 one deliberate `sorry` on `L-a`, where finding the unprovable
 statement is the exercise.
 

@@ -22,7 +22,7 @@ built with the `extends` mechanism of
 go through it from the ground up: basic operations, then groups, rings and
 fields, then their morphisms and substructures.
 
-This chapter is read in one lecture with {ref "orders-and-lattices"}[chapter 2.4]; the second half of [their slides](slides/2-4-orders-algebra/) follows it section by section.
+This chapter opens the lecture that continues with {ref "filters"}[chapter 2.6]. The [slides](slides/2-5-algebra/) follow it section by section.
 
 # Notation and naming conventions
 %%%

@@ -3,7 +3,7 @@ import Mathlib
 /-!
 # (witness) 2.2-a -- The axioms of Lean
 
-*Notes chapter 2.2, week 11.*
+*Notes chapter 2.2, week 10.*
 -/
 
 /- ## Part 1: Function extensionality -/

@@ -3,7 +3,7 @@ import Mathlib.Tactic -- imports all the Lean tactics
 /-!
 # 2.3-b -- Image and preimage
 
-*Notes chapter 2.3, week 12.*
+*Notes chapter 2.3, week 11.*
 
 ## Tactics from earlier sheets
 

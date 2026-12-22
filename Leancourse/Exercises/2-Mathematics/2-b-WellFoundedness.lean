@@ -3,7 +3,7 @@ import Mathlib
 /-
 # 2.2-b -- Well-foundedness and paradoxes
 
-*Notes chapter 2.2, week 11.*
+*Notes chapter 2.2, week 10.*
 
 Read the chapter *Well-Foundedness and Paradoxes* first. It separates
 two mechanisms: `Acc` and `WellFounded` rule out infinite descent

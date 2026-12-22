@@ -26,7 +26,7 @@ formulas with quantifiers. Finite sets, sums and counting use
 covered in {ref "curry-howard"}[Propositions as types] in the
 {ref "lean"}[Lean part].
 
-The [slides](slides/2-3-sets-and-types/) for this chapter follow it section by section.
+This chapter is read in one lecture with {ref "orders-and-lattices"}[chapter 2.4]; the first part of [their slides](slides/2-3-sets-orders/) follows it section by section.
 
 # Sets versus types
 %%%

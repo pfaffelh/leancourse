@@ -4,7 +4,7 @@ import Mathlib.Tactic
 
 # 2.3-c -- Injective and surjective functions
 
-*Notes chapter 2.3, week 12.* Read the section *Injective and surjective
+*Notes chapter 2.3, week 11.* Read the section *Injective and surjective
 functions* there first.
 
 ## Introduced here

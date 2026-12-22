@@ -19,7 +19,7 @@ tag := "universes-axioms"
 
 The rules of Lean's type theory, its three axioms and proof irrelevance are in chapter {ref "rules"}[1.5]; recursion, the recursor and strict positivity in chapter {ref "pattern-matching-and-recursion"}[1.3]; `Quot.sound` and the proof of `funext` in chapter {ref "quotient-types"}[1.4]. This chapter adds four things: how the excluded middle follows from the axioms, what a Lean proof has to be trusted for beyond the axioms, well-founded relations, and a comparison with ZFC.
 
-The [slides](slides/2-2-foundations/) for this chapter follow it section by section.
+This chapter is read in one lecture with {ref "numbers"}[chapter 2.1], the last before the break; the second part of [their slides](slides/2-1-numbers-foundations/) follows it section by section.
 
 # The axioms of Lean
 %%%

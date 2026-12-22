@@ -3,7 +3,7 @@ import Mathlib.Tactic
 /-!
 # (witness) 2.3-c -- Injective and surjective functions
 
-*Notes chapter 2.3, week 12.*
+*Notes chapter 2.3, week 11.*
 -/
 
 open Function

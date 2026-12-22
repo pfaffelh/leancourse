@@ -3,7 +3,7 @@ import Mathlib
 /-
 # (witness) 2.4-a -- Orders and lattices
 
-*Notes chapter 2.4, week 13.*
+*Notes chapter 2.4, week 11.*
 
 These exercises cover lattices, monotone functions, complete lattices,
 the Knaster-Tarski fixed point theorem, and Galois connections. The order on numbers and

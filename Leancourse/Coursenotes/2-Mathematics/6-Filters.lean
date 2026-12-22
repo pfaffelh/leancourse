@@ -26,7 +26,7 @@ Bhavik Mehta in their
 [Formalising Mathematics notes](https://github.com/b-mehta/formalising-mathematics-notes):
 a filter is a *generalized subset*.
 
-The [slides](slides/2-6-filters/) for this chapter follow it section by section.
+This chapter is read in two lectures, the first after {ref "algebraic-hierarchy-mathlib"}[chapter 2.5]. The [slides](slides/2-6-filters/) follow it section by section.
 
 # Notation and naming conventions
 %%%

@@ -3,7 +3,7 @@ import Mathlib
 /-!
 # 2.3-a -- Sets
 
-*Notes chapter 2.3, week 12.*
+*Notes chapter 2.3, week 11.*
 
 ## Introduced here
 

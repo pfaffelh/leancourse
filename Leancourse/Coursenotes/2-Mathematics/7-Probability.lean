@@ -22,7 +22,7 @@ tag := "probability"
 
 A probability distribution on a countable type `α` is a measure `P : Measure α` of total mass one. Distributions form a monad: `dirac a` is `pure a`, the image `P.map f` is `map`, and `P.bind κ`, the experiment in two steps, is `bind`. Bernoulli, binomial and hypergeometric distributions are built from these three operations. On a countable type every function is measurable, so the monad laws hold without hypotheses.
 
-This is the setting of [The Probability Game](https://lean.mathematik.uni-freiburg.de/pg/), played in the lab of week 15. The chapter uses its names, including the notation `do_draw`. The [slides](slides/2-8-probability/) follow the chapter section by section.
+This is the setting of [The Probability Game](https://lean.mathematik.uni-freiburg.de/pg/), played in the lab of week 15. The chapter uses its names, including the notation `do_draw`. The [slides](slides/2-7-probability/) follow the chapter section by section.
 
 # Monads in mathematics
 %%%

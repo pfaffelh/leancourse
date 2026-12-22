@@ -14,7 +14,7 @@ available. Lean's `do` elaborator takes its operations as a parameter
 A last line `let y ← Q; dirac y`, which the elaborator adds when the
 block ends in a measure, is read as `Q`. This is the notation of the
 Probability Game (`do_draw`) and of the journal (`do_rand`,
-`Journal/Notes/RandDoUnbundled.lean`), used in chapter 2.8.
+`Journal/Notes/RandDoUnbundled.lean`), used in chapter 2.7.
 -/
 
 section DoDrawNotation

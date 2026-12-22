@@ -37,7 +37,7 @@ open MeasureTheory.Measure (dirac)
 
 # Monads and discrete probability
 
-Mathematics — chapter 8
+Mathematics — chapter 7
 
 A distribution on a countable type `α` is a measure `P : Measure α` of total mass one.
 
@@ -485,7 +485,7 @@ Continuous distributions are not part of this course.
 
 Part 1 described Lean's type theory: functions, inductive types, structures, recursion, quotients, the rules of the kernel, typeclasses.
 
-Part 2 read Mathlib with it: numbers, foundations, sets, orders, algebra, filters and, today, probability; topology as reading.
+Part 2 read Mathlib with it: numbers, foundations, sets, orders, algebra, filters and, today, probability.
 
 The same few type formers carry all of part 2.
 

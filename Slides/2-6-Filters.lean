@@ -214,7 +214,7 @@ example (x : ℝ) (s : Set ℝ) :
 ```
 
 :::class "key"
-`𝓝 x` is the generalized subset "points infinitesimally close to `x`". General spaces: chapter 2.7 (reading).
+`𝓝 x` is the generalized subset "points infinitesimally close to `x`".
 :::
 
 # `Filter.map`: the pushforward
@@ -345,7 +345,7 @@ example {a : ℕ → ℝ} {l : ℝ} (h : Tendsto a atTop (𝓝 l)) :
 ```
 
 :::class "key"
-Continuity at `x` *is* `Tendsto f (𝓝 x) (𝓝 (f x))` (definition `ContinuousAt`, chapter 2.7). If `a → l` and `f` is continuous at `l`, then `f ∘ a → f l`: one lemma, `Tendsto.comp`.
+Continuity at `x` *is* `Tendsto f (𝓝 x) (𝓝 (f x))` (definition `ContinuousAt`). If `a → l` and `f` is continuous at `l`, then `f ∘ a → f l`: one lemma, `Tendsto.comp`.
 :::
 
 # `Filter.Eventually`

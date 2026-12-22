@@ -12,8 +12,7 @@ import Slides.«2-1-NumbersFoundations»
 import Slides.«2-3-SetsOrders»
 import Slides.«2-5-Algebra»
 import Slides.«2-6-Filters»
-import Slides.«2-7-Topology»
-import Slides.«2-8-Probability»
+import Slides.«2-7-Probability»
 
 open VersoSlides
 
@@ -117,8 +116,7 @@ def main (args : List String) : IO UInt32 := do
       ("2-3-sets-orders",     fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«2-3-SetsOrders»)),
       ("2-5-algebra",         fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«2-5-Algebra»)),
       ("2-6-filters",         fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«2-6-Filters»)),
-      ("2-7-topology",        fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«2-7-Topology»)),
-      ("2-8-probability",     fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«2-8-Probability»)) ]
+      ("2-7-probability",     fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«2-7-Probability»)) ]
   let mut code : UInt32 := 0
   for (name, run) in decks do
     IO.println s!"slides: {name}"

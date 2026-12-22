@@ -35,8 +35,7 @@ WITHHELD = [
     "Leancourse/Coursenotes/2-Mathematics/4-OrdersAndLattices.lean",  # 2.4
     "Leancourse/Coursenotes/2-Mathematics/5-AlgebraicHierarchy.lean", # 2.5
     "Leancourse/Coursenotes/2-Mathematics/6-Filters.lean",            # 2.6
-    "Leancourse/Coursenotes/2-Mathematics/7-Topology.lean",           # 2.7
-    "Leancourse/Coursenotes/2-Mathematics/8-Probability.lean",        # 2.8
+    "Leancourse/Coursenotes/2-Mathematics/7-Probability.lean",        # 2.7
 ]
 
 HEADING = re.compile(r"^#{1,6} ")

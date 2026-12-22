@@ -360,7 +360,7 @@ class TopologicalSpace (X : Type u) where
 
 - one data field, `IsOpen`, and three axioms: the textbook definition
 - `[TopologicalSpace X]` reads "`X` with a topology"; the instance fixes which one
-- open sets, continuity, limits: chapters 2.6 and 2.7
+- limits and `𝓝`: chapter 2.6; topology is not part of this course
 
 # `UniformSpace`
 

@@ -338,7 +338,7 @@ Which structures there are and how to move between them is {ref "algebraic-hiera
 tag := "analysis-classes"
 %%%
 
-The classes of topology and analysis follow the same patterns as the algebraic ones. They come in chapters {ref "filters"}[2.6] and {ref "topology"}[2.7]; here only their declarations matter. `Filter`, `Cauchy` and `nhds` in them are explained there.
+The classes of topology and analysis follow the same patterns as the algebraic ones. Here only their declarations matter. `Filter` and `nhds` in them are explained in chapter {ref "filters"}[2.6]; topology itself is not part of this course.
 
 *A class with data.* A topology on `X` is the set of open sets, together with three axioms:
 

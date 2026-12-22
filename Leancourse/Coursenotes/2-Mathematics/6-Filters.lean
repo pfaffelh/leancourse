@@ -327,8 +327,8 @@ example (x : ℝ) (s : Set ℝ) :
 ```
 
 `𝓝 x` is the generalized subset "points infinitesimally close to
-`x`". Neighbourhood filters in general topological spaces are the
-subject of chapter {ref "topology"}[2.7], which is reading only.
+`x`". Neighbourhood filters in general topological spaces are not
+part of this course.
 
 # Filter.map: the pushforward
 %%%
@@ -425,7 +425,7 @@ example (f : ℝ → ℝ) (x₀ l : ℝ) :
 
 Composition: if `a → l` and `f` is continuous at `l`, then
 `f ∘ a → f l`. Continuity at `x` *is* `Tendsto f (𝓝 x) (𝓝 (f x))`
-(definition `ContinuousAt`, chapter {ref "topology"}[2.7]); for a
+(definition `ContinuousAt`); for a
 function continuous everywhere, the lemma `Continuous.tendsto` gives it
 at every point.
 

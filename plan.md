@@ -39,17 +39,23 @@ Kontext, ohne Lean.
 | 9 | 14.12. | 16.12. | Notation | 1.8 | 1.7-a | **Test 3** |
 | 10 | 21.12. | -- | Zahlen; Grundlagen auf den Folien über die Pause | 2.1, 2.2 | 1.8-a, 2.1-a, 2.2-a, 2.2-b | |
 | | | | *Pause 23.12. -- 06.01.* | | | |
-| 11 | 11.01. | 13.01. | Mengen und Typen; Ordnungen, Verbände, Galois-Verbindungen | 2.3, 2.4 | A-a, A-b; Spiel ag, Welten *Sets* bis *Galois Connections* (statt 2.3-a/b/c, 2.4-a) | |
-| 12 | 18.01. | 20.01. | Algebraische Hierarchie; Filter I | 2.5, 2.6 | Spiel ag ab Welt *Group Axioms* (statt 2.5-a) | |
-| 13 | 25.01. | 27.01. | Filter II | 2.6 | Spiel fg (statt 2.6-a, 2.6-b) | **Test 4** |
+| 11 | 11.01. | 13.01. | Mengen und Typen; Ordnungen, Verbände, Galois-Verbindungen | 2.3, 2.4 | A-a, A-b; Spiel ag, Welten *Sets* bis *Galois Connections* | |
+| 12 | 18.01. | 20.01. | Algebraische Hierarchie; Filter I | 2.5, 2.6 | Spiel ag ab Welt *Group Axioms* | |
+| 13 | 25.01. | 27.01. | Filter II | 2.6 | Spiel fg | **Test 4** |
 | 14 | 01.02. | 03.02. | Puffer, Projekte | -- | Spiel fg, Projekte | |
-| 15 | 08.02. | 10.02. | Monaden und Wahrscheinlichkeit | 2.8 | Spiel pg (statt 2.8-a, 2.8-b) | **Test 5** |
+| 15 | 08.02. | 10.02. | Monaden und Wahrscheinlichkeit | 2.7 | Spiel pg | **Test 5** |
 
-36 Blätter, davon 27 Pflicht; die neun Blätter `2.3-a/b/c`,
-`2.4-a`, `2.5-a`, `2.6-a/b`, `2.8-a/b` ersetzen ab W11 die Spiele
+27 Blätter. Ab W11 wird in drei Spielen gearbeitet statt auf Blättern:
 *Ordnungen und Algebra* (`lean.mathematik.uni-freiburg.de/ag/`),
-*Filter* (`/fg/`) und *Wahrscheinlichkeit* (`/pg/`). Dazu die Extrablätter `X-a` (Woche 5) und `2.7-a`
-(Topologie, ohne Vorlesung). Über die Pause laufen `1.8-a`, `2.1-a`, `2.2-a` und `2.2-b`.
+*Filter* (`/fg/`) und *Wahrscheinlichkeit* (`/pg/`). Dazu das Extrablatt `X-a` (Woche 5). Über die Pause laufen `1.8-a`, `2.1-a`, `2.2-a` und `2.2-b`.
+Zur Wahrscheinlichkeit gibt es seit dem 22.12.2026 keine Blätter mehr:
+das Kapitel folgt jetzt dem Spiel pg (diskrete Maße, `do_draw`), die
+alten `2.8-a` (*Monads in mathematics*) und `2.8-b` (`PMF`) sind
+gelöscht. Am selben Tag ist die Topologie (Kapitel, Deck, Extrablatt
+`2.7-a`) ganz gestrichen; Wahrscheinlichkeit ist seitdem Kapitel 2.7
+(`7-Probability.lean`, Deck `slides/2-7-probability/`).
+Ebenfalls am 22.12.2026 gelöscht (samt Zeugen): `2.3-a/b/c`, `2.4-a`,
+`2.5-a`, `2.6-a/b`, die die Spiele ag und fg ersetzen.
 
 Seit dem 21.12.2026: Grundlagen (jetzt 2.2) vor Mengen (jetzt 2.3).
 Grund: ab Mengen wird gespielt, davor stehen die klassischen Blätter.

@@ -19,7 +19,7 @@ tag := "orders-and-lattices"
 Order structures run through all of mathematics: partial orders in set
 inclusion, in divisibility of natural numbers and in subgroup relations;
 lattices wherever meets and joins exist; complete lattices in fixed-point
-theorems and in {ref "topology"}[topology]. Mathlib encodes them as a
+theorems and in topology. Mathlib encodes them as a
 hierarchy of typeclasses, and the aim here is to say which assumption each
 result actually needs.
 

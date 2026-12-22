@@ -46,6 +46,9 @@ used without the other.
     {ref "coercions-hierarchies"}[chapter]
   * [Notation and abbreviations](slides/1-8-notation/) —
     {ref "notation"}[chapter]
+* Mathematics:
+  * [Numbers](slides/2-1-numbers/) —
+    {ref "numbers"}[chapter]
 
 A deck appears here when its chapter is taught.
 
@@ -72,8 +75,12 @@ Sheets are named after the chapter they belong to, so `2.6-b` is the
 second sheet on chapter 2.6. `L-a` to `L-g` are the logic block, which
 belongs to no chapter and runs alongside the first five weeks; `A-a`
 and `A-b` are the appendix, which has no lecture of its own; `X-a`
-and `2.7-a` are extra sheets. `2.0-a`, on finding
-theorems in Mathlib, opens the mathematics part and has no chapter.
+and `2.7-a` are extra sheets.
+
+From week 12 on, the labs work in three games instead of on sheets.
+They use Mathlib's definitions; a level is solved step by step,
+because automation such as `simp` with all of Mathlib is not
+available there.
 
 Each week has two rows: the lecture on Monday presents a chapter, the
 lab on Wednesday works on the sheets of that week. The short tests are
@@ -183,28 +190,28 @@ written at the start of the lab.
 * + 10
   + —
   + Lab
-  + No lab; sheets over the break
-  + `1.8-a`, `2.0-a`, `2.1-a`
+  + No lab; sheets over the break, proof engineering from the {ref "tactics"}[Appendix]
+  + `1.8-a`, `2.1-a`, `A-a`, `A-b`
 * + 11
   + Mon 11.01.
   + Lecture
-  + Sets and types
-  + {ref "sets-and-types"}[2.2]
+  + Foundations: axioms, well-foundedness, ZFC
+  + {ref "universes-axioms"}[2.2]
 * + 11
   + Wed 13.01.
   + Lab
   + Sheets
-  + `2.2-a`, `2.2-b`, `2.2-c`
+  + `2.2-a`, `2.2-b`
 * + 12
   + Mon 18.01.
   + Lecture
-  + Foundations: axioms, well-foundedness, ZFC
-  + {ref "universes-axioms"}[2.3]
+  + Sets and types
+  + {ref "sets-and-types"}[2.3]
 * + 12
   + Wed 20.01.
   + Lab
-  + Sheets; proof engineering from the {ref "tactics"}[Appendix]
-  + `2.3-a`, `2.3-b`, `A-a`, `A-b`
+  + Game: [Orders and Algebra](https://lean.mathematik.uni-freiburg.de/ag/), worlds *Sets* and *Functions*
+  + replaces `2.3-a`, `2.3-b`, `2.3-c`
 * + 13
   + Mon 25.01.
   + Lecture
@@ -213,8 +220,8 @@ written at the start of the lab.
 * + 13
   + Wed 27.01.
   + Lab
-  + *Test 4*, then sheets
-  + `2.4-a`, `2.5-a`
+  + *Test 4*, then the game [Orders and Algebra](https://lean.mathematik.uni-freiburg.de/ag/), from world *Orders* on
+  + replaces `2.4-a`, `2.5-a`
 * + 14
   + Mon 01.02.
   + Lecture
@@ -223,8 +230,8 @@ written at the start of the lab.
 * + 14
   + Wed 03.02.
   + Lab
-  + Sheets
-  + `2.6-a`, `2.6-b`
+  + Game: [The Filter Game](https://lean.mathematik.uni-freiburg.de/fg/)
+  + replaces `2.6-a`, `2.6-b`
 * + 15
   + Mon 08.02.
   + Lecture
@@ -233,8 +240,8 @@ written at the start of the lab.
 * + 15
   + Wed 10.02.
   + Lab
-  + *Test 5*, then sheets
-  + `2.8-a`, `2.8-b`
+  + *Test 5*, then the game [The Probability Game](https://lean.mathematik.uni-freiburg.de/pg/)
+  + replaces `2.8-a`, `2.8-b`
 * + —
   + —
   + Extra

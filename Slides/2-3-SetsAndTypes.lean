@@ -32,7 +32,7 @@ namespace SlidesSets
 
 # Sets and types
 
-Mathematics — chapter 2
+Mathematics — chapter 3
 
 :::class "key"
 A set is not a new type: it is a predicate on a type.

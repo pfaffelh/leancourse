@@ -312,7 +312,7 @@ example (n : ℕ) : n + 1 ≤ 2 ^ n := by
 
 `∑ k ∈ Finset.range n, f k` is the sum of `f k` for `k < n`, typed
 `\sum`; `Finset.range n` is `{0, …, n - 1}`. Finite sets are in chapter
-2.2; here the notation is enough, together with a lemma that splits
+2.3; here the notation is enough, together with a lemma that splits
 off the last summand:
 `∑ k ∈ Finset.range (n + 1), f k = ∑ k ∈ Finset.range n, f k + f n`.
 Find its name. -/

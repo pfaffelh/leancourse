@@ -509,7 +509,7 @@ set_option pp.notation false in
 ```
 
 - `pp.notation false` prints the term without notation
-- `Finset.range 3` = `{0, 1, 2}` (chapter 2.2)
+- `Finset.range 3` = `{0, 1, 2}` (chapter 2.3)
 - the body of `∑` stops before `+`: this is `(∑ i ∈ range 3, i) + 1`
 - the body of `∫` does not: `∫ x in 0..1, x + 1` integrates `x + 1`
 
@@ -657,7 +657,7 @@ theorem bigMul :
 ```
 
 :::class "key"
-Computations in `ℤ`, `ℚ`, `ℝ` end in these `Nat` operations too (2.3).
+Computations in `ℤ`, `ℚ`, `ℝ` end in these `Nat` operations too (2.2).
 :::
 
 # Rewriting with `▸`

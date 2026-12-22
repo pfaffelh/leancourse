@@ -1,8 +1,8 @@
 import VersoManual
 
 import «Leancourse».Coursenotes.«2-Mathematics».«1-Numbers»
-import «Leancourse».Coursenotes.«2-Mathematics».«2-SetsAndTypes»
-import «Leancourse».Coursenotes.«2-Mathematics».«3-Foundations»
+import «Leancourse».Coursenotes.«2-Mathematics».«2-Foundations»
+import «Leancourse».Coursenotes.«2-Mathematics».«3-SetsAndTypes»
 import «Leancourse».Coursenotes.«2-Mathematics».«4-OrdersAndLattices»
 import «Leancourse».Coursenotes.«2-Mathematics».«5-AlgebraicHierarchy»
 import «Leancourse».Coursenotes.«2-Mathematics».«6-Filters»
@@ -35,9 +35,9 @@ sync with the library.
 
 {include 0 «Leancourse».Coursenotes.«2-Mathematics».«1-Numbers»}
 
-{include 0 «Leancourse».Coursenotes.«2-Mathematics».«2-SetsAndTypes»}
+{include 0 «Leancourse».Coursenotes.«2-Mathematics».«2-Foundations»}
 
-{include 0 «Leancourse».Coursenotes.«2-Mathematics».«3-Foundations»}
+{include 0 «Leancourse».Coursenotes.«2-Mathematics».«3-SetsAndTypes»}
 
 {include 0 «Leancourse».Coursenotes.«2-Mathematics».«4-OrdersAndLattices»}
 

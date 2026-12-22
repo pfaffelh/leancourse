@@ -31,9 +31,8 @@ PLACEHOLDER = "This section is published right before the chapter is taught."
 
 # Chapters whose text is withheld on `main`, in reading order.
 WITHHELD = [
-    "Leancourse/Coursenotes/2-Mathematics/1-Numbers.lean",            # 2.1
-    "Leancourse/Coursenotes/2-Mathematics/2-SetsAndTypes.lean",       # 2.2
-    "Leancourse/Coursenotes/2-Mathematics/3-Foundations.lean",        # 2.3
+    "Leancourse/Coursenotes/2-Mathematics/2-Foundations.lean",        # 2.2
+    "Leancourse/Coursenotes/2-Mathematics/3-SetsAndTypes.lean",       # 2.3
     "Leancourse/Coursenotes/2-Mathematics/4-OrdersAndLattices.lean",  # 2.4
     "Leancourse/Coursenotes/2-Mathematics/5-AlgebraicHierarchy.lean", # 2.5
     "Leancourse/Coursenotes/2-Mathematics/6-Filters.lean",            # 2.6

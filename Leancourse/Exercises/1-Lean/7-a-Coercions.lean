@@ -88,12 +88,12 @@ means the subtype of its members).
 example (b : Bool) (h : b = true) : (b : Prop) :=
   sorry
 
--- Exercise 4: *Extra: uses `Set`, chapter 2.2.* A set, used where a
+-- Exercise 4: *Extra: uses `Set`, chapter 2.3.* A set, used where a
 -- type is expected.
 example (s : Set ℕ) : Type :=
   sorry
 
--- Exercise 5: *Extra: uses `Set`, chapter 2.2.* An element of that
+-- Exercise 5: *Extra: uses `Set`, chapter 2.3.* An element of that
 -- type is a natural number again.
 example (s : Set ℕ) (x : s) : ℕ :=
   sorry

@@ -47,8 +47,9 @@ used without the other.
   * [Notation and abbreviations](slides/1-8-notation/) —
     {ref "notation"}[chapter]
 * Mathematics:
-  * [Numbers](slides/2-1-numbers/) —
-    {ref "numbers"}[chapter]
+  * [Numbers and foundations](slides/2-1-numbers-foundations/) — one
+    lecture, chapters {ref "numbers"}[2.1] and
+    {ref "universes-axioms"}[2.2]
 
 A deck appears here when its chapter is taught.
 
@@ -77,7 +78,8 @@ belongs to no chapter and runs alongside the first five weeks; `A-a`
 and `A-b` are the appendix, which has no lecture of its own; `X-a`
 and `2.7-a` are extra sheets.
 
-From week 12 on, the labs work in three games instead of on sheets.
+From week 11 on, the labs work in three games instead of on sheets;
+week 11 also has the appendix sheets `A-a` and `A-b`.
 They use Mathlib's definitions; a level is solved step by step,
 because automation such as `simp` with all of Mathlib is not
 available there.
@@ -185,53 +187,53 @@ written at the start of the lab.
 * + 10
   + Mon 21.12.
   + Lecture
-  + Numbers
-  + {ref "numbers"}[2.1]
+  + Numbers; foundations, on the slides, over the break
+  + {ref "numbers"}[2.1], {ref "universes-axioms"}[2.2]
 * + 10
   + —
   + Lab
-  + No lab; sheets over the break, proof engineering from the {ref "tactics"}[Appendix]
-  + `1.8-a`, `2.1-a`, `A-a`, `A-b`
+  + No lab; sheets over the break
+  + `1.8-a`, `2.1-a`, `2.2-a`, `2.2-b`
 * + 11
   + Mon 11.01.
   + Lecture
-  + Foundations: axioms, well-foundedness, ZFC
-  + {ref "universes-axioms"}[2.2]
+  + Sets and types; orders, lattices, Galois connections
+  + {ref "sets-and-types"}[2.3], {ref "orders-and-lattices"}[2.4]
 * + 11
   + Wed 13.01.
   + Lab
-  + Sheets
-  + `2.2-a`, `2.2-b`
+  + Proof engineering from the {ref "tactics"}[Appendix]; the game [Orders and Algebra](https://lean.mathematik.uni-freiburg.de/ag/), worlds *Sets* and *Functions* to *Galois Connections*
+  + `A-a`, `A-b`; the game replaces `2.3-a`, `2.3-b`, `2.3-c`, `2.4-a`
 * + 12
   + Mon 18.01.
   + Lecture
-  + Sets and types
-  + {ref "sets-and-types"}[2.3]
+  + The algebraic hierarchy; filters, part 1
+  + {ref "algebraic-hierarchy-mathlib"}[2.5], {ref "filters"}[2.6]
 * + 12
   + Wed 20.01.
   + Lab
-  + Game: [Orders and Algebra](https://lean.mathematik.uni-freiburg.de/ag/), worlds *Sets* and *Functions*
-  + replaces `2.3-a`, `2.3-b`, `2.3-c`
+  + The game [Orders and Algebra](https://lean.mathematik.uni-freiburg.de/ag/), from world *Group Axioms* on
+  + replaces `2.5-a`
 * + 13
   + Mon 25.01.
   + Lecture
-  + Orders, the algebraic hierarchy
-  + {ref "orders-and-lattices"}[2.4], {ref "algebraic-hierarchy-mathlib"}[2.5]
+  + Filters, part 2
+  + {ref "filters"}[2.6]
 * + 13
   + Wed 27.01.
   + Lab
-  + *Test 4*, then the game [Orders and Algebra](https://lean.mathematik.uni-freiburg.de/ag/), from world *Orders* on
-  + replaces `2.4-a`, `2.5-a`
+  + *Test 4*, then the game [The Filter Game](https://lean.mathematik.uni-freiburg.de/fg/)
+  + replaces `2.6-a`, `2.6-b`
 * + 14
   + Mon 01.02.
   + Lecture
-  + Filters
-  + {ref "filters"}[2.6]
+  + Buffer; projects
+  + {ref "projects"}[Projects]
 * + 14
   + Wed 03.02.
   + Lab
-  + Game: [The Filter Game](https://lean.mathematik.uni-freiburg.de/fg/)
-  + replaces `2.6-a`, `2.6-b`
+  + The game [The Filter Game](https://lean.mathematik.uni-freiburg.de/fg/), continued; projects
+  + —
 * + 15
   + Mon 08.02.
   + Lecture

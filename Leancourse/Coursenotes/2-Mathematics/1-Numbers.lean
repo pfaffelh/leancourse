@@ -16,7 +16,7 @@ htmlSplit := .never
 tag := "numbers"
 %%%
 
-The [slides](slides/2-1-numbers/) for this chapter follow it section by section.
+This chapter is read in one lecture with {ref "universes-axioms"}[chapter 2.2]; the first part of [their slides](slides/2-1-numbers-foundations/) follows it section by section.
 
 Mathlib has a type for each number system. Each of them is built with one of the type formers of the {ref "lean"}[Lean part], and how it is built explains most of what is surprising about it: why `5 - 7 = 0` in `ℕ`, why `1 / 0 = 0` in `ℝ`, and why a natural number in a real computation carries an arrow `↑`.
 

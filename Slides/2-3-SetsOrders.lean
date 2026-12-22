@@ -7,16 +7,18 @@ open VersoSlides
 set_option pp.rawOnError true
 
 /-
-Deck for the chapter "Sets and types" of part 2 (Mathematics). It
-follows the chapter section by section: sets versus types, sets as
+Deck for the chapters "Sets and types" and "Orders, Lattices, and
+Complete Lattices" of part 2 (Mathematics), read in one lecture. It
+follows both chapters section by section: sets versus types, sets as
 predicates and their operations, indexed unions, set equality, image and
-preimage, injective and surjective maps, finite sets and sums, and the
-subtype of a set.
+preimage, injective and surjective maps, finite sets and sums, the
+subtype of a set; then partial orders, the power set, lattices, complete
+lattices, monotone maps, Knaster–Tarski, Galois connections.
 -/
 
 namespace SlidesSets
 
-#doc (Slides) "Sets and types" =>
+#doc (Slides) "Sets and orders" =>
 
 ```css
 .reveal section p { font-size: 0.8em; line-height: 1.32; margin: 0.42em 0; }
@@ -30,12 +32,12 @@ namespace SlidesSets
 .reveal section .small td, .reveal section table.small td { padding: 0.1em 0.6em; }
 ```
 
-# Sets and types
+# Sets and orders
 
-Mathematics — chapter 3
+Mathematics — chapters 3 and 4
 
 :::class "key"
-A set is not a new type: it is a predicate on a type.
+A set is not a new type: it is a predicate on a type. The subsets of a type form a complete lattice, and Galois connections relate such lattices.
 :::
 
 # Sets versus types
@@ -345,9 +347,305 @@ example (x : ↥Evens) : (x : ℕ) % 2 = 0 := x.2
 A term of `↥s` pairs a value in `α` with a proof that it lies in `s`.
 :::
 
-# Summary
+# Summary: sets
 
 - `Set α` is `α → Prop`: the operations are connectives, membership is `Iff.rfl`, equality is `ext`.
 - `y ∈ f '' s` is an `∃`, `x ∈ f ⁻¹' t` is `f x ∈ t`, and `f '' s ⊆ t ↔ s ⊆ f ⁻¹' t`.
 - `Injective` and `Surjective` are formulas; the inverse `α ≃ β` is data, chosen noncomputably.
 - `Finset α` is data: `decide`, sums, induction with `Finset.sum_range_succ`. `↥s` turns a set into a type.
+
+# Notation for orders
+
+::::class "small"
+:::table +colHeaders +rowSeps
+*
+  * symbol
+  * reads as
+  * typed as
+*
+  * `≤`, `<`
+  * less than or equal, strictly less
+  * `\le`, `\lt`
+*
+  * `⊔`, `⊓`
+  * join (sup) and meet (inf) of two elements
+  * `\sup`, `\inf`
+*
+  * `⊤`, `⊥`
+  * top and bottom
+  * `\top`, `\bot`
+*
+  * `sSup s`, `sInf s`
+  * supremum, infimum of a set `s : Set α`
+  * ASCII
+*
+  * `iSup f`, `iInf f`
+  * indexed supremum, infimum of `f : ι → α`
+  * ASCII
+*
+  * `α →o β`
+  * monotone maps, `OrderHom α β`
+  * `\to o`
+:::
+::::
+
+Names read the conclusion left to right, hypotheses after `of`: `le_sup_left` (`a ≤ a ⊔ b`), `inv_inv` (`a⁻¹⁻¹ = a`), `le_of_lt` (`a < b → a ≤ b`).
+
+# Partial orders
+
+:::table +colHeaders +rowSeps
+*
+  * class
+  * adds
+  * lemma
+*
+  * `Preorder α`
+  * reflexive, transitive
+  * `le_refl`, `le_trans`
+*
+  * `PartialOrder α`
+  * antisymmetric
+  * `le_antisymm`
+*
+  * `LinearOrder α`
+  * total: `a ≤ b ∨ b ≤ a`
+  * `le_total`
+:::
+
+`ℕ`, `ℤ`, `ℚ`, `ℝ` carry linear orders. `<` is a separate field with `a < b ↔ a ≤ b ∧ ¬ b ≤ a`; in a partial order: `a ≤ b ∧ a ≠ b`.
+
+:::class "key"
+`PartialOrder` extends `Preorder` (chapter 1.7): every partial order is a preorder.
+:::
+
+# Partial orders in Lean
+
+```lean -panel -stretch
+#check (inferInstance : LinearOrder ℕ)
+
+example (a b c : ℕ) (hab : a ≤ b) (hbc : b ≤ c) :
+    a ≤ c :=
+  le_trans hab hbc
+
+example (a b : ℕ) (hab : a ≤ b) (hba : b ≤ a) :
+    a = b :=
+  le_antisymm hab hba
+
+example (a b : ℕ) (h : a < b) : a ≤ b := le_of_lt h
+example (a b : ℕ) (h : a < b) : a ≠ b := ne_of_lt h
+```
+
+# The power set as a partial order
+
+`Set α` is partially ordered by `⊆`. In general the order is not linear: `{0}` and `{1}` are incomparable.
+
+```lean -panel -stretch
+example (A B C : Set ℕ) (hAB : A ⊆ B) (hBC : B ⊆ C) :
+    A ⊆ C :=
+  Set.Subset.trans hAB hBC
+
+example (A B : Set ℕ) (hAB : A ⊆ B) (hBA : B ⊆ A) :
+    A = B :=
+  Set.Subset.antisymm hAB hBA
+
+example (A B : Set ℕ) : (A ≤ B) = (A ⊆ B) := rfl
+```
+
+# Lattices
+
+A *lattice* is a partial order in which any two elements have a least upper bound `a ⊔ b` (join) and a greatest lower bound `a ⊓ b` (meet). Class: `Lattice α`.
+
+:::table +colHeaders +rowSeps
+*
+  * join
+  * meet
+*
+  * `le_sup_left : a ≤ a ⊔ b`
+  * `inf_le_left : a ⊓ b ≤ a`
+*
+  * `le_sup_right : b ≤ a ⊔ b`
+  * `inf_le_right : a ⊓ b ≤ b`
+*
+  * `sup_le : a ≤ c → b ≤ c → a ⊔ b ≤ c`
+  * `le_inf : c ≤ a → c ≤ b → c ≤ a ⊓ b`
+:::
+
+:::class "key"
+In `Set α`, the join is `∪` and the meet is `∩`.
+:::
+
+# Lattices in Lean
+
+```lean -panel -stretch
+example (A B : Set ℕ) : A ⊆ A ∪ B :=
+  Set.subset_union_left
+
+example (A B C : Set ℕ) (hA : C ⊆ A) (hB : C ⊆ B) :
+    C ⊆ A ∩ B :=
+  Set.subset_inter hA hB
+
+example {α : Type*} [Lattice α] (a b c : α)
+    (ha : a ≤ c) (hb : b ≤ c) : a ⊔ b ≤ c :=
+  sup_le ha hb
+
+example {α : Type*} [Lattice α] (a b : α) :
+    a ⊓ b ≤ a :=
+  inf_le_left
+```
+
+# Complete lattices
+
+A *complete lattice* is a partial order in which every subset has a supremum `sSup s` and an infimum `sInf s`. Class: `CompleteLattice α`. Then `⊤ = sSup Set.univ` and `⊥ = sInf Set.univ`.
+
+```lean -panel -stretch
+#check (inferInstance : CompleteLattice (Set ℕ))
+
+example (S : Set (Set ℕ)) : sSup S = ⋃₀ S := rfl
+
+example {α : Type*} [CompleteLattice α] (s : Set α)
+    (a : α) (ha : a ∈ s) : a ≤ sSup s :=
+  le_sSup ha
+```
+
+`sSup_le : (∀ a ∈ s, a ≤ b) → sSup s ≤ b` is the other half.
+
+# Monotone and antitone functions
+
+For `f : α → β` between preorders:
+
+- `Monotone f`: `a ≤ b → f a ≤ f b`
+- `Antitone f`: `a ≤ b → f b ≤ f a`
+- `StrictMono f`: `a < b → f a < f b`
+
+```lean -panel -stretch
+example : Monotone (fun n : ℕ ↦ n + 1) :=
+  fun _ _ h ↦ Nat.add_le_add_right h 1
+
+example {α β : Type*} [Preorder α] [Preorder β]
+    (c : β) : Monotone (fun _ : α ↦ c) :=
+  fun _ _ _ ↦ le_refl c
+```
+
+# The Knaster–Tarski theorem
+
+*Theorem (Knaster–Tarski).* Let `α` be a complete lattice and `f : α → α` monotone. Then
+
+1. `f` has a least fixed point, `sInf {x | f x ≤ x}`;
+2. `f` has a greatest fixed point, `sSup {x | x ≤ f x}`;
+3. the fixed points of `f` form a complete lattice in the induced order.
+
+:::class "key"
+The theorem needs only completeness of `α` and monotonicity of `f`.
+:::
+
+# Proof of part 1
+
+Let `S = {x | f x ≤ x}` (the _prefixed points_) and `a = sInf S`.
+
+- Step 1: for `x ∈ S`, `a ≤ x`, so `f a ≤ f x ≤ x`. Hence `f a` is a lower bound of `S`, so `f a ≤ a`, and `a ∈ S`.
+- Step 2: by monotonicity `f (f a) ≤ f a`, so `f a ∈ S`, hence `a ≤ f a`.
+- Step 3: antisymmetry gives `f a = a`.
+- Step 4: every fixed point `y = f y` lies in `S`, so `a ≤ y`.
+
+Part 2 is the dual statement.
+
+# Knaster–Tarski in Mathlib
+
+`α →o α` is the type of monotone maps `α → α` (`OrderHom`): a function bundled with the proof that it is monotone.
+
+::::class "small"
+:::table +colHeaders +rowSeps
+*
+  * least fixed point
+  * greatest fixed point
+*
+  * `OrderHom.lfp f`
+  * `OrderHom.gfp f`
+*
+  * `map_lfp : f (lfp f) = lfp f`
+  * `map_gfp : f (gfp f) = gfp f`
+*
+  * `lfp_le : f a ≤ a → lfp f ≤ a`
+  * `le_gfp : a ≤ f a → a ≤ gfp f`
+:::
+::::
+
+:::class "key"
+`lfp_le` is the proof principle: to bound the least fixed point, find a prefixed point.
+:::
+
+# A least fixed point
+
+```lean -panel -stretch
+example {X : Type*} :
+    OrderHom.lfp
+      ⟨(fun _ : Set X ↦ (∅ : Set X)),
+        fun _ _ _ ↦ le_refl _⟩
+      = ∅ := by
+  apply le_antisymm
+  · exact OrderHom.lfp_le _ (le_refl _)
+  · exact bot_le
+```
+
+`⟨f, proof of monotonicity⟩` builds `α →o α`; `bot_le : ⊥ ≤ a`, and `∅ = ⊥` in `Set X`.
+
+Uses: semantics of recursive definitions; Schröder–Bernstein (an operator on `Set α`); inductive types (1.3: strictly positive = monotone).
+
+# Galois connections
+
+Preorders `α`, `β`; maps `l : α → β`, `u : β → α` with `l a ≤ b ↔ a ≤ u b`:
+
+```lean -panel -stretch
+example {α β : Type*} (f : α → β) :
+    GaloisConnection (Set.image f) (Set.preimage f) :=
+  fun _ _ => Set.image_subset_iff
+```
+
+::::class "small"
+:::table +colHeaders +rowSeps
+*
+  * `l`
+  * `u`
+  * `l a ≤ b ↔ a ≤ u b`
+*
+  * `(· * k)` on `ℕ`
+  * `(· / k)`, `0 < k`
+  * `n * k ≤ m ↔ n ≤ m / k`
+*
+  * `Subgroup.closure`
+  * underlying set
+  * `closure k ≤ K ↔ k ⊆ K` (2.5)
+*
+  * `Int.cast`
+  * `Int.floor`
+  * `(n : ℝ) ≤ x ↔ n ≤ ⌊x⌋`
+*
+  * `MeasurableSpace.comap f`
+  * `MeasurableSpace.map f`
+  * both sides: `f` is measurable
+:::
+::::
+
+# Consequences
+
+For `gc : GaloisConnection l u`, proved once in Mathlib:
+
+- `l`, `u` are monotone (`gc.monotone_l`, `gc.monotone_u`)
+- `a ≤ u (l a)`, `l (u b) ≤ b` (`gc.le_u_l`, `gc.l_u_le`)
+- `l` preserves `⊔`, `u` preserves `⊓` (`gc.l_sup`, `gc.u_inf`)
+
+```lean -panel -stretch
+example {α β : Type*} (f : α → β) (s t : Set α) :
+    f '' (s ∪ t) = f '' s ∪ f '' t :=
+  Set.image_preimage.l_sup
+```
+
+:::class "key"
+If also `l (u b) = b` (`GaloisInsertion`), a complete lattice on `α` carries over to `β`, e.g. to σ-algebras.
+:::
+
+# Summary: orders
+
+- Orders form a chain of classes: `Preorder`, `PartialOrder`, `Lattice`, `CompleteLattice`; `Set α` is a complete lattice.
+- Knaster–Tarski: a monotone map on a complete lattice has least and greatest fixed points, `OrderHom.lfp` and `OrderHom.gfp`.
+- Galois connection: `l a ≤ b ↔ a ≤ u b`; `l` preserves suprema, `u` infima.

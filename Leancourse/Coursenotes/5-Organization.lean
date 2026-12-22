@@ -88,7 +88,7 @@ belongs to no chapter and runs alongside the first five weeks; `A-a`
 and `A-b` are the appendix, which has no lecture of its own; `X-a`
 and `2.7-a` are extra sheets.
 
-In weeks 12 to 14, the labs work in two games instead of on sheets.
+From week 12 on, the labs work in three games instead of on sheets.
 They use Mathlib's definitions; a level is solved step by step,
 because automation such as `simp` with all of Mathlib is not
 available there.
@@ -201,8 +201,8 @@ written at the start of the lab.
 * + 10
   + —
   + Lab
-  + No lab; sheets over the break
-  + `1.8-a`, `2.1-a`
+  + No lab; sheets over the break, proof engineering from the {ref "tactics"}[Appendix]
+  + `1.8-a`, `2.1-a`, `A-a`, `A-b`
 * + 11
   + Mon 11.01.
   + Lecture
@@ -211,8 +211,8 @@ written at the start of the lab.
 * + 11
   + Wed 13.01.
   + Lab
-  + Sheets; proof engineering from the {ref "tactics"}[Appendix]
-  + `2.2-a`, `2.2-b`, `A-a`, `A-b`
+  + Sheets
+  + `2.2-a`, `2.2-b`
 * + 12
   + Mon 18.01.
   + Lecture
@@ -251,8 +251,8 @@ written at the start of the lab.
 * + 15
   + Wed 10.02.
   + Lab
-  + *Test 5*, then sheets
-  + `2.8-a`, `2.8-b`
+  + *Test 5*, then the game [The Probability Game](https://lean.mathematik.uni-freiburg.de/pg/)
+  + replaces `2.8-a`, `2.8-b`
 * + —
   + —
   + Extra

@@ -37,27 +37,28 @@ Kontext, ohne Lean.
 | 7 | 30.11. | 02.12. | Typklassen: Instanzen, Suche, `Decidable`, `classical` | 1.6 | 1.4-a, 1.4-c, 1.5-a | **Test 2** |
 | 8 | 07.12. | 09.12. | Koerzionen, Hierarchien | 1.7 | 1.6-a, 1.6-b | |
 | 9 | 14.12. | 16.12. | Notation | 1.8 | 1.7-a | **Test 3** |
-| 10 | 21.12. | -- | Zahlen | 2.1 | 1.8-a, 2.1-a | |
+| 10 | 21.12. | -- | Zahlen | 2.1 | 1.8-a, 2.1-a, A-a, A-b | |
 | | | | *Pause 23.12. -- 06.01.* | | | |
-| 11 | 11.01. | 13.01. | Grundlagen: Axiome, Fundiertheit, ZFC | 2.2 | 2.2-a, 2.2-b, A-a, A-b | |
+| 11 | 11.01. | 13.01. | Grundlagen: Axiome, Fundiertheit, ZFC | 2.2 | 2.2-a, 2.2-b | |
 | 12 | 18.01. | 20.01. | Mengen und Typen | 2.3 | Spiel ag, Welten *Sets*, *Functions* (statt 2.3-a, 2.3-b, 2.3-c) | |
 | 13 | 25.01. | 27.01. | Ordnungen, algebraische Hierarchie | 2.4, 2.5 | Spiel ag ab Welt *Orders* (statt 2.4-a, 2.5-a) | **Test 4** |
 | 14 | 01.02. | 03.02. | Filter | 2.6 | Spiel fg (statt 2.6-a, 2.6-b) | |
-| 15 | 08.02. | 10.02. | Monaden und Wahrscheinlichkeit | 2.8 | 2.8-a, 2.8-b | **Test 5** |
+| 15 | 08.02. | 10.02. | Monaden und Wahrscheinlichkeit | 2.8 | Spiel pg (statt 2.8-a, 2.8-b) | **Test 5** |
 
-36 Blätter, davon 29 Pflicht; die sieben Blätter `2.3-a/b/c`,
-`2.4-a`, `2.5-a`, `2.6-a/b` ersetzen ab W12 die Spiele *Ordnungen und
-Algebra* (`lean.mathematik.uni-freiburg.de/ag/`) und *Filter*
-(`/fg/`). Dazu die Extrablätter `X-a` (Woche 5) und `2.7-a`
-(Topologie, ohne Vorlesung). Über die Pause laufen `1.8-a` und `2.1-a`.
+36 Blätter, davon 27 Pflicht; die neun Blätter `2.3-a/b/c`,
+`2.4-a`, `2.5-a`, `2.6-a/b`, `2.8-a/b` ersetzen ab W12 die Spiele
+*Ordnungen und Algebra* (`lean.mathematik.uni-freiburg.de/ag/`),
+*Filter* (`/fg/`) und *Wahrscheinlichkeit* (`/pg/`). Dazu die Extrablätter `X-a` (Woche 5) und `2.7-a`
+(Topologie, ohne Vorlesung). Über die Pause laufen `1.8-a`, `2.1-a`, `A-a` und `A-b`.
 
 Seit dem 21.12.2026: Grundlagen (jetzt 2.2) vor Mengen (jetzt 2.3).
 Grund: ab Mengen wird gespielt, davor stehen die klassischen Blätter.
 Die einzige Abhängigkeit (Grundlagen braucht `Set α = α → Prop` für
 `s ∈ s` und Cantor) deckt ein Absatz in 2.2. `A-a` und `A-b` laufen
-in W11; ihre drei Mengenaufgaben brauchen nur diesen Absatz, und
-`field_simp` aus `A-a` brauchte nur `2.6-a`, das das Filterspiel
-ersetzt.
+seit dem 22.12.2026 über die Pause (W10, nach `2.1-a`, dessen
+`positivity` `A-a` voraussetzt); die drei Mengenaufgaben von `A-a`
+(B4, B9, D3) sind dort *Extra*. W11 hat damit nur `2.2-a` und
+`2.2-b`.
 
 Seit dem 24.11.2026 (Variante C): Proof Engineering hat keine Vorlesung
 mehr, `A-a` und `A-b` laufen als Blätter in W12 (nicht früher: `A-a`

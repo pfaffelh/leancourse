@@ -5,7 +5,7 @@ open Set Nat
 /-
 # A-a -- Proof engineering
 
-*Appendix, week 11.*
+*Appendix, week 10 (over the break).*
 
 In this exercise sheet, you will practice:
 - Choosing the right automation tactic
@@ -112,7 +112,7 @@ example (x : ℝ) : x^2 + 1 > 0 := by
 example (x : ℝ) (hx : x ≥ 2) : x^2 ≥ 4 := by
   sorry
 
--- Exercise B4: `simp` alone cannot close this because it needs a hypothesis.
+-- Exercise B4: *Extra: uses `Set`, chapter 2.3.* `simp` alone cannot close this because it needs a hypothesis.
 -- Provide the right simp call.
 example (s : Set ℝ) (hs : s = ∅) : s ∪ s = ∅ := by
   sorry
@@ -163,7 +163,7 @@ example (f : ℕ → ℕ) (a b : ℕ) (h : a = b) : f a = f b := by
 example (a b c d : ℕ) (h1 : a = c) (h2 : b = d) : a + b = c + d := by
   sorry
 
--- Exercise B9: `Set.mem_univ x` is the right lemma, but not the goal.
+-- Exercise B9: *Extra: uses `Set`, chapter 2.3.* `Set.mem_univ x` is the right lemma, but not the goal.
 example (s : Set ℕ) (h : s = Set.univ) (x : ℕ) : x ∈ s := by
   sorry
 
@@ -210,7 +210,7 @@ example (a b : ℕ) : 4 * a * b ≤ (a + b)^2 := by
 example (f : ℕ → ℕ) (l : List ℕ) : (l.map f).length = l.length := by
   sorry
 
--- Exercise D3: A proof that requires careful use of simp lemmas.
+-- Exercise D3: *Extra: uses `Set`, chapter 2.3.* A proof that requires careful use of simp lemmas.
 example (s t : Set ℕ) (h : s ⊆ t) (x : ℕ) (hx : x ∈ s ∩ t) :
     x ∈ t := by
   sorry

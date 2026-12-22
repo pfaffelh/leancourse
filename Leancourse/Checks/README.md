@@ -91,8 +91,8 @@ The tree mirrors `../Exercises/` file for file. As of October 2026:
 | `2-Mathematics/7-a-Topology` | 2.7 | extra | yes |
 | `2-Mathematics/8-a-Monads` | 2.8 | 15 | yes |
 | `2-Mathematics/8-b-Probability` | 2.8 | 15 | yes |
-| `4-Appendix/a-ProofEngineering` | Appendix | 11 | yes |
-| `4-Appendix/b-Conv` | Appendix | 11 | yes |
+| `4-Appendix/a-ProofEngineering` | Appendix | 10 | yes |
+| `4-Appendix/b-Conv` | Appendix | 10 | yes |
 | `9-Extra/a-Puzzles` | — | 5 | yes |
 
 Every sheet has a witness: 37 of 37, all sorry-free apart from the

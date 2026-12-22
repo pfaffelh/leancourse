@@ -59,8 +59,8 @@ used without the other.
     {ref "filters"}[chapter], two lectures
   * [Topology](slides/2-7-topology/) — {ref "topology"}[chapter],
     for reading, no lecture
-  * [Monads and probability](slides/2-8-probability/) —
-    {ref "probability-pmf"}[chapter]
+  * [Monads and discrete probability](slides/2-8-probability/) —
+    {ref "probability"}[chapter]
 
 Press `s` in a deck for the speaker notes, `o` for an overview of all
 slides, and `?` for the remaining keys.  Every slide carries a link in
@@ -246,8 +246,8 @@ written at the start of the lab.
 * + 15
   + Mon 08.02.
   + Lecture
-  + Monads and probability
-  + {ref "probability-pmf"}[2.8]
+  + Monads and discrete probability
+  + {ref "probability"}[2.8]
 * + 15
   + Wed 10.02.
   + Lab
@@ -308,7 +308,7 @@ The course is for mathematics students.
 * *Mathematical content.* The mathematics in the first half is deliberately easy, because explaining a proof to a computer requires understanding it first, and a proof of more than a few lines has to be planned so that the commands — {ref "tactics"}[*tactics*] — fit together. The second half goes deeper into the mathematics.
 * *Functional programming.* {ref "inductive"}[Inductive types], {ref "structures"}[structures], {ref "typeclasses"}[typeclasses] and {ref "coercions"}[coercions], needed both to use Lean and to read *Mathlib*.
 * *Type theory.* Lean rests on dependent type theory: the {ref "curry-howard"}[Curry-Howard correspondence], {ref "types"}[dependent types], the {ref "type-universes"}[universe hierarchy], and {ref "lean-axioms"}[Lean's axioms].
-* *Mathematics in Mathlib.* How the library organizes {ref "orders-and-lattices"}[order theory], the {ref "algebraic-hierarchy-mathlib"}[algebraic hierarchy], {ref "filters"}[filters] (a single framework for limits), {ref "topology"}[topology] and {ref "probability-pmf"}[discrete probability]. Textbooks rarely treat these from the point of view of formalization.
+* *Mathematics in Mathlib.* How the library organizes {ref "orders-and-lattices"}[order theory], the {ref "algebraic-hierarchy-mathlib"}[algebraic hierarchy], {ref "filters"}[filters] (a single framework for limits), {ref "topology"}[topology] and {ref "probability"}[discrete probability]. Textbooks rarely treat these from the point of view of formalization.
 * *Proof engineering.* Automation tactics, {ref "navigating-mathlib"}[searching *Mathlib*], and the {ref "common-pitfalls"}[common pitfalls] of a large formal library.
 
 # Getting Lean running

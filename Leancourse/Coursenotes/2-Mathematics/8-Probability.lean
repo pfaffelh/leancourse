@@ -1,25 +1,28 @@
 import VersoManual
 import Manual.Meta
 import Leancourse.Markup
+import Leancourse.DoDraw
 import Mathlib
 
 open Verso.Genre Manual
 open Verso.Genre.Manual.InlineLean
 open MyDef
 open scoped ENNReal Topology
+open MeasureTheory
+open MeasureTheory.Measure (dirac)
 
 set_option pp.rawOnError true
 set_option verso.docstring.allowMissing true
 
-#doc (Manual) "Monads and Probability Mass Functions" =>
+#doc (Manual) "Monads and discrete probability" =>
 %%%
 htmlSplit := .never
-tag := "probability-pmf"
+tag := "probability"
 %%%
 
-`PMF α` is Mathlib's type of discrete probability distributions on `α`. It is a *monad*: it has operations `pure`, `map` and `bind`, and these are how one builds distributions from others. The chapter first collects the `map` and `bind` operations that have already appeared for sets, finite sets and filters.
+A probability distribution on a countable type `α` is a measure `P : Measure α` of total mass one. Distributions form a monad: `dirac a` is `pure a`, the image `P.map f` is `map`, and `P.bind κ`, the experiment in two steps, is `bind`. Bernoulli, binomial and hypergeometric distributions are built from these three operations. On a countable type every function is measurable, so the monad laws hold without hypotheses.
 
-The [slides](slides/2-8-probability/) for this chapter follow it section by section.
+This is the setting of [The Probability Game](https://lean.mathematik.uni-freiburg.de/pg/), played in the lab of week 15. The chapter uses its names, including the notation `do_draw`. The [slides](slides/2-8-probability/) follow the chapter section by section.
 
 # Monads in mathematics
 %%%
@@ -45,13 +48,13 @@ The three operations `pure`, `map` and `bind` occur in mathematics, and so far t
   + `𝓟 {a}`
   + `Filter.map f F`
   + `Filter.bind F f`
-* + `PMF α`
-  + the Dirac measure at `a`
-  + the image distribution
-  + the mixture of the `f a`, weighted by `s`
+* + `Measure α`
+  + `dirac a`, the sure outcome `a`
+  + `P.map f`, the image distribution
+  + `P.bind κ`: draw `a` from `P`, then draw from `κ a`
 :::
 
-`Set`, `Filter` and `PMF` are functors without conditions. Only `PMF` is a monad by a global instance; `Set` and `Filter` have monad structures that are not instances, and `Finset` is a monad only when every proposition is decidable. The sections below say why for each.
+None of the four is a `Monad` instance. `Set` and `Filter` have monad structures that are not instances, `Finset` is a monad only when every proposition is decidable, and `Measure` cannot be an instance at all: `Measure α` needs a σ-algebra `[MeasurableSpace α]`, while `Monad m` asks for a function `m : Type → Type`. The sections below say why for the first three.
 
 ## Sets
 %%%
@@ -82,7 +85,7 @@ example : (3, 10) ∈ setPairs := by
 end SetMonad
 ```
 
-`bind s f` is `⋃ a ∈ s, f a`, so `setPairs` is the set of pairs `(x, y)` with `x ∈ {1, 2, 3}` and `y ∈ {10, 20}` (the product set `{1, 2, 3} ×ˢ {10, 20}`, typed `\xs`), as the list monad gave a list of the same pairs.
+`bind s f` is `⋃ a ∈ s, f a`, so `setPairs` is the set of pairs `(x, y)` with `x ∈ {1, 2, 3}` and `y ∈ {10, 20}` (the product set `{1, 2, 3} ×ˢ {10, 20}`, typed `\xs`).
 
 ## Finite sets
 %%%
@@ -115,325 +118,365 @@ The definition of a limit, `Tendsto f F G ↔ Filter.map f F ≤ G`, is a statem
 
 `Filter.bind` exists too, and `Filter.monad` is a `Monad`, but it is not an instance. `Filter` has a global `<*>`, given by `Filter.seq`. A global `Monad Filter` would bring a second `<*>`, derived from `bind`, and the two differ: a diamond.
 
-`PMF` is the case where the monad is a global instance and the `do`-notation is used in practice. The rest of the chapter is about it.
+The rest of the chapter is about the fourth row of the table.
 
-# Probability mass functions
+# Distributions on a countable type
 %%%
-tag := "pmf-intro"
+tag := "discrete-measures"
 %%%
-
-Mathlib's `PMF α` models a *discrete probability distribution* on a
-type `α`: it is a function `α → ℝ≥0∞` whose values sum (as a
-`tsum`) to `1`.  Unlike full measure theory, working with `PMF` lets
-us avoid most measurability hypotheses: the support of a `PMF` is
-automatically countable, and there is no σ-algebra on `α` to
-keep track of.
-
-The goal of the rest of this chapter is to explain the *monadic*
-structure of `PMF`: the four operations `pure`, `bind`, `map`,
-`join`, and the laws they satisfy.  This structure is exactly the
-one introduced above, now applied to probability distributions.
 
 ## Notation and naming conventions
 %%%
 number := false
-tag := "pmf-notation"
+tag := "probability-notation"
 %%%
 
 :::table +header
 * + Symbol
   + Lean name
   + Reads as
-  + Typed as
-* + `PMF α`
-  + `PMF α`
-  + "probability mass function on α"
-  + (ASCII)
-* + `p a`
-  + `DFunLike.coe p a`
-  + "the probability of a under p"
-  + (ASCII)
-* + `p.support`
-  + `PMF.support p`
-  + "the support of p"
-  + (ASCII)
-* + `PMF.pure a`
-  + `PMF.pure`
-  + "the Dirac measure at a"
-  + (ASCII)
-* + `p.bind f`
-  + `PMF.bind`
-  + "bind p with f"
-  + (ASCII)
-* + `p.map f`
-  + `PMF.map`
-  + "push p along f"
-  + (ASCII)
-* + `f <$> p`
-  + `Functor.map`
-  + "f mapped over p"
-  + (ASCII)
-* + `p >>= f`
-  + `Bind.bind`
-  + "p bind f"
-  + (ASCII)
+* + `Measure α`
+  + `MeasureTheory.Measure α`
+  + "measure on α"
+* + `P {a}`
+  + `DFunLike.coe P {a}`
+  + "the mass of P at a"
+* + `dirac a`
+  + `Measure.dirac a`
+  + "the sure outcome a"
+* + `P.map f`
+  + `Measure.map f P`
+  + "P moved along f"
+* + `P.bind κ`
+  + `Measure.bind P κ`
+  + "draw from P, then from κ"
+* + `κ ∘ₘ P`
+  + `Measure.bind P κ`
+  + how Mathlib prints `P.bind κ`
+* + `do_draw`
+  + `Measure.bind`, `Measure.dirac`
+  + `do`-notation for measures
 * + `ℝ≥0∞`
   + `ENNReal`
-  + "extended nonneg reals"
-  + `\R\ge0\infty`
+  + the masses, `[0, ∞]`
 :::
 
-## The definition
+## The discrete σ-algebra
 %%%
 number := false
-tag := "pmf-definition"
+tag := "discrete-sigma-algebra"
 %%%
 
-{docstring PMF}
-
-So a `PMF α` is a function `p : α → ℝ≥0∞` together with a proof
-`HasSum p 1`. `HasSum f 1` says that the finite sums `∑ a ∈ s, f a`
-tend to `1` as `s` grows through the finite sets: it is
-`Tendsto (fun s => ∑ a ∈ s, f a) atTop (𝓝 1)`, with the filter `atTop`
-on `Finset α` from chapter {ref "filters"}[2.6]. The order of summation
-plays no role (unconditional summation). `∑' a, f a` is the value of
-the sum (`0` if `f` is not summable).
+A measure needs a σ-algebra. On `Bool`, `ℕ`, `ℤ` and `Fin n` it is the σ-algebra of all subsets, which Mathlib records as `DiscreteMeasurableSpace α`. Every function out of such a type is measurable (`Measurable.of_discrete`):
 
 ```lean
-example (f : ℕ → ℝ≥0∞) (a : ℝ≥0∞) :
-    HasSum f a ↔ Filter.Tendsto
-      (fun s : Finset ℕ => ∑ b ∈ s, f b)
-      Filter.atTop (𝓝 a) :=
-  Iff.rfl
+example : DiscreteMeasurableSpace ℕ := inferInstance
+
+example (f : ℕ → ℝ) : Measurable f := .of_discrete
 ```
 
-In particular:
+This is why measurability plays no role in this chapter: every hypothesis `Measurable f` that a Mathlib lemma asks for is `.of_discrete`.
 
-- `p a : ℝ≥0∞` is the probability mass at `a`;
-- `∑' a, p a = 1` (total mass is one);
-- `p.support = {a | p a ≠ 0}` is automatically countable.
-
-{docstring PMF.support}
-
-{docstring PMF.support_countable}
-
-The countability of the support is the key reason we can largely
-avoid measurability: a discrete distribution only "sees" countably
-many values, so an expectation is the sum `∑' a, p a * g a`.
-
-## `pure`: the Dirac distribution
+## Distributions
 %%%
 number := false
-tag := "pmf-pure"
+tag := "distributions"
 %%%
 
-The simplest `PMF` is the *Dirac mass* at a point `a : α`: it
-assigns probability `1` to `a` and `0` everywhere else.
-
-{docstring PMF.pure}
-
-The API:
-
-{docstring PMF.pure_apply}
-
-{docstring PMF.support_pure}
+A distribution is a measure `P : Measure α` with `[IsProbabilityMeasure P]`, that is `P Set.univ = 1`. There is no separate type of distributions: a distribution is a plain `Measure` with a property. Its masses are the values `P {a} : ℝ≥0∞` at the singletons. On `Bool` they add up to one:
 
 ```lean
--- `pure 0` on ℕ puts all mass on 0
-example : (PMF.pure (0 : ℕ)) 0 = 1 :=
-  PMF.pure_apply_self 0
-
-example (n : ℕ) (h : n ≠ 0) : (PMF.pure (0 : ℕ)) n = 0 :=
-  PMF.pure_apply_of_ne 0 n h
+example (P : Measure Bool) [IsProbabilityMeasure P] :
+    P {true} + P {false} = 1 := by
+  rw [← measure_union (by simp)
+    (measurableSet_singleton false)]
+  simpa using measure_univ (μ := P)
 ```
 
-## `bind`: composing distributions
-%%%
-number := false
-tag := "pmf-bind"
-%%%
-
-Given `p : PMF α` and a family of distributions
-`f : α → PMF β`, the composite distribution `p.bind f : PMF β`
-draws `a` according to `p`, then draws `b` according to `f a`.
-Its probability mass is
-
-```
-(p.bind f) b = ∑' a, p a * (f a) b.
-```
-
-{docstring PMF.bind}
-
-{docstring PMF.bind_apply}
-
-The support of the bind is the union of the supports of the
-second-stage distributions along the support of the first:
-
-{docstring PMF.support_bind}
-
-The *monad laws* are theorems, proved by computing with sums; no
-measurability is needed:
-
-{docstring PMF.pure_bind}
-
-{docstring PMF.bind_pure}
-
-{docstring PMF.bind_bind}
-
-These are the two identity laws and the associativity law of a monad
-(`pure_bind`, `bind_pure`, `bind_assoc`), here for `PMF`.
-
-## `map`: pushing a distribution along a function
-%%%
-number := false
-tag := "pmf-map"
-%%%
-
-If `p : PMF α` and `f : α → β`, the *image distribution*
-`p.map f : PMF β` assigns to each `b` the total probability mass
-that `p` places on the preimage `f ⁻¹' {b}`.
-
-{docstring PMF.map}
-
-By definition,
-
-```
-p.map f = p.bind (pure ∘ f),
-```
-
-so `map` is just `bind` composed with `pure`.  This is the generic
-derivation of `Functor.map` from the monad operations.
-
-{docstring PMF.map_apply}
-
-{docstring PMF.support_map}
-
-The functor laws, again purely by calculation with `bind`/`pure`:
-
-{docstring PMF.map_id}
-
-{docstring PMF.map_comp}
-
-{docstring PMF.pure_map}
-
-A handy identity relates `bind` and `map`:
-
-{docstring PMF.bind_map}
-
-No measurability hypothesis appears: `PMF.map f p` is defined for
-*every* function `f : α → β`. Pushing a measure forward, by contrast,
-needs a measurability hypothesis on `f`.
-
-## `join`: flattening distributions of distributions
-%%%
-number := false
-tag := "pmf-join"
-%%%
-
-A *distribution of distributions* is a `PMF (PMF α)`: a random
-choice of a random variable.  The `join` operation collapses it
-into a single `PMF α` by sampling at both stages.
-
-Mathlib has no `PMF.join`; the generic `joinM` (= `bind · id`) works
-for every monad. Written out for `PMF`:
+On a countable type the masses determine the measure (`Measure.ext_of_singleton`), and every measure is the sum of its point masses (`Measure.sum_smul_dirac`). An integral is a sum (`lintegral_countable'`):
 
 ```lean
-noncomputable def pmfJoin {α : Type} (P : PMF (PMF α)) :
-    PMF α :=
-  P.bind id
+example (P Q : Measure ℕ) (h : ∀ n, P {n} = Q {n}) :
+    P = Q :=
+  Measure.ext_of_singleton h
 
-example {α : Type} (p : PMF α) :
-    pmfJoin (PMF.pure p) = p :=
-  PMF.pure_bind p id
+example (P : Measure ℕ) :
+    Measure.sum (fun n => P {n} • dirac n) = P :=
+  Measure.sum_smul_dirac P
+
+example (P : Measure ℕ) (g : ℕ → ℝ≥0∞) :
+    ∫⁻ n, g n ∂P = ∑' n, g n * P {n} :=
+  lintegral_countable' g
 ```
 
-Equivalently, unfolding `bind`,
+The masses lie in `ℝ≥0∞`, as for every measure. Chapter {ref "numbers"}[2.1] describes how to compute there; `P.real s` is the value as a real number.
 
-```
-(pmfJoin P) a = ∑' q, P q * q a.
-```
-
-The general monad identities give us
-
-- `pmfJoin (pure p) = p`  (from `PMF.pure_bind`);
-- `pmfJoin (p.map pure) = p`  (from `PMF.bind_pure`);
-- `pmfJoin (P.map (fun p ↦ p.map f)) = (pmfJoin P).map f`
-  (naturality);
-- `pmfJoin (P.map pmfJoin) = pmfJoin (pmfJoin P)`  (associativity),
-
-all derivable from `pure_bind`, `bind_pure`, and `bind_bind`.  No
-measurability is used anywhere.
-
-## The `Monad PMF` instance
+# `dirac`: a sure outcome
 %%%
-number := false
-tag := "monad-pmf-instance"
+tag := "dirac"
 %%%
 
-Everything above is packaged into a `Monad` instance for `PMF`,
-so that `do`-notation works out of the box:
+`dirac a` puts mass `1` on `a` and `0` elsewhere: an experiment whose outcome is `a`.
+
+{docstring MeasureTheory.Measure.dirac}
 
 ```lean
--- Sampling from two dice and returning the sum,
--- in PMF do-notation
-noncomputable example (die : PMF (Fin 6)) : PMF ℕ := do
-  let x ← die
-  let y ← die
-  pure (x.val + y.val + 2)
+example : dirac true {true} = 1 := by simp
+
+example : dirac true {false} = 0 := by simp
 ```
 
-The `do`-block is elaborated to
+`dirac` is `pure` of the monad.
 
-```
-die >>= fun x => die >>= fun y => pure (x.val + y.val + 2)
-```
+# `map`: moving the mass
+%%%
+tag := "measure-map"
+%%%
 
-and `>>=` on `PMF` is `PMF.bind`:
+For `f : α → β`, the image `P.map f` gives `b` the mass that `P` gives to `f ⁻¹' {b}`. If `X : Ω → α` is a random variable on a space with distribution `P`, then `P.map X` is the distribution of `X`.
 
 ```lean
-example {α β : Type} (p : PMF α) (f : α → PMF β) :
-    p >>= f = p.bind f := rfl
+example (P : Measure Bool) (f : Bool → ℕ) (n : ℕ) :
+    P.map f {n} = P (f ⁻¹' {n}) :=
+  Measure.map_apply .of_discrete (measurableSet_singleton n)
+
+example (P : Measure Bool) :
+    P.map not {true} = P {false} := by
+  rw [Measure.map_apply .of_discrete
+    (measurableSet_singleton _)]
+  congr 1
+  ext b
+  cases b <;> simp
 ```
 
-## Concrete distributions
-%%%
-number := false
-tag := "pmf-concrete"
-%%%
-
-Mathlib provides several familiar named distributions as `PMF`s:
-
-- `PMF.uniformOfFintype α : PMF α` — the uniform distribution on a
-  finite nonempty type.
-- `PMF.uniformOfFinset s hs : PMF α` — the uniform distribution on
-  a nonempty finite set.
-- `PMF.ofFintype f h : PMF α` — the distribution with weights `f a`
-  on a finite type, given `h : ∑ a, f a = 1`.
+`Measure.map_apply` asks that `f` and the set be measurable; here both hold by `.of_discrete` and `measurableSet_singleton`. The two functor laws:
 
 ```lean
--- Fair coin: probability of true is 1/2.
-example : PMF.uniformOfFintype Bool true = 1 / 2 := by
-  simp [PMF.uniformOfFintype_apply]
+example (P : Measure ℕ) : P.map id = P := Measure.map_id
+
+example (P : Measure ℕ) (f g : ℕ → ℕ) :
+    (P.map f).map g = P.map (g ∘ f) :=
+  Measure.map_map .of_discrete .of_discrete
 ```
 
-## Beyond PMFs
+# `bind`: an experiment in two steps
 %%%
-number := false
-tag := "pmf-beyond"
+tag := "measure-bind"
 %%%
 
-Continuous distributions, such as the uniform distribution on
-`[0, 1]` or the normal distribution, are measures `Measure α` on a
-σ-algebra `MeasurableSpace α`; they are not part of this course.
-`PMF.toMeasure` turns a `PMF` into a measure. `PMF.bernoulli` and
-`PMF.binomial` are deprecated; their successors,
-`ProbabilityTheory.bernoulliMeasure` and `ProbabilityTheory.binomial`,
-are measures.
+A two-step experiment draws `a` from `P` and then draws from a distribution `κ a` that depends on `a`. The family `κ : α → Measure β` is a *Markov kernel*. The result is `P.bind κ`, and its mass at `b` sums over the first step:
 
-Discrete probability stays inside `PMF`: no σ-algebra, no
-measurability. Composing samplers, pushing them along functions and
-computing marginals all happen there.
+$$`(P.\mathrm{bind}\ \kappa)\{b\} = \sum_a P\{a\} \cdot \kappa\,a\,\{b\}.`
 
-For further reading: Mathlib's measure-theoretic probability theory
-is in the namespace `ProbabilityTheory`, in the files under
-`Mathlib/Probability`.
+```lean
+theorem bind_singleton {α β : Type*}
+    [MeasurableSpace α] [MeasurableSpace β]
+    [Countable α] [DiscreteMeasurableSpace α]
+    [MeasurableSingletonClass α]
+    [MeasurableSingletonClass β]
+    (P : Measure α) (κ : α → Measure β) (b : β) :
+    P.bind κ {b} = ∑' a, P {a} * κ a {b} := by
+  rw [Measure.bind_apply (measurableSet_singleton b)
+      Measurable.of_discrete.aemeasurable,
+    lintegral_countable']
+  exact tsum_congr fun a => mul_comm _ _
+```
+
+On `Bool` the sum has two terms, one for each way to reach `true`:
+
+```lean
+example (P : Measure Bool) (κ : Bool → Measure Bool) :
+    P.bind κ {true}
+      = P {true} * κ true {true}
+        + P {false} * κ false {true} := by
+  rw [bind_singleton, tsum_fintype, Fintype.sum_bool]
+```
+
+Mathlib defines `bind` through `join`. `P.map κ` is a distribution on `Measure β`, a random distribution, and `join` flattens it into a distribution on `β`. Mathlib prints `P.bind κ` as `κ ∘ₘ P`.
+
+{docstring MeasureTheory.Measure.join}
+
+```lean
+example (P : Measure ℕ) (κ : ℕ → Measure ℕ) :
+    P.bind κ = (P.map κ).join := rfl
+```
+
+# The monad laws
+%%%
+tag := "monad-laws"
+%%%
+
+Three laws make `dirac` and `bind` a monad. A fourth says that `map` is a `bind`. In Mathlib each law carries the measurability hypotheses in the last column; on a countable type they all hold.
+
+:::table (align := left) +header
+* + law
+  + statement
+  + Mathlib
+  + hypothesis
+* + left unit
+  + `(dirac a).bind κ = κ a`
+  + `Measure.dirac_bind`
+  + `Measurable κ`
+* + right unit
+  + `P.bind dirac = P`
+  + `Measure.bind_dirac`
+  + —
+* + associativity
+  + `(P.bind κ).bind η = P.bind (fun a => (κ a).bind η)`
+  + `Measure.bind_bind`
+  + `κ`, `η` a.e. measurable
+* + `map` from `bind`
+  + `P.bind (fun a => dirac (f a)) = P.map f`
+  + `Measure.bind_dirac_eq_map`
+  + `Measurable f`
+:::
+
+```lean
+section MonadLaws
+variable {α β γ : Type*}
+  [MeasurableSpace α] [DiscreteMeasurableSpace α]
+  [MeasurableSpace β] [DiscreteMeasurableSpace β]
+  [MeasurableSpace γ]
+
+example (a : α) (κ : α → Measure β) :
+    (dirac a).bind κ = κ a :=
+  Measure.dirac_bind .of_discrete a
+
+example (P : Measure α) : P.bind dirac = P :=
+  Measure.bind_dirac
+
+example (P : Measure α) (κ : α → Measure β)
+    (η : β → Measure γ) :
+    (P.bind κ).bind η = P.bind (fun a => (κ a).bind η) :=
+  Measure.bind_bind Measurable.of_discrete.aemeasurable
+    Measurable.of_discrete.aemeasurable
+
+example (P : Measure α) (f : α → β) :
+    P.bind (fun a => dirac (f a)) = P.map f :=
+  Measure.bind_dirac_eq_map P .of_discrete
+
+end MonadLaws
+```
+
+Every law about `map` follows from these four, by writing `map` as `bind` with `dirac`. A map before a second step is absorbed into the kernel:
+
+```lean
+example {α β γ : Type*}
+    [MeasurableSpace α] [DiscreteMeasurableSpace α]
+    [MeasurableSpace β] [DiscreteMeasurableSpace β]
+    [MeasurableSpace γ]
+    (P : Measure α) (f : α → β) (κ : β → Measure γ) :
+    (P.map f).bind κ = P.bind (fun a => κ (f a)) := by
+  rw [← Measure.bind_dirac_eq_map _ .of_discrete,
+    Measure.bind_bind Measurable.of_discrete.aemeasurable
+      Measurable.of_discrete.aemeasurable]
+  simp_rw [Measure.dirac_bind
+    (Measurable.of_discrete (f := κ))]
+```
+
+# `do`-notation: `do_draw`
+%%%
+tag := "do-draw"
+%%%
+
+`Measure` is not a `Monad`, so the ordinary `do` is not available. Lean's `do` elaborator takes its operations as a parameter (`Lean.Elab.Do.elabDoWith`). The file `Leancourse/DoDraw.lean` passes `Measure.dirac` and `Measure.bind` and calls the result `do_draw`, as the Probability Game does:
+
+- `let x ← P` followed by the rest `k x` is `P.bind (fun x => k x)`;
+- `return e` is `dirac e`.
+
+```lean
+example (P : Measure Bool) (κ : Bool → Measure Bool) :
+    (do_draw let x ← P; κ x) = P.bind κ := rfl
+```
+
+Two fair coins, and the number of heads:
+
+```lean
+noncomputable def coin : Measure Bool :=
+  (1 / 2 : ℝ≥0∞) • dirac true
+    + (1 / 2 : ℝ≥0∞) • dirac false
+
+noncomputable def heads : Measure ℕ := do_draw
+  let x ← coin
+  let y ← coin
+  return x.toNat + y.toNat
+
+example : heads = coin.bind (fun x =>
+    coin.bind (fun y => dirac (x.toNat + y.toNat))) :=
+  rfl
+
+example : heads {1} = 1 / 2 := by
+  simp [heads, bind_singleton, tsum_fintype, coin]
+  rw [← two_mul, ← mul_assoc,
+    ENNReal.mul_inv_cancel two_ne_zero
+      ENNReal.ofNat_ne_top, one_mul]
+```
+
+In `do_draw` form the monad laws say how blocks are rewritten:
+
+:::table (align := left) +header
+* + law
+  + the block
+  + equals
+* + left unit
+  + `do_draw let x ← dirac a; κ x`
+  + `κ a`
+* + right unit
+  + `do_draw let x ← P; return x`
+  + `P`
+* + associativity
+  + `do_draw let y ← (do_draw let x ← P; κ x); η y`
+  + `do_draw let x ← P; let y ← κ x; η y`
+* + `map`
+  + `do_draw let x ← P; return f x`
+  + `P.map f`
+:::
+
+# Bernoulli and binomial
+%%%
+tag := "bernoulli-binomial"
+%%%
+
+A Bernoulli trial with success probability `p` is the sum of two point masses. (The game takes `p : I`, a number of the unit interval, so that `1 - p` needs no hypothesis.)
+
+```lean
+noncomputable def Ber (p : ℝ≥0∞) : Measure Bool :=
+  p • dirac true + (1 - p) • dirac false
+
+example (p : ℝ≥0∞) : Ber p {true} = p := by
+  simp [Ber]
+
+example (p : ℝ≥0∞) (hp : p ≤ 1) :
+    IsProbabilityMeasure (Ber p) := by
+  constructor
+  simp [Ber, add_tsub_cancel_of_le hp]
+```
+
+The binomial distribution counts the successes in `n` independent trials. As a program: one trial, then the remaining `n` trials, and the sum.
+
+```lean
+noncomputable def binomial (p : ℝ≥0∞) : ℕ → Measure ℕ
+  | 0 => dirac 0
+  | n + 1 => do_draw
+    let X ← Ber p
+    let Y ← binomial p n
+    return X.toNat + Y
+
+example (p : ℝ≥0∞) : binomial p 0 = dirac 0 := rfl
+
+example (p : ℝ≥0∞) :
+    binomial p 1 = (Ber p).map Bool.toNat := by
+  simp only [binomial]
+  simp_rw [Measure.dirac_bind
+    (Measurable.of_discrete (α := ℕ)), add_zero]
+  exact Measure.bind_dirac_eq_map _ .of_discrete
+```
+
+The recursion is structural, so the defining equations hold by `rfl`. The formula `binomial p (k + m) {k} = p ^ k * (1 - p) ^ m * (k + m).choose k` is a theorem about this program, proved by induction on `n` with the monad laws; it is the goal of the game's world *Binomial*. The game builds the hypergeometric distribution in the same way, as draws without replacement.
+
+# Beyond countable types
+%%%
+tag := "beyond-discrete"
+%%%
+
+On `ℝ` the σ-algebra is the Borel σ-algebra, not every function is measurable, and the hypotheses in the table of {ref "monad-laws"}[the monad laws] stay. A measurable family `κ` is a `ProbabilityTheory.Kernel`, and Mathlib's probability theory, in the namespace `ProbabilityTheory` and the files under `Mathlib/Probability`, is written with measures and kernels. Continuous distributions are not part of this course.

@@ -11,21 +11,14 @@
   const q = new URLSearchParams(location.search)
   if (q.get('live') === '0') return
   const BACKEND = (q.get('backend') || 'https://lean.mathematik.uni-freiburg.de/leancourse/lean').replace(/\/$/, '')
-  const de = (navigator.language || '').startsWith('de')
-  const T = de ? {
-    lean: 'Lean', checking: 'Lean prüft …', checked: 'geprüft', offline: 'Lean nicht erreichbar', busy: 'Lean ist beschäftigt, gleich nochmal …',
-    slow: s => `Lean prüft … ${s} s`, stopped: n => `Prüfung bei Zeile ${n} abgebrochen (zu lange)`,
-    none: 'Auf dieser Folie steht kein Lean-Code.', pick: 'Klicke in einen Codeblock, um ihn zu ändern.',
-    goals: 'Ziele', startGoal: 'Ziele zu Beginn', noGoals: 'Keine Ziele mehr ✓', messages: 'Meldungen', noMessages: 'Keine.',
-    line: 'Zeile', ok: 'keine Fehler', errors: n => n === 1 ? '1 Fehler' : `${n} Fehler`, wait: 'Lean prüft …',
-    original: 'Original', allOriginal: 'Alles zurück', hide: 'Ausblenden (Taste I)', edited: 'geändert', block: 'Block',
-  } : {
+  const T = {
     lean: 'Lean', checking: 'Lean is checking …', checked: 'checked', offline: 'Lean cannot be reached', busy: 'Lean is busy, trying again …',
     slow: s => `Lean is checking … ${s} s`, stopped: n => `Checking stopped at line ${n} (too long)`,
-    none: 'No Lean code on this slide.', pick: 'Click into a code block to change it.',
-    goals: 'Goals', startGoal: 'Goals at the start', noGoals: 'No goals ✓', messages: 'Messages', noMessages: 'None.',
-    line: 'line', ok: 'no errors', errors: n => n === 1 ? '1 error' : `${n} errors`, wait: 'Lean is checking …',
-    original: 'Original', allOriginal: 'Reset all', hide: 'Hide (key I)', edited: 'changed', block: 'Block',
+    none: 'No Lean code on this slide.', pick: 'Click into the code: the tactic state at the cursor appears here.',
+    state: 'Tactic state', startState: 'Tactic state at the start of the proof', goals: n => n === 1 ? '1 goal' : `${n} goals`, noGoals: 'No goals',
+    messages: n => `Messages (${n})`, all: n => `All messages on this slide (${n})`,
+    ok: 'no errors', errors: n => n === 1 ? '1 error' : `${n} errors`, wait: 'Lean is checking …',
+    original: 'Original', allOriginal: 'Reset all', hide: 'Hide (key I)',
   }
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
   const cps = s => Array.from(s).length
@@ -233,37 +226,66 @@
   const inside = (g, p) => (g.line < p.line || (g.line === p.line && g.col <= p.col)) && (p.line < g.endLine || (p.line === g.endLine && p.col < g.endCol))
   function showInfo() {
     if (!body) return
-    const b = active
-    if (!b) { body.innerHTML = `<p class="live-hint">${blocks.some(x => !x.hidden && x.slide === Reveal.getCurrentSlide()) ? T.pick : T.none}</p>`; return }
-    const h = b.slide && b.slide.querySelector('h1, h2, h3'), n = blocks.filter(x => !x.hidden && x.slide === b.slide).indexOf(b) + 1
-    const title = (h ? h.textContent : T.block) + (n > 1 ? ` (${n})` : '')
+    const b = active, slide = Reveal.getCurrentSlide(), here = blocks.filter(x => !x.hidden && x.slide === slide)
+    if (!b) { body.innerHTML = `<p class="live-hint">${here.length ? T.pick : T.none}</p>`; return }
     const reset = b.value !== b.src ? `<button type="button" class="live-reset">${T.original}</button>` : ''
-    if (assemble() !== checkedText) {
-      body.innerHTML = `<div class="live-head"><span class="live-title">${esc(title)}</span><span class="live-badge wait">${T.wait}</span>${reset}</div>` + (body.dataset.b === b.key ? body.dataset.last || '' : '')
+    if (assemble() !== checkedText) {   // (typing: the last answer, greyed, until Lean has the text)
+      body.innerHTML = `<div class="live-head"><span class="live-badge wait">${T.wait}</span>${reset}</div>` + (body.dataset.b === b.key ? body.dataset.last || '' : '')
       for (const e of body.querySelectorAll('.live-part')) e.classList.add('stale')
       wire(b); return
     }
     const mine = state.messages.filter(m => m.line >= b.aStart && m.line <= b.aEnd), errs = mine.filter(m => m.severity === 'error').length
     const badge = errs ? `<span class="live-badge bad">${T.errors(errs)}</span>` : `<span class="live-badge ok">${T.ok}</span>`
-    // the goals: at the cursor in the editor, else at the start of the block's first proof
+    // the tactic state: at the cursor in the editor, else at the start of the block's first proof
     const focus = b.ta && document.activeElement === b.ta
-    let gs = null
+    let gs = null, line = null
     if (focus) {
       const before = b.ta.value.slice(0, b.ta.selectionStart), ls = before.lastIndexOf('\n') + 1
       const i = before.split('\n').length - 1
-      gs = goalsAt({ line: b.aStart + i, col: cps(before.slice(ls)) + shift(b, i) })
+      line = b.aStart + i
+      gs = goalsAt({ line, col: cps(before.slice(ls)) + shift(b, i) })
     } else {
       const first = state.goals.filter(g => g.line >= b.aStart && g.line <= b.aEnd).sort((x, y) => x.line - y.line || x.col - y.col)[0]
       gs = first ? first.before : null
     }
-    const goals = gs ? `<h3>${focus ? T.goals : T.startGoal}</h3>` + (gs.length ? gs.map(g => `<pre>${esc(g)}</pre>`).join('') : `<div class="live-none">${T.noGoals}</div>`) : ''
-    const msgs = `<h3>${T.messages}</h3>` + (mine.length ? mine.map(m => `<pre class="${m.severity}"><span class="at">${T.line} ${m.line - b.aStart + 1}</span>${esc(m.text)}</pre>`).join('') : `<p class="live-hint">${T.noMessages}</p>`)
-    const last = `<div class="live-part">${goals}</div><div class="live-part">${msgs}</div>`
+    const sec = (title, html, open = true) => `<details class="live-sec"${open ? ' open' : ''}><summary>${title}</summary>${html}</details>`
+    let html = ''
+    if (gs) html += sec(focus ? T.state : T.startState, gs.length ? `<div class="live-count">${T.goals(gs.length)}</div>` + gs.map(g => `<pre class="live-goal">${goalHtml(g)}</pre>`).join('') : `<div class="live-none">${T.noGoals}</div>`)
+    else if (!focus) html += `<p class="live-hint">${T.pick}</p>`
+    if (focus) { const at = mine.filter(m => m.line <= line && line <= m.endLine); html += sec(T.messages(at.length), at.map(msgHtml).join('')) }
+    const all = here.flatMap(x => state.messages.filter(m => m.line >= x.aStart && m.line <= x.aEnd))
+    html += sec(T.all(all.length), all.map(msgHtml).join(''))
+    const last = `<div class="live-part">${html}</div>`
     body.dataset.b = b.key; body.dataset.last = last
-    body.innerHTML = `<div class="live-head"><span class="live-title">${esc(title)}</span>${badge}${reset}</div>` + last
+    body.innerHTML = `<div class="live-head">${badge}${reset}</div>` + last
     wire(b)
   }
-  function wire(b) { const r = body.querySelector('.live-reset'); if (r) r.onclick = () => { reset(b); schedule() } }
+  // a goal: the hypotheses, and the goal after ⊢ in bold, as in VS Code
+  const goalHtml = g => esc(g).replace(/(^|\n)(⊢)/, '$1<b class="live-turnstile">$2</b>')
+  // a message: its severity and the place in the code (the line, the part it is about underlined),
+  // instead of a line number the slide does not show; a click goes there
+  function msgHtml(m) {
+    const b = blocks.find(x => m.line >= x.aStart && m.line <= x.aEnd), i = blocks.indexOf(b)
+    const L = Array.from((b.value.split('\n')[m.line - b.aStart] || '')), sh = shift(b, m.line - b.aStart)
+    let a = Math.max(0, m.col - sh), z = m.endLine === m.line ? Math.max(a + 1, m.endCol - sh) : L.length
+    if (a >= L.length) { a = Math.max(0, L.length - 1); z = L.length }
+    const lead = L.slice(0, a).join('').replace(/^\s+/, ''), cut = lead.length > 40 ? '…' + lead.slice(-38) : lead
+    const where = esc(cut) + `<u>${esc(L.slice(a, z).join('') || ' ')}</u>` + esc(L.slice(z).join('').slice(0, 40))
+    const sev = m.severity === 'information' ? 'info' : m.severity
+    return `<div class="live-msg ${sev}" data-b="${i}" data-line="${m.line}" data-col="${m.col}"><div class="live-where"><span class="live-sev">${sev}</span><code>${where}</code></div><pre>${esc(m.text)}</pre></div>`
+  }
+  function wire(b) {
+    const r = body.querySelector('.live-reset'); if (r) r.onclick = () => { reset(b); schedule() }
+    for (const e of body.querySelectorAll('.live-where')) e.onclick = () => { const d = e.parentNode.dataset; jump(blocks[+d.b], +d.line, +d.col) }
+  }
+  // to a place of the file: the block's editor, the cursor there
+  function jump(b, line, col) {
+    if (!b) return
+    if (b.slide !== Reveal.getCurrentSlide()) Reveal.slide(...Object.values(Reveal.getIndices(b.slide)).slice(0, 2))
+    if (!b.ed) openEditor(b)
+    const at = index(b, line, col)
+    b.ta.focus(); b.ta.setSelectionRange(at, at); setActive(b)
+  }
   function goalsAt(p) {
     let best = null, size = Infinity
     for (const g of state.goals) { if (!inside(g, p)) continue; const s = (g.endLine - g.line) * 1e5 + (g.endCol - g.col); if (s < size) { size = s; best = g } }
@@ -312,17 +334,89 @@
       const word = ((Array.from(lines[g.line - 1] || '').slice(g.col).join('')).match(/^[\w?!'.]+/) || [''])[0]
       if (p.col < g.col + cps(word)) tactic = { ...g, word }
     }
+    // (the token under the mouse: an identifier gets the identifier's term, a symbol the smallest term around it)
+    const tok = tokenAt(lines[p.line - 1] || '', p.col) || '', word = /^[\p{L}_#@]/u.test(tok)
+    const smallest = pick => { let best = null, size = Infinity; for (const t of state.terms) { if (!pick(t) || !inside(t, p)) continue; const s = (t.endLine - t.line) * 1e5 + (t.endCol - t.col); if (s < size) { size = s; best = t } } return best }
+    const ident = smallest(t => t.ident), term = smallest(t => !t.ident && !t.expr.startsWith('_'))
+    const comment = Array.from(lines[p.line - 1] || '').slice(0, p.col + 2).join('').includes('--')
+    if (comment) { if (my === hoverSeq) tip.hidden = true; return }
+    const assign = /:=/.test(Array.from(lines[p.line - 1] || '').slice(Math.max(0, p.col - 1), p.col + 2).join(''))
+    const b = blocks.find(x => p.line >= x.aStart && p.line <= x.aEnd)
     let html = ''
     if (tactic) { const h = await lookup(tactic.tactic); if (h.doc) html = `<pre class="sig">${esc(tactic.word)}</pre>` + docHtml(h.doc) }
-    else if (best) {
-      const h = await lookup(best.ident)
-      if (h.sig) html = `<pre class="sig">${esc(h.sig)}</pre>` + (h.doc ? docHtml(h.doc) : '')
-      else if (best.type) html = `<pre class="sig">${esc(best.ident)} : ${esc(best.type)}</pre>`
+    else if (word && ident) {
+      const local = localType(ident.ident, p, b)
+      const h = local ? {} : await lookup(ident.ident)
+      if (local) html = `<pre class="sig">${esc(ident.ident)} : ${esc(local)}</pre>`
+      else if (h.sig) html = `<pre class="sig">${esc(h.sig)}</pre>` + (h.doc ? docHtml(h.doc) : '')
+      else if (ident.type) html = `<pre class="sig">${esc(ident.ident)} : ${esc(ident.type)}</pre>`
+    } else if ((!word || SYMBOLS[tok]) && !assign && (term || SYMBOLS[tok])) {   // (notation: the term, and the docstring of what the symbol stands for)
+      const of = tok === '-' && term && term.expr.startsWith('-') ? 'Neg.neg' : SYMBOLS[tok]   // (`-3`: negation)
+      const h = of ? await lookup(of) : {}
+      html = (term ? `<pre class="sig">${esc(term.expr)}${term.type ? ' : ' + esc(term.type) : ''}</pre>` : '') + (h.sig ? `<pre class="sig live-of">${esc(h.sig)}</pre>` : '') + (h.doc ? docHtml(h.doc) : '')
     }
+    if (!html && KEYWORDS[tok]) html = `<pre class="sig">${esc(tok)}</pre>` + docHtml(KEYWORDS[tok])
     if (my !== hoverSeq) return
     if (!html) { tip.hidden = true; return }
     showTip(html, ev)
   }
+  // the type of a local name: from the goals at the place (in a proof), else from its binder in the block
+  // (`(f g : CauSeq ℚ abs)`, `{α : Type*}`; a term-mode proof has no goals)
+  function localType(name, p, b) {
+    if (!name || name.includes('.')) return null
+    let g = null, size = Infinity
+    for (const x of state.goals) { if (!inside(x, p)) continue; const s = (x.endLine - x.line) * 1e5 + (x.endCol - x.col); if (s < size) { size = s; g = x } }
+    if (!g && b) g = state.goals.filter(x => x.line >= b.aStart && x.line <= b.aEnd && (x.line > p.line || (x.line === p.line && x.col > p.col))).sort((a, c) => a.line - c.line || a.col - c.col)[0]
+    for (const goal of g ? g.before : []) for (const h of goal.split('\n⊢')[0].replace(/\n\s+/g, ' ').split('\n')) {
+      const m = h.match(/^(.+?) : ([\s\S]*)$/)
+      if (m && m[1].split(' ').includes(name)) return m[2]
+    }
+    if (b) for (const m of b.value.matchAll(/[(\[{⦃]([^()\[\]{}⦃⦄:]+?)\s:\s*((?:[^()\[\]{}⦃⦄]|\([^()]*\))+?)\s*[)\]}⦄]/g))
+      if (m[1].trim().split(/\s+/).includes(name)) return m[2].trim()
+    return null
+  }
+  // the token of a line at a column (in code points, as Lean counts)
+  const TOKEN = /ℝ≥0∞|ℝ≥0|ℕ∞|∑'|⋃₀|''|[@#]?[\p{L}\p{Nl}\p{No}_][\p{L}\p{N}_'!?]*(?:\.[\p{L}\p{Nl}\p{No}_][\p{L}\p{N}_'!?]*)*|[^\p{L}\p{N}_\s]/gu
+  function tokenAt(line, col) {
+    for (const m of line.matchAll(TOKEN)) {
+      const a = cps(line.slice(0, m.index))
+      if (a > col) break
+      if (col < a + cps(m[0])) return m[0]
+    }
+    return null
+  }
+  // notation → the constant behind it (its docstring for a hover on the symbol)
+  const SYMBOLS = {
+    'ℕ': 'Nat', 'ℤ': 'Int', 'ℚ': 'Rat', 'ℝ': 'Real', 'ℂ': 'Complex', 'ℝ≥0': 'NNReal', 'ℝ≥0∞': 'ENNReal', 'ℕ∞': 'ENat',
+    "∑'": 'tsum', '∑': 'Finset.sum', '∏': 'Finset.prod', '⌊': 'Int.floor', '⌋': 'Int.floor', '⌈': 'Int.ceil', '⌉': 'Int.ceil',
+    '≃': 'Equiv', '∣': 'Dvd.dvd', '≈': 'HasEquiv.Equiv', '⟦': 'Quotient.mk', '⟧': 'Quotient.mk', '∅': 'EmptyCollection.emptyCollection',
+    '∈': 'Membership.mem', '∉': 'Membership.mem', '=': 'Eq', '≠': 'Ne', '≤': 'LE.le', '≥': 'GE.ge', '<': 'LT.lt', '>': 'GT.gt', '¬': 'Not',
+    '∃': 'Exists', '∨': 'Or', '∧': 'And', '↔': 'Iff', '⊕': 'Sum', '×': 'Prod', '+': 'HAdd.hAdd', '-': 'HSub.hSub', '*': 'HMul.hMul',
+    '/': 'HDiv.hDiv', '%': 'HMod.hMod', '^': 'HPow.hPow', '∘': 'Function.comp', '⁻¹': 'Inv.inv', '∩': 'Inter.inter', '∪': 'Union.union',
+    '⊆': 'HasSubset.Subset', 'ᶜ': 'HasCompl.compl', '⊤': 'Top.top', '⊥': 'Bot.bot', '∞': 'Top.top', '↑': 'Nat.cast', '√': 'Real.sqrt',
+  }
+  // what Lean's answer does not explain: keywords and commands
+  const KEYWORDS = {
+    def: 'Declares a definition: `def name (args) : type := value`.', theorem: 'Declares a theorem: `theorem name (args) : statement := proof`; the statement is a `Prop`.',
+    lemma: 'Mathlib\'s synonym for `theorem`.', example: 'An anonymous declaration: Lean checks it and does not keep it.',
+    structure: 'Declares a structure: an inductive type with one constructor and named fields.', inductive: 'Declares an inductive type by its constructors.',
+    class: 'Declares a type class: a structure whose instances Lean finds by instance search.', instance: 'Declares an instance of a type class.',
+    where: 'Introduces the fields of a structure or the constructors of an inductive type.', abbrev: 'A definition that is unfolded eagerly (`@[reducible] def`).',
+    noncomputable: 'Marks a definition without executable code; `#eval` cannot run it, proofs are unaffected.',
+    open: '`open N` makes the names of namespace `N` usable without `N.`; `open scoped N` only its notation.',
+    variable: 'Declares variables that later declarations take as arguments when they use them; `variable … in` for one command.',
+    fun: 'An anonymous function: `fun x => e`.', by: 'Tactic mode: the following tactics build the term.',
+    have: '`have h : P := proof` adds a hypothesis `h : P`.', let: '`let x := e` defines a local value; unlike `have`, its value stays visible.',
+    show: '`show P` restates the goal in a definitionally equal form.', at: '`tac at h` applies the tactic to the hypothesis `h`.',
+    using: '`tac using e` gives the tactic a term to work with.', in: '`… in` limits a command such as `open` or `variable` to the next command.',
+    '#check': 'Shows the type of a term, or the signature of a constant.', '#eval': 'Evaluates a term with the compiled code and shows the value.',
+    '#print': 'Shows the definition of a constant; `#print axioms c` lists the axioms `c` depends on.', axioms: '`#print axioms c` lists the axioms the declaration `c` depends on.',
+    '#check_failure': 'Succeeds only if the term fails to elaborate, and shows the error.', '#synth': 'Shows the instance that instance search finds.',
+    termination_by: 'The measure that decreases in each recursive call (well-founded recursion).', decreasing_by: 'Proves that the measure decreases in each recursive call.',
+    Type: '`Type` is the universe of data types, `Type = Sort 1`.', Prop: '`Prop` is the universe of propositions, `Prop = Sort 0`.', Sort: '`Sort u` is the universe at level `u`.',
+    set_option: 'Sets an option, for the rest of the file or with `set_option … in` for one command.',
+  }
+
   let docs = null
   const versoDocs = () => docs || (docs = fetch('-verso-docs.json').then(r => r.ok ? r.json() : {}).catch(() => ({})))
   function showTip(html, ev) {

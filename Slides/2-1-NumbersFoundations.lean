@@ -102,7 +102,7 @@ example : Int.negSucc 2 = -3 := rfl
 ```
 
 :::class "key"
-One representation per number: `negSucc n` is `-(n + 1)`, and fractions are reduced.
+One representation per number: {name Int.negSucc}`negSucc n` is `-(n + 1)`, and fractions are reduced.
 :::
 
 # The real numbers as a quotient
@@ -117,11 +117,11 @@ A real number: a Cauchy sequence of rationals; sequences whose difference tends 
   * type former
 *
   * Cauchy sequences
-  * `CauSeq ℚ abs` = `{f : ℕ → ℚ // IsCauSeq abs f}`
+  * {name CauSeq}`CauSeq ℚ abs` = `{f : ℕ → ℚ // IsCauSeq abs f}`
   * subtype
 *
   * their classes
-  * `CauSeq.Completion.Cauchy abs`, by `f ≈ g ↔ f - g → 0`
+  * {name CauSeq.Completion.Cauchy}`CauSeq.Completion.Cauchy abs`, by `f ≈ g ↔ f - g → 0`
   * quotient
 *
   * `ℝ`
@@ -135,7 +135,7 @@ example (f g : CauSeq ℚ abs) :
     f ≈ g ↔ (f - g).LimZero := Iff.rfl
 ```
 
-`f ≈ g`: the relation of the {name}`Setoid` (1.4), typed `\approx`; `(f - g).LimZero`: `f - g` tends to `0`.
+`f ≈ g`: the relation of the {name}`Setoid` (1.4), typed `\approx`; {name CauSeq.LimZero}`(f - g).LimZero`: `f - g` tends to `0`.
 
 # Adding real numbers
 
@@ -149,7 +149,7 @@ example (f g : CauSeq ℚ abs) :
 Add representatives termwise. Well defined: `f ≈ f'` and `g ≈ g'` give `f + g ≈ f' + g'`; then {name}`Quot.lift` gives `+` on the classes.
 
 :::class "key"
-This equation is the computation rule `Quot.lift φ h (Quot.mk r a) ⟶ φ a`.
+This equation is the computation rule {name Quot.lift}`Quot.lift φ h (Quot.mk r a) ⟶ φ a`.
 :::
 
 `+` on `ℝ` unwraps the structure and uses this.
@@ -162,7 +162,7 @@ example (f g : CauSeq ℚ abs) :
 ```
 
 - `←`: {name}`Quotient.sound`, the axiom {name}`Quot.sound`.
-- `→`: {name}`Quotient.exact`, a theorem with {name}`propext`. It needs `≈` to be an equivalence relation; for `Quot r` one only gets `EqvGen r`.
+- `→`: {name}`Quotient.exact`, a theorem with {name}`propext`. It needs `≈` to be an equivalence relation; for {name Quot}`Quot r` one only gets {name Relation.EqvGen}`EqvGen r`.
 - So `x ≠ y` means: `f - g` does not tend to `0`. Nothing else is identified.
 - For Cauchy sequences this gives `x < y` or `y < x` ({name}`CauSeq.trichotomy`, with {name}`Classical.choice`).
 
@@ -197,7 +197,7 @@ example {α : Type} {a b : α} (r : α → α → Prop)
 *
   * a class `[a]`
   * the set of its elements
-  * a term of `Quot r`, not a type
+  * a term of {name Quot}`Quot r`, not a type
 *
   * `[a] = [b] → a ∼ b`
   * `b ∈ [b] = [a]`, no argument
@@ -219,7 +219,7 @@ In Lean `⟦a⟧` has no elements: neither `y : ⟦a⟧` nor `x ∈ ⟦a⟧` mak
 example : (1 : ℝ) + 1 = 2 := by norm_num
 ```
 
-`decide` fails: `DecidableEq ℝ` comes from {name}`Classical.choice` and does not compute. {name}`rfl` fails: `+` on `ℝ` does not reduce. Division, inverse and square root use choice too:
+`decide` fails: {name DecidableEq}`DecidableEq ℝ` comes from {name}`Classical.choice` and does not compute. {name}`rfl` fails: `+` on `ℝ` does not reduce. Division, inverse and square root use choice too:
 
 ```live +error -panel -stretch
 def recip (x : ℝ) : ℝ := 1 / x
@@ -292,24 +292,24 @@ No false statement follows from a junk value. If a theorem does not apply, look 
   * if undefined
   * predicate
 *
-  * `deriv f x`
+  * {name deriv}`deriv f x`
   * `0`
-  * `DifferentiableAt ℝ f x`
+  * {name DifferentiableAt}`DifferentiableAt ℝ f x`
 *
   * `∑' n, f n`
   * `0`
-  * `Summable f`
+  * {name Summable}`Summable f`
 *
   * `∫ x, f x ∂μ`
   * `0`
-  * `Integrable f μ`
+  * {name MeasureTheory.Integrable}`Integrable f μ`
 *
-  * `sSup s` in `ℝ`
+  * {name SupSet.sSup}`sSup s` in `ℝ`
   * `0`
-  * {name Set.Nonempty}`s.Nonempty`, `BddAbove s`
+  * {name Set.Nonempty}`s.Nonempty`, {name BddAbove}`BddAbove s`
 :::
 
-The theorems about the value assume the predicate. `∑' n, f n`: the sum of the series ({name}`tsum`). `sSup s`: supremum of `s : Set ℝ`.
+The theorems about the value assume the predicate. `∑' n, f n`: the sum of the series ({name}`tsum`). {name SupSet.sSup}`sSup s`: supremum of `s : Set ℝ`.
 
 # Three kinds of power
 
@@ -495,7 +495,7 @@ example (m n : ℕ) (h : m ≤ n) :
 *
   * `ℝ`
   * `ℝ≥0∞`
-  * `ENNReal.ofReal x`
+  * {name ENNReal.ofReal}`ENNReal.ofReal x`
   * `0` for `x < 0`
 *
   * `ℝ≥0∞`
@@ -547,19 +547,19 @@ example (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) :
   * notation
   * at a negative argument
 *
-  * `Int.toNat k`
+  * {name Int.toNat}`Int.toNat k`
   * —
   * `0`
 *
-  * `Int.natAbs k`
+  * {name Int.natAbs}`Int.natAbs k`
   * —
   * the absolute value
 *
-  * `Int.floor x`, `Int.ceil x`
+  * {name Int.floor}`Int.floor x`, {name Int.ceil}`Int.ceil x`
   * `⌊x⌋`, `⌈x⌉`
   * rounded down, up
 *
-  * `Nat.floor x`, `Nat.ceil x`
+  * {name Nat.floor}`Nat.floor x`, {name Nat.ceil}`Nat.ceil x`
   * `⌊x⌋₊`, `⌈x⌉₊`
   * `0`
 :::
@@ -701,7 +701,7 @@ inductive Acc (r : α → α → Prop) : α → Prop where
 -- WellFounded r: every element is accessible
 ```
 
-`x` is accessible once all its predecessors are. {name}`Acc` is inductive: a proof of `Acc r x` is a finite tree, and an infinite descending chain would need an infinitely deep one.
+`x` is accessible once all its predecessors are. {name}`Acc` is inductive: a proof of {name Acc}`Acc r x` is a finite tree, and an infinite descending chain would need an infinitely deep one.
 
 :::class "key"
 `termination_by` and `decreasing_by` work through {name}`WellFounded.fix`.
@@ -716,7 +716,7 @@ inductive Acc (r : α → α → Prop) : α → Prop where
 `Acc (· < ·) n`, by induction on `n`:
 
 - `0`: vacuously, there is no `m < 0`.
-- `n + 1`: a predecessor `m < n + 1` is `n` (induction hypothesis) or `m < n`, and then `Acc n` gives `Acc m` ({name}`Acc.inv`).
+- `n + 1`: a predecessor `m < n + 1` is `n` (induction hypothesis) or `m < n`, and then {name Acc}`Acc n` gives {name Acc}`Acc m` ({name}`Acc.inv`).
 
 Induction along `<` on `ℕ` is strong induction, {name}`Nat.strong_induction_on`.
 
@@ -732,7 +732,7 @@ example (p : ℕ → Prop) (x : ℕ) :
     x ∈ {y | p y} ↔ p x := Iff.rfl
 ```
 
-- `Set α` is `α → Prop`; `x ∈ s` means `s x`.
+- {name Set}`Set α` is `α → Prop`; `x ∈ s` means `s x`.
 - Two sets with the same elements are equal: {name}`Set.ext`, from {name}`funext` and {name}`propext`.
 - Sets in detail: chapter 2.3.
 

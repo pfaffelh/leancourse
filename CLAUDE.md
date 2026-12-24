@@ -3654,8 +3654,9 @@ gleichen Namens im Deck 1-3, mit Con-Leche in der Schlusszeile.
 - `static/live.js` und `static/live.css` werden von **jedem** Deck geladen (`SlidesMain.lean`,
   `deckHead`, Pfad `../../static/`), tun aber nur etwas, wo es ```` ```live ```` gibt. Das Skript
   setzt `import Mathlib` + Kopf + alle Blöcke zu einer Datei zusammen, schickt sie an die Bridge
-  von Lean Sheets (`https://lean.mathematik.uni-freiburg.de/leancourse/lean/file`, Lean/Mathlib
-  **v4.36**), zeigt rechts ein Panel (Taste I, Breite ziehbar) und macht einen Block per Klick zum
+  von Lean Sheets (`https://lean.mathematik.uni-freiburg.de/leancourse/lean/file`, seit 24.12.
+  Lean/Mathlib **v4.34** wie der Kurs: Projekt `~/lean/course-v4.34`, REPL `~/lean/repl-v4.34` auf
+  polya; die Spiele bleiben auf v4.36), zeigt rechts ein Panel (Taste I, Breite ziehbar) und macht einen Block per Klick zum
   Editor. Änderungen bleiben im Browser (localStorage, Knöpfe *Original*/*Alles zurück*).
   `?live=0` schaltet es ab, `?backend=URL` nimmt eine andere Bridge. Anfragen gehen als
   `text/plain`, damit der Browser keine CORS-Vorabfrage schickt (die Bridge liest JSON trotzdem).
@@ -3663,9 +3664,22 @@ gleichen Namens im Deck 1-3, mit Con-Leche in der Schlusszeile.
   `touch` hilft nicht. Als Dateien unter `static/` brauchen Änderungen keinen Lean-Neubau.
 - Die Bridge zerlegt Dateien an Zeilen, die mit einem Befehl beginnen. Nach `variable (n : ℕ) in`
   rückt `live.js` die nächste Zeile deshalb um zwei Leerzeichen ein (und rechnet die Spalten zurück).
-- Umgestellt ist bisher nur `Slides/2-1-NumbersFoundations.lean` (24 Blöcke). Live melden dort zwei
-  Blöcke Fehler: `def recip` (gewollt, `+error`) und `Set ℕ = (ℕ → Prop) := rfl` (in v4.36 ist `Set`
-  eine Struktur; Kurs v4.34).
+- Umgestellt ist bisher nur `Slides/2-1-NumbersFoundations.lean` (24 Blöcke); live meldet nur
+  `def recip` einen Fehler (gewollt, `+error`).
+- Panel wie die Infoview von VS Code, englisch: Tactic state, Messages an der Cursorstelle, alle
+  Meldungen der Folie; statt Zeilennummern die Codezeile mit unterstrichener Stelle, Klick springt
+  hin. Hover im Editor: Bezeichner (`/hover`), lokale Namen (Typ aus den Zielen, sonst aus der
+  Bindung im Block), Notation (die Bridge liefert seit 24.12. auch einzeilige Teilterme ohne
+  `ident`), Schlüsselwörter (Tabelle in `live.js`).
+- Text: Inline-Code, der eine Konstante nennt, ist `{name}` bzw. `{name C}` (auch Ausdrücke mit
+  genau einer Konstante am Kopf, `(f - g).LimZero`). VersoSlides zeigt die Info nur per Klick
+  (Lightbox), `live.js` zusätzlich beim Hovern aus `-verso-docs.json`. Umbauskript
+  `toname.py` (Scratchpad, löst mit der Kurs-Mathlib auf; Kurzformen aus
+  `lean-sheets/tools/names.py`).
 - Gemessen: erste Prüfung des Decks 2,2 s, eine Änderung 0,03–0,06 s; Deck von GitHub Pages
-  240 ms. Die Bridge erlaubt jede Herkunft (`Access-Control-Allow-Origin: *`); einschränken auf
-  `pfaffelh.github.io` ist offen (Entscheidung des Autors).
+  240 ms. Die Kurs-Bridge nimmt nur Anfragen von `pfaffelh.github.io` und
+  `lean.mathematik.uni-freiburg.de` an (`ORIGINS` in `lean-sheets/server/leancourse-bridge.service`,
+  neu in `probability-game/server/bridge.py`); andere Seiten, lokale eingeschlossen, und Anfragen
+  ohne Origin bekommen 403. Lokal testen: Playwright mit `page.route`, das die gebauten Dateien
+  unter der GitHub-Adresse ausliefert.
+- Die Vorlesungsseiten 2.1/2.2 in Lean Sheets sind gelöscht: eine Quelle, das Deck.

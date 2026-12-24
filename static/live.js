@@ -84,6 +84,7 @@
   function onSlide() {
     const s = Reveal.getCurrentSlide()
     const mine = blocks.filter(b => !b.hidden && b.slide === s)
+    for (const b of mine) fitWidth(b)
     if (!mine.includes(active)) setActive(mine[0] || null)
     tip.hidden = true
   }
@@ -97,7 +98,7 @@
 
   // ---------- an editor in place of the rendered block ----------
   function openEditor(b, ev) {
-    const cs = getComputedStyle(b.el), width = b.el.offsetWidth
+    const cs = getComputedStyle(b.el)
     let at = null
     if (ev) {   // (the place clicked: the text before it in the rendered block, as line and column)
       let node, off
@@ -112,11 +113,11 @@
     const ed = el('div', 'live-ed'), hl = el('pre', 'live-layer'), marks = el('pre', 'live-layer live-marks'), ta = el('textarea')
     ta.spellcheck = false; ta.wrap = 'off'; ta.value = b.value
     ta.setAttribute('autocapitalize', 'off'); ta.setAttribute('autocomplete', 'off')
-    ed.style.width = width + 'px'
     for (const x of [ed, hl, marks, ta]) { x.style.fontFamily = cs.fontFamily; x.style.fontSize = cs.fontSize; x.style.lineHeight = cs.lineHeight }
     ed.append(hl, marks, ta)
     b.el.after(ed); b.el.style.display = 'none'
     Object.assign(b, { ed, hl, marks, ta })
+    fitWidth(b)
     ta.addEventListener('input', () => { b.value = ta.value; store.set(b.key, b.value === b.src ? null : b.value); draw(b); schedule() })
     ta.addEventListener('keydown', abbrev)
     ta.addEventListener('keydown', e => {
@@ -127,6 +128,15 @@
     for (const e of ['focus', 'click', 'keyup', 'select']) ta.addEventListener(e, () => { if (active !== b) setActive(b); else showInfo() })
     draw(b)
     if (ev) { ev.preventDefault(); ta.focus(); if (at != null) ta.setSelectionRange(at, at); setActive(b) }
+  }
+  // The editor takes the width of the rendered block. On a slide that is not shown (an edit restored
+  // when the deck loads) the block has no width yet: then this waits until the slide is shown.
+  function fitWidth(b) {
+    if (!b.ed || parseFloat(b.ed.style.width) > 0) return
+    b.el.style.display = ''
+    const w = b.el.offsetWidth
+    b.el.style.display = 'none'
+    if (w > 0) { b.ed.style.width = w + 'px'; draw(b) }
   }
   function reset(b) {
     b.value = b.src; store.set(b.key, null)

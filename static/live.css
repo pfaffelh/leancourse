@@ -61,7 +61,7 @@ body.live-dragging { user-select: none; cursor: col-resize; }
 .reveal .live-bad { outline: 2px solid rgba(198, 40, 40, .45); outline-offset: 2px; }
 .reveal .live-ed { position: relative; text-align: left; box-sizing: border-box; margin: 0 auto; background: #fff; border: 1px solid #c9d1e3; border-radius: 6px; }
 .reveal .live-ed .live-layer, .reveal .live-ed textarea { margin: 0; padding: .5em .7em; white-space: pre; tab-size: 2; border: 0; box-sizing: border-box; font-variant-ligatures: none; }
-.reveal .live-ed .live-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; color: #1f2430; background: none; box-shadow: none; width: auto; max-height: none; }
+.reveal .live-ed .live-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; color: #1f2430; background: none; box-shadow: none; width: auto; max-width: none; max-height: none; }   /* (max-width: reveal.js gives every pre 95 %, which cut the end of long lines) */
 .reveal .live-ed .live-marks { color: transparent; }
 .reveal .live-ed textarea { position: relative; display: block; width: 100%; resize: none; overflow-x: auto; overflow-y: hidden; background: transparent; color: transparent; caret-color: #1f2430; outline: none; }
 .reveal .live-ed textarea::selection { background: #cfd9ec; color: transparent; }

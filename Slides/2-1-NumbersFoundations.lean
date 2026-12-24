@@ -616,8 +616,9 @@ theorem diaconescu (p : Prop) : p ∨ ¬p := by
     · right
       intro hp
       have h := choose_eq hp hU hV
-      rw [hu, hv] at h
-      exact h ▸ trivial
+      rw [hu, hv, eq_iff_iff, iff_false,
+        not_true_eq_false] at h
+      exact h
     · exact .inl hp
   · exact .inl hp
 ```

@@ -116,7 +116,7 @@
     for (const x of [ed, hl, marks, ta]) { x.style.fontFamily = cs.fontFamily; x.style.fontSize = cs.fontSize; x.style.lineHeight = cs.lineHeight }
     ed.append(hl, marks, ta)
     b.el.after(ed); b.el.style.display = 'none'
-    Object.assign(b, { ed, hl, marks, ta })
+    Object.assign(b, { ed, hl, marks, ta, fs: parseFloat(cs.fontSize), lh: parseFloat(cs.lineHeight) || 1.45 * parseFloat(cs.fontSize) })
     fitWidth(b)
     ta.addEventListener('input', () => { b.value = ta.value; store.set(b.key, b.value === b.src ? null : b.value); draw(b); schedule() })
     ta.addEventListener('keydown', abbrev)
@@ -143,9 +143,21 @@
     b.value = b.src; store.set(b.key, null)
     if (b.ed) { b.ed.remove(); b.el.style.display = ''; b.ed = null }
   }
+  // A line wider than the box: the editor's font gets smaller until it fits (down to 60 %), instead of
+  // the end of the line going out of sight (a slide does not scroll, and Chrome hides the scroll bar).
+  function fitFont(b) {
+    if (!b.ed.clientWidth || !b.fs) return
+    // (measured on the highlighted layer at the full size: it is set exactly as what one sees, and
+    // its padding is in em, so everything scales by the same factor)
+    const set = f => { for (const x of [b.hl, b.marks, b.ta]) { x.style.fontSize = b.fs * f + 'px'; x.style.lineHeight = b.lh * f + 'px' } }
+    set(1)
+    const need = b.hl.scrollWidth, have = b.hl.clientWidth
+    if (need > have) set(Math.max(0.6, (have - 2) / need))
+  }
   function draw(b) {
     const ta = b.ta
     b.hl.innerHTML = highlight(ta.value) + '\n'
+    fitFont(b)
     const cs = getComputedStyle(ta), n = Math.max(1, ta.value.split('\n').length)
     ta.style.height = (n * parseFloat(cs.lineHeight) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + (ta.scrollWidth > ta.clientWidth ? 14 : 0)) + 'px'
     if (assemble() !== checkedText) { b.marks.innerHTML = ''; return }

@@ -37,6 +37,9 @@
   let blocks = [], pre = '', state = { messages: [], goals: [], terms: [] }, checkedText = null, active = null, panel, body, statusEl
 
   function start() {
+    tip = el('div', 'live-tip'); tip.hidden = true; document.body.append(tip)
+    document.addEventListener('mousemove', ev => { clearTimeout(hoverTimer); hoverTimer = setTimeout(() => hoverAt(ev), 150) })
+    document.addEventListener('keydown', () => { tip.hidden = true }, true)
     blocks = [...document.querySelectorAll('.live[data-src]')].map((e, i) => {
       const src = e.dataset.src.replace(/\s+$/, ''), key = 'live:' + location.pathname + ':' + i + ':' + hash(src)
       const saved = store.get(key)
@@ -44,7 +47,6 @@
     })
     if (!blocks.length) return
     pre = blocks[0].el.dataset.pre || ''
-    tip = el('div', 'live-tip'); tip.hidden = true; document.body.append(tip)
     buildPanel()
     for (const b of blocks) {
       if (b.hidden) continue
@@ -53,8 +55,6 @@
     }
     Reveal.on('slidechanged', onSlide)
     Reveal.addKeyBinding({ keyCode: 73, key: 'I', description: 'Lean panel' }, () => toggle())
-    document.addEventListener('mousemove', ev => { clearTimeout(hoverTimer); hoverTimer = setTimeout(() => hoverAt(ev), 150) })
-    document.addEventListener('keydown', () => { tip.hidden = true }, true)
     onSlide()
     check()
   }
@@ -292,7 +292,15 @@
   async function hoverAt(ev) {
     const my = ++hoverSeq
     if (tip.contains(ev.target)) return
-    if (assemble() !== checkedText) return
+    // (Lean in the text, `{name}` and `{lean}`: VersoSlides shows its info on a click; here also on hover,
+    // from the same file the build wrote)
+    const v = ev.target.closest && ev.target.closest('code.hl.lean.inline [data-verso-hover]')
+    if (v) {
+      const html = (await versoDocs())[v.dataset.versoHover]
+      if (my === hoverSeq) html ? showTip(html, ev) : tip.hidden = true
+      return
+    }
+    if (!blocks.length || assemble() !== checkedText) return
     const p = placeAt(ev)
     if (!p) { tip.hidden = true; return }
     let best = null, size = Infinity
@@ -313,6 +321,11 @@
     }
     if (my !== hoverSeq) return
     if (!html) { tip.hidden = true; return }
+    showTip(html, ev)
+  }
+  let docs = null
+  const versoDocs = () => docs || (docs = fetch('-verso-docs.json').then(r => r.ok ? r.json() : {}).catch(() => ({})))
+  function showTip(html, ev) {
     tip.innerHTML = html; tip.hidden = false
     const r = tip.getBoundingClientRect()
     let top = ev.clientY + 18

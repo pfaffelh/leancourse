@@ -54,4 +54,8 @@ body.live-dragging { user-select: none; cursor: col-resize; }
 .live-tip .tdoc p { margin: 6px 0; }
 .live-tip .tdoc pre { background: #e6ebf4; padding: 6px 8px; border-radius: 6px; margin: 6px 0; }
 .live-tip code { font-family: "JuliaMono", "DejaVu Sans Mono", monospace; background: #e6ebf4; padding: 0 3px; border-radius: 3px; }
+/* Lean in the text ({name}, {lean}): coloured like the code, without VersoSlides' grey box */
+.reveal code.hl.lean.inline { background: none; padding: 0; }
+.live-tip > code, .live-tip .hover-container code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; background: none; padding: 0; }
+.live-tip .docstring, .live-tip > div { border-top: 1px solid #e3e6ee; margin-top: 6px; padding-top: 4px; }
 @media print { .live-panel, .live-tip { display: none; } body.live-on .reveal { width: 100vw !important; } }

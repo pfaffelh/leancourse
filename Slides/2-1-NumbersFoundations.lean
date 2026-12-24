@@ -54,11 +54,11 @@ Each number type is built with a type former of part 1, and the construction exp
   * chapter
 *
   * `ℕ`
-  * inductive: `zero`, `succ`
+  * inductive: {name Nat.zero}`zero`, {name Nat.succ}`succ`
   * 1.1
 *
   * `ℤ`
-  * inductive: `ofNat`, `negSucc`
+  * inductive: {name Int.ofNat}`ofNat`, {name Int.negSucc}`negSucc`
   * 1.2
 *
   * `ℚ`
@@ -70,7 +70,7 @@ Each number type is built with a type former of part 1, and the construction exp
   * 1.4
 *
   * `ℂ`
-  * structure: `re`, `im`
+  * structure: {name Complex.re}`re`, {name Complex.im}`im`
   * 1.2
 *
   * `ℝ≥0`
@@ -125,7 +125,7 @@ A real number: a Cauchy sequence of rationals; sequences whose difference tends 
   * quotient
 *
   * `ℝ`
-  * `structure Real` with one field `cauchy`
+  * `structure Real` with one field {name Real.cauchy}`cauchy`
   * structure
 :::
 ::::
@@ -135,7 +135,7 @@ example (f g : CauSeq ℚ abs) :
     f ≈ g ↔ (f - g).LimZero := Iff.rfl
 ```
 
-`f ≈ g`: the relation of the `Setoid` (1.4), typed `\approx`; `(f - g).LimZero`: `f - g` tends to `0`.
+`f ≈ g`: the relation of the {name}`Setoid` (1.4), typed `\approx`; `(f - g).LimZero`: `f - g` tends to `0`.
 
 # Adding real numbers
 
@@ -146,7 +146,7 @@ example (f g : CauSeq ℚ abs) :
   CauSeq.Completion.mk_add f g
 ```
 
-Add representatives termwise. Well defined: `f ≈ f'` and `g ≈ g'` give `f + g ≈ f' + g'`; then `Quot.lift` gives `+` on the classes.
+Add representatives termwise. Well defined: `f ≈ f'` and `g ≈ g'` give `f + g ≈ f' + g'`; then {name}`Quot.lift` gives `+` on the classes.
 
 :::class "key"
 This equation is the computation rule `Quot.lift φ h (Quot.mk r a) ⟶ φ a`.
@@ -161,10 +161,10 @@ example (f g : CauSeq ℚ abs) :
     Real.mk f = Real.mk g ↔ f ≈ g := Real.mk_eq
 ```
 
-- `←`: `Quotient.sound`, the axiom `Quot.sound`.
-- `→`: `Quotient.exact`, a theorem with `propext`. It needs `≈` to be an equivalence relation; for `Quot r` one only gets `EqvGen r`.
+- `←`: {name}`Quotient.sound`, the axiom {name}`Quot.sound`.
+- `→`: {name}`Quotient.exact`, a theorem with {name}`propext`. It needs `≈` to be an equivalence relation; for `Quot r` one only gets `EqvGen r`.
 - So `x ≠ y` means: `f - g` does not tend to `0`. Nothing else is identified.
-- For Cauchy sequences this gives `x < y` or `y < x` (`CauSeq.trichotomy`, with `Classical.choice`).
+- For Cauchy sequences this gives `x < y` or `y < x` ({name}`CauSeq.trichotomy`, with {name}`Classical.choice`).
 
 :::class "key"
 Constructively, `x ≠ y` is weaker than _apartness_: `|x - y| ≥ K` for some `K > 0`.
@@ -185,7 +185,7 @@ example {α : Type} {a b : α} (r : α → α → Prop)
   exact this
 ```
 
-`P x`: "`x` lies in the class of `a`". Symmetry and transitivity give `↔`, `propext` makes it `=`. Reflexivity gives `P ⟦a⟧`, `rw [h]` gives `P ⟦b⟧`, that is `r a b`.
+`P x`: "`x` lies in the class of `a`". Symmetry and transitivity give `↔`, {name}`propext` makes it `=`. Reflexivity gives `P ⟦a⟧`, `rw [h]` gives `P ⟦b⟧`, that is `r a b`.
 
 # Classes on paper and in Lean
 
@@ -201,11 +201,11 @@ example {α : Type} {a b : α} (r : α → α → Prop)
 *
   * `[a] = [b] → a ∼ b`
   * `b ∈ [b] = [a]`, no argument
-  * a theorem, with `propext`
+  * a theorem, with {name}`propext`
 *
   * information from `[a]`
   * look at its elements
-  * only through `Quot.lift`
+  * only through {name}`Quot.lift`
 :::
 
 :::class "key"
@@ -219,7 +219,7 @@ In Lean `⟦a⟧` has no elements: neither `y : ⟦a⟧` nor `x ∈ ⟦a⟧` mak
 example : (1 : ℝ) + 1 = 2 := by norm_num
 ```
 
-`decide` fails: `DecidableEq ℝ` comes from `Classical.choice` and does not compute. `rfl` fails: `+` on `ℝ` does not reduce. Division, inverse and square root use choice too:
+`decide` fails: `DecidableEq ℝ` comes from {name}`Classical.choice` and does not compute. {name}`rfl` fails: `+` on `ℝ` does not reduce. Division, inverse and square root use choice too:
 
 ```live +error -panel -stretch
 def recip (x : ℝ) : ℝ := 1 / x
@@ -245,7 +245,7 @@ example : Complex.I ^ 2 = -1 := Complex.I_sq
 example (x : ℝ≥0) : 0 ≤ (x : ℝ) := x.2
 ```
 
-`ℝ≥0∞` is `Option ℝ≥0`, with `none` read as `∞`, as `ℕ∞` in 1.2.
+`ℝ≥0∞` is `Option ℝ≥0`, with {name Option.none}`none` read as `∞`, as `ℕ∞` in 1.2.
 
 # Arithmetic in ℕ and ℤ
 
@@ -306,10 +306,10 @@ No false statement follows from a junk value. If a theorem does not apply, look 
 *
   * `sSup s` in `ℝ`
   * `0`
-  * `s.Nonempty`, `BddAbove s`
+  * {name Set.Nonempty}`s.Nonempty`, `BddAbove s`
 :::
 
-The theorems about the value assume the predicate. `∑' n, f n`: the sum of the series (`tsum`). `sSup s`: supremum of `s : Set ℝ`.
+The theorems about the value assume the predicate. `∑' n, f n`: the sum of the series ({name}`tsum`). `sSup s`: supremum of `s : Set ℝ`.
 
 # Three kinds of power
 
@@ -320,15 +320,15 @@ The theorems about the value assume the predicate. `∑' n, f n`: the sum of the
   * defined for
 *
   * `n : ℕ`
-  * `Monoid.npow`, repeated multiplication
+  * {name NPow.npow}`Monoid.npow`, repeated multiplication
   * every monoid
 *
   * `n : ℤ`
-  * `zpow`, `x ^ (-n) = (x ^ n)⁻¹`
+  * {name ZPow.zpow}`zpow`, `x ^ (-n) = (x ^ n)⁻¹`
   * groups, fields
 *
   * `y : ℝ`
-  * `Real.rpow` via `exp` and `log` (`NNReal.rpow`, `ENNReal.rpow` likewise)
+  * {name}`Real.rpow` via {name Real.exp}`exp` and {name Real.log}`log` ({name}`NNReal.rpow`, {name}`ENNReal.rpow` likewise)
   * `ℝ`, `ℝ≥0`, `ℝ≥0∞`
 :::
 
@@ -366,27 +366,27 @@ example : (∞ : ℝ≥0∞).toReal = 0 := by simp
 *
   * `ℕ`
   * `ℤ`, `ℚ`, `ℝ`, `ℂ`, any semiring
-  * `Nat.cast`
+  * {name}`Nat.cast`
 *
   * `ℤ`
   * `ℚ`, `ℝ`, `ℂ`, any ring
-  * `Int.cast`
+  * {name}`Int.cast`
 *
   * `ℚ`
   * `ℝ`, `ℂ`
-  * `Rat.cast`
+  * {name}`Rat.cast`
 *
   * `ℝ`
   * `ℂ`
-  * `Complex.ofReal`
+  * {name}`Complex.ofReal`
 *
   * `ℝ≥0`
   * `ℝ`
-  * `NNReal.toReal`
+  * {name}`NNReal.toReal`
 *
   * `ℝ≥0`
   * `ℝ≥0∞`
-  * `ENNReal.ofNNReal`
+  * {name}`ENNReal.ofNNReal`
 :::
 
 `set_option pp.coercions false` prints these names instead of `↑`.
@@ -419,31 +419,31 @@ example : (((7 : ℕ) / 2 : ℕ) : ℝ) = 3 := by norm_num
   * hypothesis
 *
   * `+`, `*`, `^`
-  * `Nat.cast_add`, `Nat.cast_mul`, `Nat.cast_pow`
+  * {name}`Nat.cast_add`, {name}`Nat.cast_mul`, {name}`Nat.cast_pow`
   * none
 *
   * numerals
-  * `Nat.cast_zero`, `Nat.cast_one`, `Nat.cast_ofNat`
+  * {name}`Nat.cast_zero`, {name}`Nat.cast_one`, {name}`Nat.cast_ofNat`
   * none
 *
   * `=`
-  * `Nat.cast_inj`
+  * {name}`Nat.cast_inj`
   * characteristic zero
 *
   * `≤`, `<`
-  * `Nat.cast_le`, `Nat.cast_lt`
+  * {name}`Nat.cast_le`, {name}`Nat.cast_lt`
   * target ordered
 *
   * `-`
-  * `Nat.cast_sub`
+  * {name}`Nat.cast_sub`
   * `m ≤ n`
 *
   * `/`
-  * `Nat.cast_div`
+  * {name}`Nat.cast_div`
   * `n ∣ m`, `(n : K) ≠ 0`
 :::
 
-Same names for `Int.cast_*`, `Rat.cast_*`, `NNReal.coe_*`, `ENNReal.coe_*`. `Int.cast_sub` needs no hypothesis.
+Same names for `Int.cast_*`, `Rat.cast_*`, `NNReal.coe_*`, `ENNReal.coe_*`. {name}`Int.cast_sub` needs no hypothesis.
 
 # Cast tactics, revisited
 
@@ -457,7 +457,7 @@ example (m n : ℕ) (h : (m : ℝ) < n) : m < n := by
 ```
 
 - known from `1.1-c` and `1.7-a`: `push_cast` (casts towards the leaves), `norm_cast` (towards the root, then removes them), `exact_mod_cast h` (`h` and goal differ only in casts)
-- new: `push_cast [h]` also uses `h : m ≤ n`, which `Nat.cast_sub` needs
+- new: `push_cast [h]` also uses `h : m ≤ n`, which {name}`Nat.cast_sub` needs
 - all three use the lemmas marked `@[norm_cast]`, those of the previous slide
 
 # `zify`: from ℕ to ℤ
@@ -490,7 +490,7 @@ example (m n : ℕ) (h : m ≤ n) :
 *
   * `ℝ`
   * `ℝ≥0`
-  * `x.toNNReal`
+  * {name Real.toNNReal}`x.toNNReal`
   * `0` for `x < 0`
 *
   * `ℝ`
@@ -500,12 +500,12 @@ example (m n : ℕ) (h : m ≤ n) :
 *
   * `ℝ≥0∞`
   * `ℝ≥0`
-  * `a.toNNReal`
+  * {name ENNReal.toNNReal}`a.toNNReal`
   * `0` for `a = ∞`
 *
   * `ℝ≥0∞`
   * `ℝ`
-  * `a.toReal`
+  * {name ENNReal.toReal}`a.toReal`
   * `0` for `a = ∞`
 :::
 
@@ -578,7 +578,7 @@ example : ⌊(-2.7 : ℝ)⌋₊ = 0 := by norm_num
 
 # Three axioms
 
-Rules and axioms are in chapter 1.5: `propext`, `Quot.sound`, `Classical.choice`. The excluded middle is not among them.
+Rules and axioms are in chapter 1.5: {name}`propext`, {name}`Quot.sound`, {name}`Classical.choice`. The excluded middle is not among them.
 
 ```live -panel -stretch
 #print axioms Classical.em
@@ -586,12 +586,12 @@ Rules and axioms are in chapter 1.5: `propext`, `Quot.sound`, `Classical.choice`
 ```
 
 :::class "key"
-`Classical.em` is a theorem. Its proof uses all three axioms.
+{name}`Classical.em` is a theorem. Its proof uses all three axioms.
 :::
 
 # Diaconescu's theorem
 
-_Choice, `propext` and `funext` imply `p ∨ ¬p`._ Fix `p : Prop`.
+_Choice, {name}`propext` and {name}`funext` imply `p ∨ ¬p`._ Fix `p : Prop`.
 
 ```
 U V : Prop → Prop
@@ -602,7 +602,7 @@ choose      : (∃ x, P x) → α           -- Classical.choose
 choose_spec : (h : ∃ x, P x) → P (choose h)
 ```
 
-Choice applies with `α = Prop`: `True` satisfies `U`, `False` satisfies `V`.
+Choice applies with `α = Prop`: {name}`True` satisfies `U`, {name}`False` satisfies `V`.
 
 - `u := choose ⟨True, Or.inl rfl⟩ : Prop`, with `hu : u = True ∨ p`
 - `v := choose ⟨False, Or.inl rfl⟩ : Prop`, with `hv : v = False ∨ p`
@@ -614,8 +614,8 @@ Choice applies with `α = Prop`: `True` satisfies `U`, `False` satisfies `V`.
 Case split on `hu : u = True ∨ p` and `hv : v = False ∨ p`.
 
 1. `hu` or `hv` holds by its right side: `p`.
-2. `u = True`, `v = False`, so `u ≠ v`. It remains to show `p → u = v`; then `p → False`, that is `¬p` (no `by_contra`). Assume `p`.
-   - Both `U x` and `V x` hold for every `x : Prop`. `propext` gives `U x = V x`, `funext` gives `U = V`.
+2. `u = True`, `v = False`, so `u ≠ v`. It remains to show `p → u = v`; then `p → False`, that is `¬p` (no {name}`by_contra`). Assume `p`.
+   - Both `U x` and `V x` hold for every `x : Prop`. {name}`propext` gives `U x = V x`, {name}`funext` gives `U = V`.
    - `u = choose h`, `v = choose h'` with `h : ∃ x, U x`, `h' : ∃ x, V x`. After rewriting with `U = V`, `h` and `h'` prove the same proposition, hence are equal (proof irrelevance). So `u = v`.
 
 :::class "key"
@@ -627,7 +627,7 @@ The only non-constructive step is choice: it turns the proposition `p` into data
 `#print axioms` lists only declared axioms. The kernel also builds in:
 
 - the rules of 1.5 (proof irrelevance, η, impredicative `Prop`, restricted elimination, universes), the computation rules (1.1, 1.4), strict positivity (1.3)
-- arithmetic on `Nat` literals with GMP: `+`, `*`, `-`, `/`, `%`, `^`, `gcd`, `log2`, `beq`, `ble`, bit operations; `Int`, `Fin`, `Rat` reduce to these
+- arithmetic on {name}`Nat` literals with GMP: `+`, `*`, `-`, `/`, `%`, `^`, {name Nat.gcd}`gcd`, {name Nat.log2}`log2`, {name Nat.beq}`beq`, {name Nat.ble}`ble`, bit operations; {name}`Int`, {name}`Fin`, {name}`Rat` reduce to these
 
 ```live -panel -stretch
 theorem pf_irrel (p : Prop) (h1 h2 : p) : h1 = h2 := rfl
@@ -642,7 +642,7 @@ Believing a Lean theorem means believing the kernel, not only three axioms. `nat
 
 - Proof irrelevance: any two proofs of `a = b` are equal (_axiom K_).
 - Homotopy type theory (Voevodsky): _univalence_, equivalent types are equal, and different equivalences give different equalities.
-- `Bool ≃ Bool` has two equivalences, `id` and `not`. Univalence makes them two different proofs of `Bool = Bool`.
+- `Bool ≃ Bool` has two equivalences, {name}`id` and {name Bool.not}`not`. Univalence makes them two different proofs of `Bool = Bool`.
 
 :::class "key"
 Lean is incompatible with univalence. Equivalent structures are related by `≃`, not by `=`.
@@ -656,7 +656,7 @@ Lean is incompatible with univalence. Equivalent structures are related by `≃`
   * mechanism
 *
   * infinite descent, non-terminating recursion
-  * `Acc`, `WellFounded`: an inductive predicate within a type
+  * {name}`Acc`, {name}`WellFounded`: an inductive predicate within a type
 *
   * `s ∈ s`, `{x | x ∉ x}`, `Type : Type`
   * typing and the universe hierarchy
@@ -664,7 +664,7 @@ Lean is incompatible with univalence. Equivalent structures are related by `≃`
 
 # Well-founded relations
 
-`r : α → α → Prop` is _well-founded_ if one may induct along `r`: to prove `P x`, assume `P y` for all `y` with `r y x`. Classically equivalent: no infinite descending chain; every nonempty set has an `r`-minimal element (`WellFounded.has_min`).
+`r : α → α → Prop` is _well-founded_ if one may induct along `r`: to prove `P x`, assume `P y` for all `y` with `r y x`. Classically equivalent: no infinite descending chain; every nonempty set has an `r`-minimal element ({name}`WellFounded.has_min`).
 
 :::table +colHeaders +rowSeps
 *
@@ -701,10 +701,10 @@ inductive Acc (r : α → α → Prop) : α → Prop where
 -- WellFounded r: every element is accessible
 ```
 
-`x` is accessible once all its predecessors are. `Acc` is inductive: a proof of `Acc r x` is a finite tree, and an infinite descending chain would need an infinitely deep one.
+`x` is accessible once all its predecessors are. {name}`Acc` is inductive: a proof of `Acc r x` is a finite tree, and an infinite descending chain would need an infinitely deep one.
 
 :::class "key"
-`termination_by` and `decreasing_by` work through `WellFounded.fix`.
+`termination_by` and `decreasing_by` work through {name}`WellFounded.fix`.
 :::
 
 # Why `Nat` is well-founded
@@ -716,12 +716,12 @@ inductive Acc (r : α → α → Prop) : α → Prop where
 `Acc (· < ·) n`, by induction on `n`:
 
 - `0`: vacuously, there is no `m < 0`.
-- `n + 1`: a predecessor `m < n + 1` is `n` (induction hypothesis) or `m < n`, and then `Acc n` gives `Acc m` (`Acc.inv`).
+- `n + 1`: a predecessor `m < n + 1` is `n` (induction hypothesis) or `m < n`, and then `Acc n` gives `Acc m` ({name}`Acc.inv`).
 
-Induction along `<` on `ℕ` is strong induction, `Nat.strong_induction_on`.
+Induction along `<` on `ℕ` is strong induction, {name}`Nat.strong_induction_on`.
 
 :::class "key"
-A natural number is a finite tower of `succ`: nothing infinite to descend through.
+A natural number is a finite tower of {name Nat.succ}`succ`: nothing infinite to descend through.
 :::
 
 # Sets are predicates
@@ -733,7 +733,7 @@ example (p : ℕ → Prop) (x : ℕ) :
 ```
 
 - `Set α` is `α → Prop`; `x ∈ s` means `s x`.
-- Two sets with the same elements are equal: `Set.ext`, from `funext` and `propext`.
+- Two sets with the same elements are equal: {name}`Set.ext`, from {name}`funext` and {name}`propext`.
 - Sets in detail: chapter 2.3.
 
 # Why `s ∈ s` is impossible
@@ -816,11 +816,11 @@ Werner 1997: ZFC embeds into the CIC, and a dialect of the CIC embeds into ZFC w
   * status
 *
   * extensionality
-  * `funext`, `propext`, `Set.ext`
+  * {name}`funext`, {name}`propext`, {name}`Set.ext`
   * theorem, axiom, theorem
 *
   * empty set
-  * `Empty`, `(∅ : Set α)`
+  * {name}`Empty`, `(∅ : Set α)`
   * inductive type, definition
 *
   * pairing
@@ -852,7 +852,7 @@ Werner 1997: ZFC embeds into the CIC, and a dialect of the CIC embeds into ZFC w
   * not needed
 *
   * choice
-  * `Classical.choice`
+  * {name}`Classical.choice`
   * axiom
 :::
 ::::
@@ -863,8 +863,8 @@ Of the ten ZFC axioms, two remain axioms. The rest become rules, inductive types
 
 # Summary: foundations
 
-- Diaconescu: choice gives excluded middle, so `Classical.em` is a theorem.
+- Diaconescu: choice gives excluded middle, so {name}`Classical.em` is a theorem.
 - The kernel builds in the rules of 1.5, computation and literal arithmetic; `#print axioms` does not show them.
 - Proof irrelevance makes Lean incompatible with univalence.
-- Well-founded: induction along `r`; classically, minimal elements exist. `Acc` rules out infinite descent; typing rules out `s ∈ s`.
+- Well-founded: induction along `r`; classically, minimal elements exist. {name}`Acc` rules out infinite descent; typing rules out `s ∈ s`.
 - Of the ten ZFC axioms, two remain axioms; the rest become rules, types and definitions.

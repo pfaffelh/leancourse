@@ -41,10 +41,6 @@ open scoped NNReal ENNReal
 
 Mathematics — chapters 1 and 2
 
-:::class "key"
-Each number type is built with a type former of part 1, and the construction explains its arithmetic. What a proof rests on: three axioms, the kernel, well-founded relations.
-:::
-
 # How the number types are built
 
 :::table +colHeaders +rowSeps
@@ -185,9 +181,11 @@ example {α : Type} {a b : α} (r : α → α → Prop)
   exact this
 ```
 
-`P x`: "`x` lies in the class of `a`". Symmetry and transitivity give `↔`, {name}`propext` makes it `=`. Reflexivity gives `P ⟦a⟧`, `rw [h]` gives `P ⟦b⟧`, that is `r a b`.
+`P x`: "`x` lies in the class of `a`". Symmetry and transitivity give `↔`, {name}`propext` makes it `=`. Reflexivity gives `P (Quot.mk r a)`, `rw [h]` gives `P (Quot.mk r b)`, that is `r a b`.
 
 # Classes on paper and in Lean
+
+For an equivalence relation `r` on `α`, the class of `a` is `[a] = {x | r x a}`. In Lean it is `Quot.mk r a : Quot r`.
 
 :::table +colHeaders +rowSeps
 *
@@ -209,7 +207,7 @@ example {α : Type} {a b : α} (r : α → α → Prop)
 :::
 
 :::class "key"
-In Lean `⟦a⟧` has no elements: neither `y : ⟦a⟧` nor `x ∈ ⟦a⟧` makes sense. The proof has to go through a predicate on the quotient.
+In Lean `Quot.mk r a` has no elements: neither `y : Quot.mk r a` nor `x ∈ Quot.mk r a` makes sense. The proof has to go through a predicate on the quotient.
 :::
 
 # Computing with real numbers
@@ -591,32 +589,38 @@ Rules and axioms are in chapter 1.5: {name}`propext`, {name}`Quot.sound`, {name}
 
 # Diaconescu's theorem
 
-_Choice, {name}`propext` and {name}`funext` imply `p ∨ ¬p`._ Fix `p : Prop`.
+_Choice, {name}`propext` and {name}`funext` imply `p ∨ ¬p`._ The step that needs all three: if `p` holds, the predicates `x = True ∨ p` and `x = False ∨ p` are equal, so choice picks the same proposition from both.
 
+```live -panel -stretch
+theorem choose_eq {p : Prop} (hp : p)
+    (hU : ∃ x : Prop, x = True ∨ p)
+    (hV : ∃ x : Prop, x = False ∨ p) :
+    Classical.choose hU = Classical.choose hV := by
+  have : (fun x : Prop => x = True ∨ p)
+      = (fun x => x = False ∨ p) :=
+    funext fun x =>
+      propext ⟨fun _ => Or.inr hp, fun _ => Or.inr hp⟩
+  simp only [this]
 ```
-U V : Prop → Prop
-U x := (x = True) ∨ p      -- U True:  Or.inl rfl
-V x := (x = False) ∨ p     -- V False: Or.inl rfl
-
-choose      : (∃ x, P x) → α           -- Classical.choose
-choose_spec : (h : ∃ x, P x) → P (choose h)
-```
-
-Choice applies with `α = Prop`: {name}`True` satisfies `U`, {name}`False` satisfies `V`.
-
-- `u := choose ⟨True, Or.inl rfl⟩ : Prop`, with `hu : u = True ∨ p`
-- `v := choose ⟨False, Or.inl rfl⟩ : Prop`, with `hv : v = False ∨ p`
-
-`u`, `v` are propositions; we do not know which.
 
 # Diaconescu: the proof
 
-Case split on `hu : u = True ∨ p` and `hv : v = False ∨ p`.
+Choice gives `u` with `u = True ∨ p` and `v` with `v = False ∨ p`. A right side gives `p`. Otherwise `u = True ≠ False = v`, and `p` would give `u = v`: so `¬p`.
 
-1. `hu` or `hv` holds by its right side: `p`.
-2. `u = True`, `v = False`, so `u ≠ v`. It remains to show `p → u = v`; then `p → False`, that is `¬p` (no {name}`by_contra`). Assume `p`.
-   - Both `U x` and `V x` hold for every `x : Prop`. {name}`propext` gives `U x = V x`, {name}`funext` gives `U = V`.
-   - `u = choose h`, `v = choose h'` with `h : ∃ x, U x`, `h' : ∃ x, V x`. After rewriting with `U = V`, `h` and `h'` prove the same proposition, hence are equal (proof irrelevance). So `u = v`.
+```live -panel -stretch
+theorem diaconescu (p : Prop) : p ∨ ¬p := by
+  have hU : ∃ x : Prop, x = True ∨ p := ⟨True, .inl rfl⟩
+  have hV : ∃ x : Prop, x = False ∨ p := ⟨False, .inl rfl⟩
+  rcases Classical.choose_spec hU with hu | hp
+  · rcases Classical.choose_spec hV with hv | hp
+    · right
+      intro hp
+      have h := choose_eq hp hU hV
+      rw [hu, hv] at h
+      exact h ▸ trivial
+    · exact .inl hp
+  · exact .inl hp
+```
 
 :::class "key"
 The only non-constructive step is choice: it turns the proposition `p` into data, `u` and `v`, that can be compared.

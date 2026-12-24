@@ -121,8 +121,9 @@
     ta.addEventListener('input', () => { b.value = ta.value; store.set(b.key, b.value === b.src ? null : b.value); draw(b); schedule() })
     ta.addEventListener('keydown', abbrev)
     ta.addEventListener('keydown', e => {
-      if (e.key === 'Escape') { ta.blur(); e.preventDefault() }
-      if (e.key === 'PageDown' || e.key === 'PageUp') { ta.blur(); e.key === 'PageDown' ? Reveal.next() : Reveal.prev(); e.preventDefault() }
+      // (not on to reveal.js: after the blur it would take Escape for the overview, PageDown for a second step)
+      if (e.key === 'Escape') { ta.blur(); e.preventDefault(); e.stopPropagation() }
+      if (e.key === 'PageDown' || e.key === 'PageUp') { ta.blur(); e.key === 'PageDown' ? Reveal.next() : Reveal.prev(); e.preventDefault(); e.stopPropagation() }
     })
     ta.addEventListener('scroll', () => { hl.scrollLeft = marks.scrollLeft = ta.scrollLeft })
     for (const e of ['focus', 'click', 'keyup', 'select']) ta.addEventListener(e, () => { if (active !== b) setActive(b); else showInfo() })
@@ -318,13 +319,14 @@
     return ask
   }
 
-  // ---------- hovering: in an editor Lean's hover (/info), in the rendered block and the text Verso's ----------
+  // ---------- hovering: in the code Lean's hover (/info), in the editor and in the rendered block; in the text Verso's ----------
   let tip = null   // (made in start(): this script runs in the head, before there is a body)
   let hoverTimer = null, hoverSeq = 0
   const canvas = document.createElement('canvas').getContext('2d')
   function placeAt(ev) {
     const t = ev.target, b = blocks.find(x => x.ta === t)
-    if (!b || b.aStart == null) return null
+    if (!b) return placeInBlock(ev)
+    if (b.aStart == null) return null
     const cs = getComputedStyle(t), r = t.getBoundingClientRect(), scale = r.width / t.offsetWidth || 1   // (reveal.js scales the slide)
     const i = Math.floor(((ev.clientY - r.top) / scale - parseFloat(cs.paddingTop)) / parseFloat(cs.lineHeight))
     const text = t.value.split('\n')[i]
@@ -334,6 +336,28 @@
     let w = 0, col = 0
     for (const ch of text) { const cw = canvas.measureText(ch).width; if (w + cw > x) return { line: b.aStart + i, col: col + shift(b, i) }; w += cw; col++ }
     return null
+  }
+  // the same in the rendered block, before a click made it an editor: the character under the mouse,
+  // counted in the code's text (not in the output Verso shows inside the block)
+  function placeInBlock(ev) {
+    const b = blocks.find(x => !x.ed && !x.hidden && x.el.contains(ev.target))
+    if (!b || b.aStart == null || b.value !== b.src) return null
+    let node = null, off = 0
+    if (document.caretPositionFromPoint) { const c = document.caretPositionFromPoint(ev.clientX, ev.clientY); if (c) { node = c.offsetNode; off = c.offset } }
+    else if (document.caretRangeFromPoint) { const c = document.caretRangeFromPoint(ev.clientX, ev.clientY); if (c) { node = c.startContainer; off = c.startOffset } }
+    if (!node || node.nodeType !== 3 || !b.el.contains(node) || node.parentElement.closest('.hover-info, .command-output, .tactic-state')) return null
+    // (the caret falls between two characters: take the one whose box holds the mouse)
+    const hit = i => { if (i < 0 || i >= node.length) return false; const r = document.createRange(); r.setStart(node, i); r.setEnd(node, i + 1); return [...r.getClientRects()].some(q => ev.clientX >= q.left && ev.clientX <= q.right && ev.clientY >= q.top && ev.clientY <= q.bottom) }
+    if (hit(off)) {} else if (hit(off - 1)) off-- ; else return null
+    const walk = document.createTreeWalker(b.el, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('.hover-info, .command-output, .tactic-state') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT })
+    let before = ''
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (n === node) { before += n.data.slice(0, off); break }
+      before += n.data
+    }
+    const lines = before.split('\n'), i = lines.length - 1
+    if (i >= b.value.split('\n').length) return null
+    return { line: b.aStart + i, col: [...lines[i]].length + shift(b, i) }
   }
   async function hoverAt(ev) {
     const my = ++hoverSeq

@@ -3640,3 +3640,32 @@ gleichen Namens im Deck 1-3, mit Con-Leche in der Schlusszeile.
   `Checks/README.md` nachgezogen.
 - Die Logikblaetter auf `main` und im Export-Repo sagen noch "axioms
   (2.3)"; beim naechsten Release mitziehen.
+
+## 2026-12-24 -- Live-Lean auf den Folien (```` ```live ````)
+
+- **Ziel des Autors:** in der Vorlesung Code auf den Folien ändern, Lean prüft live, rechts ein
+  Fenster mit Zielen und Meldungen; **eine Quelle** (das Deck), kein zweites Format.
+- `Slides/Live.lean` definiert den Codeblock ```` ```live ````: dieselben Optionen wie
+  ```` ```lean ```` (`-panel`, `-stretch`, `+error`, `-show` …), beim Bauen genauso geprüft und
+  hervorgehoben. Dazu trägt der Code seinen Quelltext (`data-src`) und die `open`/`namespace`/
+  `set_option`-Zeilen aus dem Kopf des Decks (`data-pre`) als Attribute. Er setzt sie mit
+  `BlockExt.attr` direkt auf den Codekasten: ein `<div>` darum würde `r-stretch` brechen.
+  Ein Deck braucht `import Slides.Live` und `open VersoLive`.
+- `static/live.js` und `static/live.css` werden von **jedem** Deck geladen (`SlidesMain.lean`,
+  `deckHead`, Pfad `../../static/`), tun aber nur etwas, wo es ```` ```live ```` gibt. Das Skript
+  setzt `import Mathlib` + Kopf + alle Blöcke zu einer Datei zusammen, schickt sie an die Bridge
+  von Lean Sheets (`https://lean.mathematik.uni-freiburg.de/leancourse/lean/file`, Lean/Mathlib
+  **v4.36**), zeigt rechts ein Panel (Taste I, Breite ziehbar) und macht einen Block per Klick zum
+  Editor. Änderungen bleiben im Browser (localStorage, Knöpfe *Original*/*Alles zurück*).
+  `?live=0` schaltet es ab, `?backend=URL` nimmt eine andere Bridge. Anfragen gehen als
+  `text/plain`, damit der Browser keine CORS-Vorabfrage schickt (die Bridge liest JSON trotzdem).
+- **Warum keine `include_str`:** Lake verfolgt eingebundene Dateien nicht und vergleicht Inhalte,
+  `touch` hilft nicht. Als Dateien unter `static/` brauchen Änderungen keinen Lean-Neubau.
+- Die Bridge zerlegt Dateien an Zeilen, die mit einem Befehl beginnen. Nach `variable (n : ℕ) in`
+  rückt `live.js` die nächste Zeile deshalb um zwei Leerzeichen ein (und rechnet die Spalten zurück).
+- Umgestellt ist bisher nur `Slides/2-1-NumbersFoundations.lean` (24 Blöcke). Live melden dort zwei
+  Blöcke Fehler: `def recip` (gewollt, `+error`) und `Set ℕ = (ℕ → Prop) := rfl` (in v4.36 ist `Set`
+  eine Struktur; Kurs v4.34).
+- Gemessen: erste Prüfung des Decks 2,2 s, eine Änderung 0,03–0,06 s; Deck von GitHub Pages
+  240 ms. Die Bridge erlaubt jede Herkunft (`Access-Control-Allow-Origin: *`); einschränken auf
+  `pfaffelh.github.io` ist offen (Entscheidung des Autors).

@@ -1,8 +1,10 @@
 import VersoSlides
+import Slides.Live
 import Verso.Doc.Concrete
 import Mathlib
 
 open VersoSlides
+open VersoLive
 
 set_option pp.rawOnError true
 
@@ -94,7 +96,7 @@ structure Rat where
   reduced : num.natAbs.Coprime den
 ```
 
-```lean -panel -stretch
+```live -panel -stretch
 example : Int.negSucc 2 = -3 := rfl
 #eval (6 / 4 : ℚ)   -- 3 / 2
 ```
@@ -128,7 +130,7 @@ A real number: a Cauchy sequence of rationals; sequences whose difference tends 
 :::
 ::::
 
-```lean -panel -stretch
+```live -panel -stretch
 example (f g : CauSeq ℚ abs) :
     f ≈ g ↔ (f - g).LimZero := Iff.rfl
 ```
@@ -137,7 +139,7 @@ example (f g : CauSeq ℚ abs) :
 
 # Adding real numbers
 
-```lean -panel -stretch
+```live -panel -stretch
 example (f g : CauSeq ℚ abs) :
     CauSeq.Completion.mk f + CauSeq.Completion.mk g
       = CauSeq.Completion.mk (f + g) :=
@@ -154,7 +156,7 @@ This equation is the computation rule `Quot.lift φ h (Quot.mk r a) ⟶ φ a`.
 
 # When two real numbers are equal
 
-```lean -panel -stretch
+```live -panel -stretch
 example (f g : CauSeq ℚ abs) :
     Real.mk f = Real.mk g ↔ f ≈ g := Real.mk_eq
 ```
@@ -170,7 +172,7 @@ Constructively, `x ≠ y` is weaker than _apartness_: `|x - y| ≥ K` for some `
 
 # Equal classes
 
-```lean -panel -stretch
+```live -panel -stretch
 example {α : Type} {a b : α} (r : α → α → Prop)
     (hr : Equivalence r)
     (h : Quot.mk r a = Quot.mk r b) : r a b := by
@@ -185,17 +187,17 @@ example {α : Type} {a b : α} (r : α → α → Prop)
 
 `P x`: "`x` lies in the class of `a`". Symmetry and transitivity give `↔`, `propext` makes it `=`. Reflexivity gives `P ⟦a⟧`, `rw [h]` gives `P ⟦b⟧`, that is `r a b`.
 
-# Set theory and Lean
+# Classes on paper and in Lean
 
 :::table +colHeaders +rowSeps
 *
   * —
-  * set theory
+  * on paper (ZFC)
   * Lean
 *
   * a class `[a]`
   * the set of its elements
-  * a term of a new type
+  * a term of `Quot r`, not a type
 *
   * `[a] = [b] → a ∼ b`
   * `b ∈ [b] = [a]`, no argument
@@ -207,23 +209,23 @@ example {α : Type} {a b : α} (r : α → α → Prop)
 :::
 
 :::class "key"
-A class in Lean has no elements to look at: the proof has to go through a predicate on the quotient.
+In Lean `⟦a⟧` has no elements: neither `y : ⟦a⟧` nor `x ∈ ⟦a⟧` makes sense. The proof has to go through a predicate on the quotient.
 :::
 
 # Computing with real numbers
 
-```lean -panel -stretch
+```live -panel -stretch
 #eval (1 : ℝ) + 1   -- the first terms of a Cauchy sequence
 example : (1 : ℝ) + 1 = 2 := by norm_num
 ```
 
 `decide` fails: `DecidableEq ℝ` comes from `Classical.choice` and does not compute. `rfl` fails: `+` on `ℝ` does not reduce. Division, inverse and square root use choice too:
 
-```lean +error -panel -stretch
+```live +error -panel -stretch
 def recip (x : ℝ) : ℝ := 1 / x
 ```
 
-```lean -panel -stretch
+```live -panel -stretch
 noncomputable def reciprocal (x : ℝ) : ℝ := 1 / x
 ```
 
@@ -238,7 +240,7 @@ def NNReal := { r : ℝ // 0 ≤ r }      -- ℝ≥0
 def ENNReal := WithTop ℝ≥0            -- ℝ≥0∞
 ```
 
-```lean -panel -stretch
+```live -panel -stretch
 example : Complex.I ^ 2 = -1 := Complex.I_sq
 example (x : ℝ≥0) : 0 ≤ (x : ℝ) := x.2
 ```
@@ -247,7 +249,7 @@ example (x : ℝ≥0) : 0 ≤ (x : ℝ) := x.2
 
 # Arithmetic in ℕ and ℤ
 
-```lean -panel -stretch
+```live -panel -stretch
 example : (5 : ℕ) - 7 = 0 := rfl
 example : (7 : ℕ) / 2 = 3 := rfl
 example : (7 : ℕ) / 0 = 0 := rfl
@@ -265,7 +267,7 @@ Subtraction on `ℕ` is truncated; in `ℤ` the remainder is never negative.
 
 # Junk values
 
-```lean -panel -stretch
+```live -panel -stretch
 example : (1 : ℝ) / 0 = 0 := div_zero 1
 example : Real.sqrt (-1) = 0 :=
   Real.sqrt_eq_zero_of_nonpos (by norm_num)
@@ -330,7 +332,7 @@ The theorems about the value assume the predicate. `∑' n, f n`: the sum of the
   * `ℝ`, `ℝ≥0`, `ℝ≥0∞`
 :::
 
-```lean -panel -stretch
+```live -panel -stretch
 example (x : ℝ) : x ^ (1 / 2) = 1 := by norm_num
 example (x : ℝ) : x ^ ((1 : ℝ) / 2) = Real.sqrt x := by
   rw [Real.sqrt_eq_rpow]
@@ -342,7 +344,7 @@ A numeral in the exponent is a natural number: `1 / 2 = 0`.
 
 # The extended reals
 
-```lean -panel -stretch
+```live -panel -stretch
 example : (∞ : ℝ≥0∞) + 1 = ∞ := by simp
 example : (0 : ℝ≥0∞) * ∞ = 0 := by simp
 example : (∞ : ℝ≥0∞) - ∞ = 0 := by simp
@@ -395,7 +397,7 @@ example : (∞ : ℝ≥0∞).toReal = 0 := by simp
 
 # Where the arrow goes
 
-```lean -panel -stretch
+```live -panel -stretch
 variable (n : ℕ) in
 #check (n + 1 : ℝ)
 variable (n : ℕ) in
@@ -443,9 +445,9 @@ example : (((7 : ℕ) / 2 : ℕ) : ℝ) = 3 := by norm_num
 
 Same names for `Int.cast_*`, `Rat.cast_*`, `NNReal.coe_*`, `ENNReal.coe_*`. `Int.cast_sub` needs no hypothesis.
 
-# The cast tactics
+# Cast tactics, revisited
 
-```lean -panel -stretch
+```live -panel -stretch
 example (m n : ℕ) (h : m ≤ n) :
     ((n - m : ℕ) : ℝ) = n - m := by
   push_cast [h]
@@ -454,14 +456,13 @@ example (m n : ℕ) (h : (m : ℝ) < n) : m < n := by
   exact_mod_cast h
 ```
 
-- `push_cast`: casts towards the leaves; `push_cast [h]` also uses `h : m ≤ n` for `Nat.cast_sub`
-- `norm_cast`: casts towards the root, then removes them
-- `exact_mod_cast h`: `h` and goal differ only in casts
-- they use the lemmas marked `@[norm_cast]`
+- known from `1.1-c` and `1.7-a`: `push_cast` (casts towards the leaves), `norm_cast` (towards the root, then removes them), `exact_mod_cast h` (`h` and goal differ only in casts)
+- new: `push_cast [h]` also uses `h : m ≤ n`, which `Nat.cast_sub` needs
+- all three use the lemmas marked `@[norm_cast]`, those of the previous slide
 
 # `zify`: from ℕ to ℤ
 
-```lean -panel -stretch
+```live -panel -stretch
 example (m n : ℕ) (h : m ≤ n) :
     (n - m) * (n + m) = n ^ 2 - m ^ 2 := by
   have h2 : m ^ 2 ≤ n ^ 2 := Nat.pow_le_pow_left h 2
@@ -520,7 +521,7 @@ ENNReal.toReal_add : a ≠ ∞ → b ≠ ∞ →
 
 # `lift`: move to ℝ≥0 first
 
-```lean -panel -stretch
+```live -panel -stretch
 example (a b : ℝ≥0∞) (ha : a ≠ ∞) (hb : b ≠ ∞)
     (h : a ≤ b) : a.toReal ≤ b.toReal := by
   lift a to ℝ≥0 using ha
@@ -563,7 +564,7 @@ example (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) :
   * `0`
 :::
 
-```lean -panel -stretch
+```live -panel -stretch
 example : (-3 : ℤ).toNat = 0 := by decide
 example : ⌊(-2.7 : ℝ)⌋₊ = 0 := by norm_num
 ```
@@ -579,7 +580,7 @@ example : ⌊(-2.7 : ℝ)⌋₊ = 0 := by norm_num
 
 Rules and axioms are in chapter 1.5: `propext`, `Quot.sound`, `Classical.choice`. The excluded middle is not among them.
 
-```lean -panel -stretch
+```live -panel -stretch
 #print axioms Classical.em
 -- [propext, Classical.choice, Quot.sound]
 ```
@@ -590,14 +591,32 @@ Rules and axioms are in chapter 1.5: `propext`, `Quot.sound`, `Classical.choice`
 
 # Diaconescu's theorem
 
-_Choice, `propext` and `funext` imply `p ∨ ¬p`._
+_Choice, `propext` and `funext` imply `p ∨ ¬p`._ Fix `p : Prop`.
 
-Fix `p`. Let `U x := (x = True) ∨ p` and `V x := (x = False) ∨ p`. Choice gives `u`, `v` with `u = True ∨ p` and `v = False ∨ p`.
+```
+U V : Prop → Prop
+U x := (x = True) ∨ p      -- U True:  Or.inl rfl
+V x := (x = False) ∨ p     -- V False: Or.inl rfl
 
-1. One of the two holds by its right side: then `p`.
-2. Otherwise `u = True`, `v = False`, so `u ≠ v`. If `p` held, then `U = V` (`propext`, `funext`), and choice on equal predicates gives `u = v`. Hence `¬p`.
+choose      : (∃ x, P x) → α           -- Classical.choose
+choose_spec : (h : ∃ x, P x) → P (choose h)
+```
 
-Step 2 derives `False` from `p`: that is the definition of `¬p`, not `by_contra`.
+Choice applies with `α = Prop`: `True` satisfies `U`, `False` satisfies `V`.
+
+- `u := choose ⟨True, Or.inl rfl⟩ : Prop`, with `hu : u = True ∨ p`
+- `v := choose ⟨False, Or.inl rfl⟩ : Prop`, with `hv : v = False ∨ p`
+
+`u`, `v` are propositions; we do not know which.
+
+# Diaconescu: the proof
+
+Case split on `hu : u = True ∨ p` and `hv : v = False ∨ p`.
+
+1. `hu` or `hv` holds by its right side: `p`.
+2. `u = True`, `v = False`, so `u ≠ v`. It remains to show `p → u = v`; then `p → False`, that is `¬p` (no `by_contra`). Assume `p`.
+   - Both `U x` and `V x` hold for every `x : Prop`. `propext` gives `U x = V x`, `funext` gives `U = V`.
+   - `u = choose h`, `v = choose h'` with `h : ∃ x, U x`, `h' : ∃ x, V x`. After rewriting with `U = V`, `h` and `h'` prove the same proposition, hence are equal (proof irrelevance). So `u = v`.
 
 :::class "key"
 The only non-constructive step is choice: it turns the proposition `p` into data, `u` and `v`, that can be compared.
@@ -610,7 +629,7 @@ The only non-constructive step is choice: it turns the proposition `p` into data
 - the rules of 1.5 (proof irrelevance, η, impredicative `Prop`, restricted elimination, universes), the computation rules (1.1, 1.4), strict positivity (1.3)
 - arithmetic on `Nat` literals with GMP: `+`, `*`, `-`, `/`, `%`, `^`, `gcd`, `log2`, `beq`, `ble`, bit operations; `Int`, `Fin`, `Rat` reduce to these
 
-```lean -panel -stretch
+```live -panel -stretch
 theorem pf_irrel (p : Prop) (h1 h2 : p) : h1 = h2 := rfl
 #print axioms pf_irrel   -- does not depend on any axioms
 ```
@@ -690,7 +709,7 @@ inductive Acc (r : α → α → Prop) : α → Prop where
 
 # Why `Nat` is well-founded
 
-```lean -panel -stretch
+```live -panel -stretch
 #check (Nat.lt_wfRel.wf : WellFounded Nat.lt)
 ```
 
@@ -707,7 +726,7 @@ A natural number is a finite tower of `succ`: nothing infinite to descend throug
 
 # Sets are predicates
 
-```lean -panel -stretch
+```live -panel -stretch
 example : Set ℕ = (ℕ → Prop) := rfl
 example (p : ℕ → Prop) (x : ℕ) :
     x ∈ {y | p y} ↔ p x := Iff.rfl
@@ -719,7 +738,7 @@ example (p : ℕ → Prop) (x : ℕ) :
 
 # Why `s ∈ s` is impossible
 
-```lean -panel -stretch
+```live -panel -stretch
 #check @Set.instMembership   -- Membership α (Set α)
 
 def mySet : Set ℕ := {0}
@@ -736,7 +755,7 @@ In Lean, `s ∈ s` is not false but ill-formed. Russell's `{x | x ∉ x}` cannot
 
 # Cantor and Russell
 
-```lean -panel -stretch
+```live -panel -stretch
 #check @Function.cantor_surjective
 -- (f : α → Set α) : ¬Function.Surjective f
 ```

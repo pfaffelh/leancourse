@@ -6,7 +6,9 @@ Description=Lean for the live decks of the course (/leancourse/lean/; the probab
 # 2026-12-24)
 WorkingDirectory=%h/lean/course-v4.34
 Environment=PATH=%h/.elan/bin:/usr/bin:/bin
-Environment="BASE=import Mathlib"
+# (and `do_draw`, which deck 2-7 imports: Leancourse/DoDraw.lean, copied into the project and built by
+# server/deploy.sh; 2026-12-24)
+Environment="BASE=import Mathlib import Leancourse.DoDraw"
 # (the REPL v4.34 with `infoAt`, for /info: what VS Code shows at a place, in a clone of its own,
 # branch position-queries; built from leancourse's patch, see CLAUDE.md, 2026-12-24)
 Environment=REPL=%h/lean/repl-v4.34-info/.lake/build/bin/repl

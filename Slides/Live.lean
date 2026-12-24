@@ -40,7 +40,13 @@ def deckHeader : DocElabM String := do
   let keep (l : String) : Bool :=
     ["open ", "namespace ", "section", "noncomputable section", "variable ", "universe ", "set_option "].any
       (l.startsWith ·) && (l.splitOn "Verso").length == 1
-  return "\n".intercalate (lines.filter keep)
+  -- (not the lines inside a comment `/- … -/`: "section by section" in a deck's description)
+  let (out, _) := lines.foldl (init := (#[], false)) fun (out, inComment) l =>
+    let opens := l.startsWith "/-"
+    let closes := (l.splitOn "-/").length > 1
+    if inComment || opens then (out, !closes)
+    else (if keep l then out.push l else out, false)
+  return "\n".intercalate out.toList
 
 /-- The block as `VersoSlides` renders it, with the source as attributes (see the module doc). -/
 def liveBlock (src pre : String) (panel stretch shouldShow : Bool) (hls : Highlighted)

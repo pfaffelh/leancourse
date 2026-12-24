@@ -1,8 +1,10 @@
 import VersoSlides
+import Slides.Live
 import Verso.Doc.Concrete
 import Mathlib
 
 open VersoSlides
+open VersoLive
 
 set_option pp.rawOnError true
 
@@ -98,7 +100,7 @@ Every notion exists twice, multiplicative and additive; additive lemmas start wi
   * moreover `*` commutative
 :::
 
-```lean -panel -stretch
+```live -panel -stretch
 #check (inferInstance : AddCommMonoid ℕ)
 example (a b c : ℕ) : a + b + c = a + (b + c) :=
   add_assoc a b c
@@ -108,7 +110,7 @@ example (a b c : ℕ) : a + b + c = a + (b + c) :=
 
 A *group* is a monoid in which every element has an inverse: `Group α` (`a⁻¹`), `AddGroup α` (`-a`), and `CommGroup α`, `AddCommGroup α`.
 
-```lean -panel -stretch
+```live -panel -stretch
 #check (inferInstance : AddCommGroup ℤ)
 
 example {G : Type*} [Group G] (a : G) : a * a⁻¹ = 1 :=
@@ -129,7 +131,7 @@ A lemma proved for `[Group G]` applies to every group in Mathlib.
 - `CommRing α`: moreover `*` commutative
 - `Field α`: commutative ring, `0 ≠ 1`, every `a ≠ 0` invertible; `0⁻¹ = 0` by convention (chapter 2.1)
 
-```lean -panel -stretch
+```live -panel -stretch
 example (a b c : ℝ) : a * (b + c) = a * b + a * c :=
   mul_add a b c
 
@@ -143,7 +145,7 @@ example (a : ℝ) (ha : a ≠ 0) : a * a⁻¹ = 1 :=
 
 `ZMod n` is a commutative ring for every `n`, a field only for prime `n`. Instance search cannot prove primality, so the field instance asks for `[Fact p.Prime]` (chapter 1.6).
 
-```lean -panel -stretch
+```live -panel -stretch
 example (n : ℕ) : CommRing (ZMod n) := inferInstance
 example (p : ℕ) [Fact p.Prime] : Field (ZMod p) :=
   inferInstance
@@ -160,7 +162,7 @@ The instance is a function of `n`: `CommRing (ZMod n)` is a type that depends on
 
 The order is a separate class. `IsStrictOrderedRing ℝ`, a `Prop`-valued class: `a ≤ b → a + c ≤ b + c`, `0 ≤ 1`, `0 ≠ 1`, `0 < c → a < b → c * a < c * b`.
 
-```lean -panel -stretch
+```live -panel -stretch
 #check (inferInstance : LinearOrder ℝ)
 #check (inferInstance : IsStrictOrderedRing ℝ)
 
@@ -176,7 +178,7 @@ example (a b c : ℝ) (h : a ≤ b) : a + c ≤ b + c := by
 
 Morphisms are _bundled_: the function plus proofs that it preserves the operations, applied as a function through `DFunLike` (1.7). `M →* N` preserves `*`, `1`; `M →+ N` preserves `+`, `0`; `R →+* S` all four.
 
-```lean -panel -stretch
+```live -panel -stretch
 example (f : ℤ →+* ℚ) (a b : ℤ) :
     f (a * b) = f a * f b :=
   map_mul f a b
@@ -190,7 +192,7 @@ example (f : ℤ →+* ℚ) : f 0 = 0 := map_zero f
 
 `Subgroup G`, `Subring R`, `Ideal R` are bundled too: a carrier set and the proofs that it is closed under the operations.
 
-```lean -panel -stretch
+```live -panel -stretch
 example {G : Type*} [Group G] (H : Subgroup G) (a b : G)
     (ha : a ∈ H) (hb : b ∈ H) : a * b ∈ H :=
   H.mul_mem ha hb
@@ -206,7 +208,7 @@ example {G : Type*} [Group G] (H : Subgroup G) :
 
 # Subgroups form a complete lattice
 
-```lean -panel -stretch
+```live -panel -stretch
 #check (inferInstance : CompleteLattice (AddSubgroup ℤ))
 ```
 
@@ -223,7 +225,7 @@ The order API applies to subgroups, ideals and subrings.
 
 For a normal subgroup `N` of `G`, the quotient `G ⧸ N` is a group; for an ideal `I` of `R`, `R ⧸ I` is a ring. Normality is an instance `[N.Normal]`.
 
-```lean -panel -stretch
+```live -panel -stretch
 example {G : Type*} [Group G] (N : Subgroup G)
     [N.Normal] : Group (G ⧸ N) :=
   inferInstance
@@ -234,7 +236,7 @@ example (R : Type*) [CommRing R] (I : Ideal R) :
 
 # The integers mod 6 as a quotient
 
-```lean -panel -stretch
+```live -panel -stretch
 example (I : Ideal ℤ) : ℤ →+* ℤ ⧸ I := Ideal.Quotient.mk I
 #check (Int.quotientSpanNatEquivZMod 6 :
   ℤ ⧸ Ideal.span {(6 : ℤ)} ≃+* ZMod 6)
@@ -248,7 +250,7 @@ example (I : Ideal ℤ) : ℤ →+* ℤ ⧸ I := Ideal.Quotient.mk I
 
 Two subgroups with the same elements are equal; two morphisms that agree everywhere are equal. `ext` reduces to these; it uses lemmas tagged `@[ext]`, e.g. `Subgroup.ext`, `RingHom.ext`.
 
-```lean -panel -stretch
+```live -panel -stretch
 example {G : Type*} [Group G] (H K : Subgroup G)
     (h : ∀ g, g ∈ H ↔ g ∈ K) : H = K := by
   ext g
@@ -267,7 +269,7 @@ example {R S : Type*} [Ring R] [Ring S] (f g : R →+* S)
 - `exact?`, `apply?`, `#loogle`: lemma search
 - Names read the conclusion left to right, hypotheses after `of`: `le_sup_left` (`a ≤ a ⊔ b`), `inv_inv` (`a⁻¹⁻¹ = a`), `le_of_lt` (`a < b → a ≤ b`).
 
-```lean -panel -stretch
+```live -panel -stretch
 example {R : Type*} [CommRing R] (a b : R) :
     (a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2 := by
   ring

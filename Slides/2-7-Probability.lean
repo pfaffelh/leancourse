@@ -1,9 +1,11 @@
 import VersoSlides
+import Slides.Live
 import Verso.Doc.Concrete
 import Mathlib
 import Leancourse.DoDraw
 
 open VersoSlides
+open VersoLive
 
 set_option pp.rawOnError true
 
@@ -85,7 +87,7 @@ None of the four is a `Monad` instance.
 
 # Sets
 
-```lean -panel -stretch
+```live -panel -stretch
 example (f : ℕ → ℕ) (s : Set ℕ) : f <$> s = f '' s := rfl
 
 section
@@ -104,7 +106,7 @@ end
 
 # Finite sets
 
-```lean -panel -stretch
+```live -panel -stretch
 example : ({1, 2} : Finset ℕ).biUnion (fun n => {n, 10 * n})
     = {1, 2, 10, 20} := by
   decide
@@ -120,7 +122,7 @@ A finite set has no duplicates, so the elements `f a` must be compared: `Finset.
 
 `Filter.map f F` is the pushforward: `t ∈ Filter.map f F ↔ f ⁻¹' t ∈ F`.
 
-```lean -panel -stretch
+```live -panel -stretch
 example (f : ℕ → ℕ) (F : Filter ℕ) :
     f <$> F = Filter.map f F := rfl
 example (f : ℕ → ℕ) (F G : Filter ℕ) :
@@ -135,7 +137,7 @@ example (f : ℕ → ℕ) (F G : Filter ℕ) :
 
 A measure needs a σ-algebra. On `Bool`, `ℕ`, `ℤ`, `Fin n` it is the σ-algebra of all subsets: `DiscreteMeasurableSpace α`.
 
-```lean -panel -stretch
+```live -panel -stretch
 example : DiscreteMeasurableSpace ℕ := inferInstance
 
 example (f : ℕ → ℝ) : Measurable f := .of_discrete
@@ -149,7 +151,7 @@ Every hypothesis `Measurable f` that a Mathlib lemma asks for is `.of_discrete`.
 
 A distribution is a plain `Measure` with `[IsProbabilityMeasure P]`, that is `P Set.univ = 1`. Its masses are `P {a} : ℝ≥0∞`.
 
-```lean -panel -stretch
+```live -panel -stretch
 example (P : Measure Bool) [IsProbabilityMeasure P] :
     P {true} + P {false} = 1 := by
   rw [← measure_union (by simp)
@@ -163,7 +165,7 @@ There is no separate type of distributions.
 
 # The masses determine the measure
 
-```lean -panel -stretch
+```live -panel -stretch
 example (P Q : Measure ℕ) (h : ∀ n, P {n} = Q {n}) :
     P = Q :=
   Measure.ext_of_singleton h
@@ -185,7 +187,7 @@ Every measure is the sum of its point masses; an integral is a sum.
 
 `dirac a` puts mass `1` on `a` and `0` elsewhere: an experiment whose outcome is `a`.
 
-```lean -panel -stretch
+```live -panel -stretch
 example : dirac true {true} = 1 := by simp
 
 example : dirac true {false} = 0 := by simp
@@ -199,7 +201,7 @@ example : dirac true {false} = 0 := by simp
 
 `P.map f` gives `b` the mass that `P` gives to `f ⁻¹' {b}`. If `X` is a random variable with distribution `P`, then `P.map X` is the distribution of `X`.
 
-```lean -panel -stretch
+```live -panel -stretch
 example (P : Measure Bool) (f : Bool → ℕ) (n : ℕ) :
     P.map f {n} = P (f ⁻¹' {n}) :=
   Measure.map_apply .of_discrete (measurableSet_singleton n)
@@ -215,7 +217,7 @@ example (P : Measure Bool) :
 
 # The functor laws
 
-```lean -panel -stretch
+```live -panel -stretch
 example (P : Measure ℕ) : P.map id = P := Measure.map_id
 
 example (P : Measure ℕ) (f g : ℕ → ℕ) :
@@ -229,7 +231,7 @@ example (P : Measure ℕ) (f g : ℕ → ℕ) :
 
 Draw `a` from `P`, then from `κ a`; `κ : α → Measure β` is a *Markov kernel*. The mass at `b` sums over the first step:
 
-```lean -panel -stretch
+```live -panel -stretch
 theorem bind_singleton {α β : Type*}
     [MeasurableSpace α] [MeasurableSpace β]
     [Countable α] [DiscreteMeasurableSpace α]
@@ -245,7 +247,7 @@ theorem bind_singleton {α β : Type*}
 
 # `bind` on `Bool`, and `join`
 
-```lean -panel -stretch
+```live -panel -stretch
 example (P : Measure Bool) (κ : Bool → Measure Bool) :
     P.bind κ {true}
       = P {true} * κ true {true}
@@ -300,7 +302,7 @@ On a countable type every hypothesis holds: the laws hold without conditions.
 
 # The unit laws in Lean
 
-```lean -panel -stretch
+```live -panel -stretch
 section
 variable {α β γ : Type*}
   [MeasurableSpace α] [DiscreteMeasurableSpace α]
@@ -317,7 +319,7 @@ end
 
 # Associativity, and `map`
 
-```lean -panel -stretch
+```live -panel -stretch
 section
 variable {α β γ : Type*}
   [MeasurableSpace α] [DiscreteMeasurableSpace α]
@@ -339,7 +341,7 @@ end
 
 Write `map` as `bind` with `dirac`, then use the laws. A map before a second step is absorbed into the kernel:
 
-```lean -panel -stretch
+```live -panel -stretch
 example {α β γ : Type*}
     [MeasurableSpace α] [DiscreteMeasurableSpace α]
     [MeasurableSpace β] [DiscreteMeasurableSpace β]
@@ -360,14 +362,14 @@ example {α β γ : Type*}
 - `let x ← P` followed by `k x` is `P.bind (fun x => k x)`;
 - `return e` is `dirac e`.
 
-```lean -panel -stretch
+```live -panel -stretch
 example (P : Measure Bool) (κ : Bool → Measure Bool) :
     (do_draw let x ← P; κ x) = P.bind κ := rfl
 ```
 
 # Two fair coins
 
-```lean -panel -stretch
+```live -panel -stretch
 noncomputable def coin : Measure Bool :=
   (1 / 2 : ℝ≥0∞) • dirac true
     + (1 / 2 : ℝ≥0∞) • dirac false
@@ -423,7 +425,7 @@ The monad laws say how blocks are rewritten.
 
 A Bernoulli trial with success probability `p`: two point masses. (The game takes `p : I`, so that `1 - p` needs no hypothesis.)
 
-```lean -panel -stretch
+```live -panel -stretch
 noncomputable def Ber (p : ℝ≥0∞) : Measure Bool :=
   p • dirac true + (1 - p) • dirac false
 
@@ -440,7 +442,7 @@ example (p : ℝ≥0∞) (hp : p ≤ 1) :
 
 Successes in `n + 1` trials: one trial, then `n` more, then the sum.
 
-```lean -panel -stretch
+```live -panel -stretch
 noncomputable def binomial (p : ℝ≥0∞) : ℕ → Measure ℕ
   | 0 => dirac 0
   | n + 1 => do_draw

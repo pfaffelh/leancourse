@@ -3664,8 +3664,16 @@ gleichen Namens im Deck 1-3, mit Con-Leche in der Schlusszeile.
   `touch` hilft nicht. Als Dateien unter `static/` brauchen Änderungen keinen Lean-Neubau.
 - Die Bridge zerlegt Dateien an Zeilen, die mit einem Befehl beginnen. Nach `variable (n : ℕ) in`
   rückt `live.js` die nächste Zeile deshalb um zwei Leerzeichen ein (und rechnet die Spalten zurück).
-- Umgestellt ist bisher nur `Slides/2-1-NumbersFoundations.lean` (24 Blöcke); live meldet nur
-  `def recip` einen Fehler (gewollt, `+error`).
+- Umgestellt sind alle Decks von Kapitel 2: `2-1` (26 Blöcke), `2-3` (20), `2-5` (12), `2-6` (17),
+  `2-7` (18). Live melden nur die gewollten `+error`-Blöcke einen Fehler (`def recip` in 2-1,
+  `idEquiv` in 2-3). Kapitel 1 ist noch ```` ```lean ````.
+- **`do_draw` auf dem Server:** Deck 2-7 importiert `Leancourse.DoDraw`, die Bridge lädt aber nur
+  `BASE`. Deshalb `BASE=import Mathlib import Leancourse.DoDraw` in der Servicedatei;
+  `server/deploy.sh` kopiert `Leancourse/DoDraw.lean` und `server/course/lakefile.lean` nach
+  `~/lean/course-v4.34` auf polya und baut dort. Ein Deck, das weitere Kursdateien importiert,
+  braucht dasselbe.
+- `deckHeader` (`Slides/Live.lean`) überspringt Zeilen in `/- … -/`: die Deckbeschreibung von 2-7
+  enthielt eine Zeile "section by section: …", die als `section`-Befehl mitgeschickt wurde.
 - Panel wie die Infoview von VS Code, englisch: Tactic state, Messages an der Cursorstelle, alle
   Meldungen der Folie; statt Zeilennummern die Codezeile mit unterstrichener Stelle, Klick springt
   hin. Hover im Editor, Tactic state und *Expected type* an der Cursorstelle sind Leans eigene,

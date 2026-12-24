@@ -1,8 +1,10 @@
 import VersoSlides
+import Slides.Live
 import Verso.Doc.Concrete
 import Mathlib
 
 open VersoSlides
+open VersoLive
 
 set_option pp.rawOnError true
 
@@ -69,7 +71,7 @@ A set is not a new type. `s : Set α` selects terms of `α`, and its elements ke
 
 # Sets are predicates
 
-```lean -panel -stretch
+```live -panel -stretch
 example : Set ℕ = (ℕ → Prop) := rfl
 
 def Evens : Set ℕ := { n | n % 2 = 0 }
@@ -132,7 +134,7 @@ The operations are defined pointwise on the predicates. Each line is `Iff.rfl`.
 
 For a family `s : ι → Set α`:
 
-```lean -panel -stretch
+```live -panel -stretch
 example (s : ℕ → Set ℕ) (a : ℕ) :
     (a ∈ ⋃ i, s i) ↔ ∃ i, a ∈ s i := Set.mem_iUnion
 example (s : ℕ → Set ℕ) (a : ℕ) :
@@ -149,14 +151,14 @@ Membership in an indexed union is an `∃`, in an indexed intersection a `∀`.
 
 # Set equality
 
-```lean -panel -stretch
+```live -panel -stretch
 example (s t : Set ℕ) :
     s = t ↔ ∀ a, a ∈ s ↔ a ∈ t :=
   ⟨fun h a => by rw [h], fun h => Set.ext h⟩
 
 example : { n : ℕ | n % 2 = 0 } = { n | 2 ∣ n } := by
   ext n
-  simp only [Set.mem_setOf_eq]
+  simp only [Set.mem_ofPred_eq]
   constructor <;> intro h <;> omega
 
 example : (⋃ n : ℕ, {n}) = Set.univ := by
@@ -171,7 +173,7 @@ Two sets are equal when they have the same members. `ext` turns `s = t` into `a 
 
 # Image and preimage
 
-```lean -panel -stretch
+```live -panel -stretch
 example (f : ℕ → ℕ) (s : Set ℕ) (y : ℕ) :
     y ∈ f '' s ↔ ∃ x, x ∈ s ∧ f x = y := Iff.rfl
 example (f : ℕ → ℕ) (t : Set ℕ) (x : ℕ) :
@@ -188,7 +190,7 @@ Membership in the image is an `∃`; membership in the preimage is `f x ∈ t`.
 
 # Image, preimage, inclusion
 
-```lean -panel -stretch
+```live -panel -stretch
 example (f : ℕ → ℕ) (s t : Set ℕ) :
     f '' s ⊆ t ↔ s ⊆ f ⁻¹' t := by
   constructor
@@ -209,7 +211,7 @@ The preimage commutes with all set operations, by `rfl`. The image commutes with
 
 # Injective and surjective
 
-```lean -panel -stretch
+```live -panel -stretch
 example (f : ℕ → ℕ) : Function.Injective f ↔
     ∀ a b, f a = f b → a = b := Iff.rfl
 example (f : ℕ → ℕ) : Function.Surjective f ↔
@@ -231,7 +233,7 @@ Both are definitions with quantifiers; `intro` unfolds them.
 
 # Bijections and equivalences
 
-```lean -panel -stretch
+```live -panel -stretch
 example (f : ℕ → ℕ) : Function.Bijective f ↔
     Function.Injective f ∧ Function.Surjective f := Iff.rfl
 example (f : ℕ → ℕ) :
@@ -241,12 +243,12 @@ example (f : ℕ → ℕ) :
 
 `α ≃ β`: a map, its inverse, and proofs that they are inverse. `Equiv.ofBijective` chooses the inverse with `Classical.choice`:
 
-```lean +error -panel -stretch
+```live +error -panel -stretch
 def idEquiv : ℕ ≃ ℕ :=
   Equiv.ofBijective id Function.bijective_id
 ```
 
-```lean -panel -stretch
+```live -panel -stretch
 noncomputable def idEquiv' : ℕ ≃ ℕ :=
   Equiv.ofBijective id Function.bijective_id
 ```
@@ -265,7 +267,7 @@ structure Finset (α : Type*) where
   nodup : val.Nodup
 ```
 
-```lean -panel -stretch
+```live -panel -stretch
 example : Finset.range 4 = {0, 1, 2, 3} := by decide
 example : ({1, 2, 3} : Finset ℕ).card = 3 := by decide
 example : ∑ i ∈ Finset.range 4, i = 6 := by decide
@@ -284,7 +286,7 @@ A `Finset` is data, so `decide` computes with it.
 
 `∑ i ∈ s, f i` is typed `\sum`, `∏` is `\prod`. The sum over `Finset.range n` runs over `0, …, n - 1`.
 
-```lean -panel -stretch
+```live -panel -stretch
 example (n : ℕ) :
     ∑ i ∈ Finset.range n, (2 * i + 1) = n ^ 2 := by
   induction n with
@@ -337,7 +339,7 @@ The `0` for an infinite set is a junk value; theorems about `ncard` assume `s.Fi
 
 A function defined only on `s`, or a sum over its elements, needs a type. The coercion `↥s` is the subtype `{ x // x ∈ s }`.
 
-```lean -panel -stretch
+```live -panel -stretch
 example : ↥Evens = { x : ℕ // x ∈ Evens } := rfl
 example : ↥Evens := ⟨4, by show 4 % 2 = 0; decide⟩
 example (x : ↥Evens) : (x : ℕ) % 2 = 0 := x.2
@@ -420,7 +422,7 @@ Names read the conclusion left to right, hypotheses after `of`: `le_sup_left` (`
 
 # Partial orders in Lean
 
-```lean -panel -stretch
+```live -panel -stretch
 #check (inferInstance : LinearOrder ℕ)
 
 example (a b c : ℕ) (hab : a ≤ b) (hbc : b ≤ c) :
@@ -439,7 +441,7 @@ example (a b : ℕ) (h : a < b) : a ≠ b := ne_of_lt h
 
 `Set α` is partially ordered by `⊆`. In general the order is not linear: `{0}` and `{1}` are incomparable.
 
-```lean -panel -stretch
+```live -panel -stretch
 example (A B C : Set ℕ) (hAB : A ⊆ B) (hBC : B ⊆ C) :
     A ⊆ C :=
   Set.Subset.trans hAB hBC
@@ -476,7 +478,7 @@ In `Set α`, the join is `∪` and the meet is `∩`.
 
 # Lattices in Lean
 
-```lean -panel -stretch
+```live -panel -stretch
 example (A B : Set ℕ) : A ⊆ A ∪ B :=
   Set.subset_union_left
 
@@ -497,7 +499,7 @@ example {α : Type*} [Lattice α] (a b : α) :
 
 A *complete lattice* is a partial order in which every subset has a supremum `sSup s` and an infimum `sInf s`. Class: `CompleteLattice α`. Then `⊤ = sSup Set.univ` and `⊥ = sInf Set.univ`.
 
-```lean -panel -stretch
+```live -panel -stretch
 #check (inferInstance : CompleteLattice (Set ℕ))
 
 example (S : Set (Set ℕ)) : sSup S = ⋃₀ S := rfl
@@ -517,7 +519,7 @@ For `f : α → β` between preorders:
 - `Antitone f`: `a ≤ b → f b ≤ f a`
 - `StrictMono f`: `a < b → f a < f b`
 
-```lean -panel -stretch
+```live -panel -stretch
 example : Monotone (fun n : ℕ ↦ n + 1) :=
   fun _ _ h ↦ Nat.add_le_add_right h 1
 
@@ -576,7 +578,7 @@ Part 2 is the dual statement.
 
 # A least fixed point
 
-```lean -panel -stretch
+```live -panel -stretch
 example {X : Type*} :
     OrderHom.lfp
       ⟨(fun _ : Set X ↦ (∅ : Set X)),
@@ -595,7 +597,7 @@ Uses: semantics of recursive definitions; Schröder–Bernstein (an operator on 
 
 Preorders `α`, `β`; maps `l : α → β`, `u : β → α` with `l a ≤ b ↔ a ≤ u b`:
 
-```lean -panel -stretch
+```live -panel -stretch
 example {α β : Type*} (f : α → β) :
     GaloisConnection (Set.image f) (Set.preimage f) :=
   fun _ _ => Set.image_subset_iff
@@ -634,7 +636,7 @@ For `gc : GaloisConnection l u`, proved once in Mathlib:
 - `a ≤ u (l a)`, `l (u b) ≤ b` (`gc.le_u_l`, `gc.l_u_le`)
 - `l` preserves `⊔`, `u` preserves `⊓` (`gc.l_sup`, `gc.u_inf`)
 
-```lean -panel -stretch
+```live -panel -stretch
 example {α β : Type*} (f : α → β) (s t : Set α) :
     f '' (s ∪ t) = f '' s ∪ f '' t :=
   Set.image_preimage.l_sup

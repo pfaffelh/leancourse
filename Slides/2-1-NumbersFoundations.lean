@@ -597,9 +597,9 @@ theorem choose_eq {p : Prop} (hp : p)
     (hV : ∃ x : Prop, x = False ∨ p) :
     Classical.choose hU = Classical.choose hV := by
   have : (fun x : Prop => x = True ∨ p)
-      = (fun x => x = False ∨ p) :=
-    funext fun x =>
-      propext ⟨fun _ => Or.inr hp, fun _ => Or.inr hp⟩
+      = (fun x => x = False ∨ p) := by
+    ext x
+    constructor <;> intro _ <;> exact Or.inr hp
   simp only [this]
 ```
 

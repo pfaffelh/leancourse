@@ -3668,9 +3668,21 @@ gleichen Namens im Deck 1-3, mit Con-Leche in der Schlusszeile.
   `def recip` einen Fehler (gewollt, `+error`).
 - Panel wie die Infoview von VS Code, englisch: Tactic state, Messages an der Cursorstelle, alle
   Meldungen der Folie; statt Zeilennummern die Codezeile mit unterstrichener Stelle, Klick springt
-  hin. Hover im Editor: Bezeichner (`/hover`), lokale Namen (Typ aus den Zielen, sonst aus der
-  Bindung im Block), Notation (die Bridge liefert seit 24.12. auch einzeilige Teilterme ohne
-  `ident`), Schlüsselwörter (Tabelle in `live.js`).
+  hin. Hover im Editor, Tactic state und *Expected type* an der Cursorstelle sind Leans eigene,
+  wie in VS Code: `POST /info {sid, file, line, col}` an die Bridge, die fragt die REPL mit dem
+  neuen Befehl `{"infoAt": env, "pos": …}` (Antwort ~20 ms auf dem Server). Die geratenen Hovers
+  (Symboltabelle, Schlüsselwörter, lokale Namen aus den Zielen) sind weg.
+- **Die REPL ist dafür gepatcht** (lokal `../repl-v4.34`, Branch `position-queries`, ein Commit,
+  ~170 Zeilen Lean in `REPL/InfoAt.lean`, `JSON.lean`, `Main.lean`, Test `test/info_at.in`).
+  Ein Befehl mit `"keepInfo": true` behält Text und Info-Trees; `infoAt` ruft darauf dieselben
+  Funktionen wie Leans Sprachserver (`hoverableInfoAtM?`/`Info.fmtHover?`, `goalsAt?`,
+  `termGoalAt?`, Syntax-Docstrings). Auf polya als eigener Klon `~/lean/repl-v4.34-info` gebaut
+  (Patch per `git format-patch`/`git am`), nur die Kurs-Bridge nutzt ihn; die Spiele laufen mit
+  der unveränderten REPL 4.36. Ein PR an `leanprover-community/repl` ist bewusst noch nicht
+  gestellt (Autor: später). Upstream gab es nichts Vergleichbares (Stand 24.12., verwandt nur
+  #110 Prefix-Sharing und #83 Speicher).
+- Tooltip: `box-sizing: border-box`, sonst rechnet `max-height` ohne Padding und ein langer
+  Docstring deckt die Zeile unter der Maus zu (dann kommen dort keine Hovers mehr an).
 - Text: Inline-Code, der eine Konstante nennt, ist `{name}` bzw. `{name C}` (auch Ausdrücke mit
   genau einer Konstante am Kopf, `(f - g).LimZero`). VersoSlides zeigt die Info nur per Klick
   (Lightbox), `live.js` zusätzlich beim Hovern aus `-verso-docs.json`. Umbauskript

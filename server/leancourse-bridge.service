@@ -7,7 +7,9 @@ Description=Lean for the live decks of the course (/leancourse/lean/; the probab
 WorkingDirectory=%h/lean/course-v4.34
 Environment=PATH=%h/.elan/bin:/usr/bin:/bin
 Environment="BASE=import Mathlib"
-Environment=REPL=%h/lean/repl-v4.34/.lake/build/bin/repl
+# (the REPL v4.34 with `infoAt`, for /info: what VS Code shows at a place, in a clone of its own,
+# branch position-queries; built from leancourse's patch, see CLAUDE.md, 2026-12-24)
+Environment=REPL=%h/lean/repl-v4.34-info/.lake/build/bin/repl
 # (MEMORY_GB: a process with the index of exact? has 3 GB of its own; at 6 GB it was restarted right
 # after building it, 2026-12-20; now restarted when idle above 4.5 GB, killed above 9)
 Environment=SANDBOX=1 FILES=1 POOL=3 TIMEOUT=60 MEMORY_GB=9

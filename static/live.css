@@ -71,11 +71,14 @@ body.live-dragging { user-select: none; cursor: col-resize; }
 .reveal .live-ed .so { color: #b7791f; font-weight: 600; }
 .reveal .live-marks .e { text-decoration: underline wavy #c62828; text-decoration-skip-ink: none; text-underline-offset: 3px; }
 .reveal .live-marks .w { text-decoration: underline wavy #b7791f; text-decoration-skip-ink: none; text-underline-offset: 3px; }
-.live-tip { position: fixed; z-index: 50; max-width: min(640px, calc(100vw - 16px)); max-height: 60vh; overflow: auto; background: #fff; border: 1px solid #e3e6ee; border-radius: 8px; box-shadow: 0 6px 24px rgba(20, 28, 45, .18); padding: 8px 12px; font: 13.5px/1.45 system-ui, sans-serif; color: #1f2430; }
+.live-tip { box-sizing: border-box; position: fixed; z-index: 50; max-width: min(640px, calc(100vw - 16px)); max-height: 60vh; overflow: auto; background: #fff; border: 1px solid #e3e6ee; border-radius: 8px; box-shadow: 0 6px 24px rgba(20, 28, 45, .18); padding: 8px 12px; font: 13.5px/1.45 system-ui, sans-serif; color: #1f2430; }
 .live-tip pre { font: 13.5px/1.45 "JuliaMono", "DejaVu Sans Mono", monospace; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
 .live-tip .tdoc { border-top: 1px solid #e3e6ee; margin-top: 6px; padding-top: 4px; }
 .live-tip .tdoc p { margin: 6px 0; }
 .live-tip .tdoc pre { background: #e6ebf4; padding: 6px 8px; border-radius: 6px; margin: 6px 0; }
+.live-tip .tdoc pre.sig { background: none; padding: 0; border-radius: 0; margin: 2px 0; }
+.live-tip > .tdoc:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+.live-tip .tdoc ul { margin: 4px 0; padding-left: 18px; }
 .live-tip code { font-family: "JuliaMono", "DejaVu Sans Mono", monospace; background: #e6ebf4; padding: 0 3px; border-radius: 3px; }
 /* Lean in the text ({name}, {lean}): coloured like the code, without VersoSlides' grey box */
 .reveal code.hl.lean.inline { background: none; padding: 0; }

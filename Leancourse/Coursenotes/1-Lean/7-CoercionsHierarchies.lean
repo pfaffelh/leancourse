@@ -249,7 +249,7 @@ def ratDiv' (a b : ℕ) : ℚ := ((a / b : ℕ) : ℚ)
 The infoview shows where the `↑` sits. Three further traps:
 
 * `↑n` without a target type does nothing: `def noTarget (n : ℕ) := ↑n` has type `ℕ → ℕ`.
-* A hypothesis `h : n < 5` does not prove `(n : ℤ) < 5` by `exact h`: the two statements differ by a `↑`. `exact_mod_cast h` does ({ref "number-casts"}[chapter 2.1]).
+* A hypothesis `h : n < 5` does not prove `(n : ℤ) < 5` by `exact h`: the two statements differ by a `↑`. `exact_mod_cast h` does.
 * `ring` and `linarith` treat `↑(n - 1)` as an unknown; `push_cast` moves the `↑` inwards first.
 
 ```lean
@@ -305,7 +305,7 @@ example : ⌊(-2.5 : ℝ)⌋₊ = 0 := by norm_num
 example : (-3 : ℝ).toNNReal = 0 := by simp
 ```
 
-All casts and the functions back, including `ℝ≥0∞`, the lemmas that move casts, and the tactics `push_cast`, `norm_cast` and `exact_mod_cast` are in {ref "number-casts"}[Casts] in chapter 2.1, once the number types are built.
+All casts and the functions back, including `ℝ≥0∞`, and the lemmas that move casts, with their hypotheses, are in {ref "number-casts"}[Casts] in chapter 2.1, once the number types are built.
 
 # Hierarchies with `extends`
 %%%

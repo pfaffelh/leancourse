@@ -1,0 +1,28 @@
+[Unit]
+Description=Lean for the live decks of the course (/leancourse/lean/; the probability game's server/bridge.py with FILES=1, in bubblewrap)
+
+[Service]
+# (Lean and Mathlib of the course, v4.34, its own project; the games keep ~/lean/journal, v4.36;
+# 2026-12-24)
+WorkingDirectory=%h/lean/course-v4.34
+Environment=PATH=%h/.elan/bin:/usr/bin:/bin
+Environment="BASE=import Mathlib"
+Environment=REPL=%h/lean/repl-v4.34/.lake/build/bin/repl
+# (MEMORY_GB: a process with the index of exact? has 3 GB of its own; at 6 GB it was restarted right
+# after building it, 2026-12-20; now restarted when idle above 4.5 GB, killed above 9)
+Environment=SANDBOX=1 FILES=1 POOL=3 TIMEOUT=60 MEMORY_GB=9
+# (only the course's pages may ask, the decks on GitHub Pages: another site's page gets 403; a request
+# without an Origin passes, a script can claim any; 2026-12-24)
+Environment="ORIGINS=https://pfaffelh.github.io"
+# (the index of exact?, apply?, rw? built after each start, one process at a time: server/warm/search.lean of leancourse)
+Environment=WARM=%h/lean/leancourse-warm
+Environment=SERVERSTATS=%h/lean/leancourse-server.jsonl
+ExecStart=/usr/bin/python3 -I %h/lean/probability-game/server/bridge.py 8094
+Restart=always
+RestartSec=5
+# all REPLs together, and their processes
+MemoryMax=24G
+TasksMax=256
+
+[Install]
+WantedBy=default.target

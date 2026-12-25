@@ -662,7 +662,7 @@ structure Equiv (α β : Sort*) where
   right_inv : RightInverse invFun toFun
 ```
 
-- _Univalence_ (Voevodsky, HoTT): `Equiv.cast : (A = B) → (A ≃ B)`, `rfl ↦ id`, is a bijection.
+- _Univalence_ (Voevodsky, HoTT): `Equiv.cast : {A B : Sort u} → A = B → A ≃ B`, `rfl ↦ id`, is a bijection. `A`, `B` are implicit; `@Equiv.cast A B` names them.
 
 :::class "key"
 More than `A ≃ B ↔ A = B`: as many proofs of `A = B` as equivalences.
@@ -686,6 +686,43 @@ example : ¬ Univalence := by
 
 :::class "key"
 In Lean equivalent structures are related by `≃`, not by `=`.
+:::
+
+# Lean and HoTT
+
+:::table +colHeaders +rowSeps
+*
+  * —
+  * Lean
+  * HoTT
+*
+  * `a = b` lives in
+  * `Prop`
+  * `Type` (paths)
+*
+  * proof irrelevance holds for
+  * every `Prop`, so for `a = b`
+  * mere propositions only (at most one element)
+*
+  * proofs of `Bool = Bool`
+  * one (axiom K)
+  * two, one for `id`, one for `not`
+*
+  * univalence
+  * false (previous slide)
+  * an axiom
+*
+  * `A ≃ B` gives `A = B`
+  * for propositions only: {name}`propext`
+  * for all types
+*
+  * function extensionality
+  * a theorem from {name}`Quot.sound`
+  * follows from univalence
+:::
+
+:::class "key"
+Univalence contradicts axiom K, not proof irrelevance.
 :::
 
 # Two mechanisms against vicious circles
@@ -750,19 +787,21 @@ inductive Acc (r : α → α → Prop) : α → Prop where
 # Why `Nat` is well-founded
 
 ```live -panel -stretch
-#check (Nat.lt_wfRel.wf : WellFounded Nat.lt)
+theorem acc_lt (n : ℕ) : Acc (· < ·) n := by
+  induction n with
+  | zero =>
+    constructor
+    intro m hm
+    omega
+  | succ n ih =>
+    constructor
+    intro m hm
+    rcases Nat.lt_succ_iff_lt_or_eq.mp hm with h | rfl
+    · exact Acc.inv ih h
+    · exact ih
 ```
 
-`Acc (· < ·) n`, by induction on `n`:
-
-- `0`: vacuously, there is no `m < 0`.
-- `n + 1`: a predecessor `m < n + 1` is `n` (induction hypothesis) or `m < n`, and then {name Acc}`Acc n` gives {name Acc}`Acc m` ({name}`Acc.inv`).
-
-Induction along `<` on `ℕ` is strong induction, {name}`Nat.strong_induction_on`.
-
-:::class "key"
-A natural number is a finite tower of {name Nat.succ}`succ`: nothing infinite to descend through.
-:::
+A predecessor of `n + 1` is `n` (`ih`) or below `n` ({name}`Acc.inv`). Hence `⟨acc_lt⟩ : WellFounded (· < ·)`.
 
 # Sets are predicates
 
@@ -796,14 +835,18 @@ In Lean, `s ∈ s` is not false but ill-formed. Russell's `{x | x ∉ x}` cannot
 # Cantor and Russell
 
 ```live -panel -stretch
-#check @Function.cantor_surjective
--- (f : α → Set α) : ¬Function.Surjective f
+theorem no_surj {α : Type} (f : α → Set α) :
+    ¬ Function.Surjective f := by
+  intro hf
+  obtain ⟨a, ha⟩ := hf {x | x ∉ f x}
+  have h : a ∈ f a ↔ a ∉ f a := by
+    rw [Set.ext_iff] at ha
+    exact ha a
+  exact iff_not_self h
 ```
 
-- No type `α` equals `α → Prop`: there is no surjection `α → Set α`.
-- Diagonal: `{x | x ∉ f x}` is no `f a`, else `a ∈ f a ↔ a ∉ f a`.
-- This set is Russell's `{x | x ∉ x}`. Cantor concludes that no surjection exists where naive set theory finds a contradiction. The same diagonal makes a negative occurrence fatal (chapter 1.3).
-- One level up, `Type : Type` gives Girard's paradox; the universe hierarchy rules it out (Project 4).
+- `{x | x ∉ f x}` is Russell's `{x | x ∉ x}`. Where naive set theory finds a contradiction, Cantor concludes that no surjection exists. In Mathlib: {name}`Function.cantor_surjective`.
+- The same diagonal makes a negative occurrence fatal (chapter 1.3). One level up, `Type : Type` gives Girard's paradox (Project 4).
 
 # Lean and ZFC
 
@@ -844,7 +887,7 @@ In Lean, `s ∈ s` is not false but ill-formed. Russell's `{x | x ∉ x}` cannot
 :::
 ::::
 
-Werner 1997: ZFC embeds into the CIC, and a dialect of the CIC embeds into ZFC with a hierarchy of inaccessible cardinals. This is not a statement about the type theory Lean implements.
+Werner 1997: ZFC + n inaccessibles and the CIC with n universes plus axioms like Lean's three are equiconsistent. The differences above are in the language, not in the strength. For Lean itself a complete proof is missing (chapter 1.5).
 
 # The ZFC axioms in Lean
 

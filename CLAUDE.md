@@ -3740,3 +3740,13 @@ gleichen Namens im Deck 1-3, mit Con-Leche in der Schlusszeile.
   jetzt fast von Rand zu Rand; ein vierter Eintrag (`Lattice`, zwischen `PartialOrder` und
   `LinearOrder`; in Mathlib per Instanz `LinearOrder.toLattice`, nicht per `extends`) passt nur
   mit kleineren Bildern.
+- Galois-Verbindungen (Deck 2-3 und Kapitel 2.4): neue Folien *More Galois connections*
+  (`(· - k) ⊣ (· + k)`, `Int.ceil ⊣ Int.cast`, `(p ∧ ·) ⊣ (p → ·)`, `f ⁻¹' ⊣ Set.kernImage f`) und
+  *A proof with `f ''` and `f ⁻¹'`* (`f '' (f ⁻¹' (f '' s)) = f '' s` mit `rw [Set.image_subset_iff]`);
+  im Kapitel derselbe Beweis und vier Tabellenzeilen. Quantile und `≤st` (fehlen in Mathlib) stehen
+  als Seminarthema in `SEMINAR.md`.
+- **Doppelter Hover in Live-Bloecken:** VersoSlides unterdrueckt Versos tippy-Hover nur in Bloecken
+  *mit* Panel, Live-Bloecke sind meist `-panel`. Seit `live.js` dort Leans Hover zeigt, erschienen
+  beide. Jetzt faengt `live.js` `mouseenter`/`focus` in Live-Bloecken in der Capture-Phase ab, aber
+  nur, wenn Lean den unveraenderten Stand geprueft hat; sonst bleibt Versos Hover als Rueckfall
+  (Playwright: vorher 2 Tooltips, nachher 1; Lean nicht erreichbar: Versos).

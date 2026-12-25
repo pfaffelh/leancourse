@@ -161,6 +161,40 @@ rund 40 Stunden Vorbereitung. K = Kapitel bei Kallenberg, F = Forbes.
 | Multivariate Normalverteilung: lineare Bilder, Dichte, Cochran | a | mittel bis schwer | F, K6 |
 | χ², t und F: Dichten von Bildern und Quotienten | a | schwer | F |
 | Ordnungsstatistiken und Beta (Minimum und Maximum allein: leicht) | a | schwer | F |
+| Quantilfunktion und stochastische Ordnung `≤st` über Galois-Verbindungen (siehe unten) | a | leicht bis mittel | Shaked–Shanthikumar 1.A |
+
+*Quantile und `≤st`* (notiert 25.12.2026). In Mathlib gibt es weder
+Quantilfunktionen noch die stochastische Ordnung; gesucht in allen
+lokalen Mathlib-Ständen bis 16.11.2026. Plan:
+
+1. Quantilfunktion `q u = sInf {t | u ≤ F t}` zu einer `StieltjesFunction`
+   bzw. zu `ProbabilityTheory.cdf μ`; Galois-Verbindung
+   `q u ≤ t ↔ u ≤ F t` für `u ∈ (0,1)` (braucht Rechtsstetigkeit).
+2. Allgemeines Lemma: für Galois-Verbindungen `(l₁, u₁)`, `(l₂, u₂)` gilt
+   `l₁ ≤ l₂ ↔ u₂ ≤ u₁`. Fehlt in Mathlib, Beweis zwei Zeilen je
+   Richtung über `le_u_l`/`l_u_le` (in Lean geprüft); Kandidat für einen
+   kleinen Mathlib-PR nach `Order/GaloisConnection`.
+
+   ```lean
+   example {α β : Type*} [Preorder α] [Preorder β]
+       {l₁ l₂ : α → β} {u₁ u₂ : β → α}
+       (g₁ : GaloisConnection l₁ u₁) (g₂ : GaloisConnection l₂ u₂) :
+       l₁ ≤ l₂ ↔ u₂ ≤ u₁ := by
+     constructor
+     · intro h b
+       rw [← g₁]
+       exact le_trans (h _) (g₂.l_u_le b)
+     · intro h a
+       rw [g₁]
+       exact le_trans (g₂.le_u_l a) (h _)
+   ```
+3. Definition `μ ≤st ν :↔ ∀ t, cdf ν t ≤ cdf μ t`; mit 1 und 2 äquivalent
+   zu `q_μ ≤ q_ν`. Partielle Ordnung auf Wahrscheinlichkeitsmaßen auf ℝ.
+4. Kopplung: `q_μ(U) ≤ q_ν(U)` punktweise für `U` gleichverteilt auf
+   `(0,1)`, und `q_μ(U)` hat Verteilung `μ`. Daraus
+   `∫ φ dμ ≤ ∫ φ dν` für monotones, integrierbares `φ` (und umgekehrt).
+
+Anschluss an den Kurs: Kapitel 2.4, *Galois connections*.
 
 ### Grenzwertsätze
 

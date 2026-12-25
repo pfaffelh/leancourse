@@ -42,6 +42,14 @@
       return { el: e, src, key, value: saved != null ? saved : src, hidden: e.classList.contains('live-hidden'), slide: e.closest('section') }
     })
     if (!blocks.length) return
+    // (Verso's own hovers (tippy) in a live block: once Lean has checked the deck, Lean's hover replaces
+    // them, otherwise both show; VersoSlides suppresses them only in blocks with a panel. Before that,
+    // or when Lean is unreachable, Verso's stay.)
+    for (const type of ['mouseenter', 'focus']) document.addEventListener(type, ev => {
+      const t = ev.target
+      if (!t.closest || !blocks.some(b => b.el.contains(t)) || checkedText == null || assemble() !== checkedText) return
+      ev.stopPropagation()
+    }, true)
     pre = blocks[0].el.dataset.pre || ''
     buildPanel()
     for (const b of blocks) {

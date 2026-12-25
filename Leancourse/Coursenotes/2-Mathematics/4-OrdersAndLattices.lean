@@ -391,6 +391,23 @@ example {α β : Type*} (f : α → β) (s t : Set β) :
 The image does not preserve intersections, and the theory explains
 why: `f ''` is a lower adjoint, so it preserves suprema only.
 
+In a proof, the connection moves `f ''` to the other side of `⊆`,
+where it becomes `f ⁻¹'`. As an example we show `l (u (l a)) = l a`
+for image and preimage. In both directions `Set.image_subset_iff`
+leaves `x ⊆ x`, which `rw` closes; the second direction is
+`s ⊆ f ⁻¹' (f '' s)`, item 2.
+
+```lean
+example {α β : Type*} (f : α → β) (s : Set α) :
+    f '' (f ⁻¹' (f '' s)) = f '' s := by
+  apply le_antisymm
+  · rw [Set.image_subset_iff]
+  · apply Set.image_mono
+    rw [← Set.image_subset_iff]
+```
+
+For every Galois connection this is `gc.l_u_l_eq_l`.
+
 *Galois insertions.* If moreover `l (u b) = b` for all `b`, the pair is
 a `GaloisInsertion`. Then a complete lattice on `α` carries over to
 `β` (`GaloisInsertion.liftCompleteLattice`): the supremum of a family in
@@ -423,6 +440,22 @@ sends a σ-algebra to its set of measurable sets; the supremum of two
   + `Int.floor`
   + `(n : ℝ) ≤ x ↔ n ≤ ⌊x⌋`
   + `Int.gc_coe_floor`
+* + `Int.ceil`
+  + `Int.cast`
+  + `⌈x⌉ ≤ n ↔ x ≤ n`
+  + `Int.gc_ceil_coe`
+* + `(· - k)` on `ℕ`
+  + `(· + k)`
+  + `m - k ≤ n ↔ m ≤ n + k`
+  + `tsub_le_iff_right`
+* + `(p ∧ ·)` on `Prop`
+  + `(p → ·)`
+  + `(p ∧ q → r) ↔ (q → p → r)`
+  + `gc_inf_himp`
+* + `f ⁻¹' ·`
+  + `Set.kernImage f`
+  + `f ⁻¹' t ⊆ s ↔ t ⊆ {y | ∀ x, f x = y → x ∈ s}`
+  + `Set.preimage_kernImage`
 * + `(· * k)`
   + `(· / k)` on `ℕ`, `0 < k`
   + `n * k ≤ m ↔ n ≤ m / k`
@@ -436,6 +469,13 @@ sends a σ-algebra to its set of measurable sets; the supremum of two
   + `generateFrom s ≤ m ↔ s ⊆ {t | MeasurableSet t}`
   + `MeasurableSpace.giGenerateFrom`
 :::
+
+Two rows explain things seen earlier. Truncated subtraction is the
+lower adjoint of addition: `m - k` is the least `n` with `m ≤ n + k`,
+so `3 - 5 = 0` ({ref "junk-values"}[chapter 2.1]). On `Prop` the
+order is `→`, and the row for `∧` and `→` is currying. `Int.cast` and
+`f ⁻¹'` have adjoints on both sides, so they preserve suprema and
+infima; for `f ⁻¹'` these are unions and intersections.
 
 The fundamental theorem of Galois theory, which gave the notion its
 name, reverses the order: a larger intermediate field has a smaller

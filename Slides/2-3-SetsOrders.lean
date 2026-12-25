@@ -699,6 +699,57 @@ example {α β : Type*} (f : α → β) :
 :::
 ::::
 
+# More Galois connections
+
+```live -panel -stretch
+example (k : ℕ) : GaloisConnection (· - k) (· + k) :=
+  fun _ _ => tsub_le_iff_right
+```
+
+::::class "small"
+:::table +colHeaders +rowSeps
+*
+  * `l`
+  * `u`
+  * `l a ≤ b ↔ a ≤ u b`
+*
+  * `(· - k)` on `ℕ`
+  * `(· + k)`
+  * `m - k ≤ n ↔ m ≤ n + k`
+*
+  * `Int.ceil`
+  * `Int.cast`
+  * `⌈x⌉ ≤ n ↔ x ≤ n`
+*
+  * `(p ∧ ·)` on `Prop`
+  * `(p → ·)`
+  * `(p ∧ q → r) ↔ (q → p → r)`
+*
+  * `f ⁻¹' ·`
+  * `Set.kernImage f`
+  * `f ⁻¹' t ⊆ s ↔ t ⊆ {y | ∀ x, f x = y → x ∈ s}`
+:::
+::::
+
+`m - k` is the least `n` with `m ≤ n + k`, so `3 - 5 = 0`. `Int.cast` and `f ⁻¹'` have adjoints on both sides: they preserve `⊔` and `⊓`.
+
+# A proof with `f ''` and `f ⁻¹'`
+
+```live -panel -stretch
+example {α β : Type*} (f : α → β) (s : Set α) :
+    f '' (f ⁻¹' (f '' s)) = f '' s := by
+  apply le_antisymm
+  · rw [Set.image_subset_iff]
+  · apply Set.image_mono
+    rw [← Set.image_subset_iff]
+```
+
+{name}`Set.image_subset_iff` moves `f ''` to the other side as `f ⁻¹'`. Both times `x ⊆ x` is left, and `rw` closes it.
+
+:::class "key"
+In general `l (u (l a)) = l a`: {name}`GaloisConnection.l_u_l_eq_l`.
+:::
+
 # Consequences
 
 For `gc : GaloisConnection l u`, proved once in Mathlib:

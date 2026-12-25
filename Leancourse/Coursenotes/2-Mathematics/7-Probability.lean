@@ -1,20 +1,23 @@
 import VersoManual
 import Manual.Meta
 import Leancourse.Markup
+import Leancourse.DoDraw
 import Mathlib
 
 open Verso.Genre Manual
 open Verso.Genre.Manual.InlineLean
 open MyDef
 open scoped ENNReal Topology
+open MeasureTheory
+open MeasureTheory.Measure (dirac)
 
 set_option pp.rawOnError true
 set_option verso.docstring.allowMissing true
 
-#doc (Manual) "Monads and Probability Mass Functions" =>
+#doc (Manual) "Monads and discrete probability" =>
 %%%
 htmlSplit := .never
-tag := "probability-pmf"
+tag := "probability"
 %%%
 
 This section is published right before the chapter is taught.
@@ -50,9 +53,9 @@ tag := "filter-monad"
 
 This section is published right before the chapter is taught.
 
-# Probability mass functions
+# Distributions on a countable type
 %%%
-tag := "pmf-intro"
+tag := "discrete-measures"
 %%%
 
 This section is published right before the chapter is taught.
@@ -60,71 +63,72 @@ This section is published right before the chapter is taught.
 ## Notation and naming conventions
 %%%
 number := false
-tag := "pmf-notation"
+tag := "probability-notation"
 %%%
 
 This section is published right before the chapter is taught.
 
-## The definition
+## The discrete σ-algebra
 %%%
 number := false
-tag := "pmf-definition"
+tag := "discrete-sigma-algebra"
 %%%
 
 This section is published right before the chapter is taught.
 
-## `pure`: the Dirac distribution
+## Distributions
 %%%
 number := false
-tag := "pmf-pure"
+tag := "distributions"
 %%%
 
 This section is published right before the chapter is taught.
 
-## `bind`: composing distributions
+# `dirac`: a sure outcome
 %%%
-number := false
-tag := "pmf-bind"
-%%%
-
-This section is published right before the chapter is taught.
-
-## `map`: pushing a distribution along a function
-%%%
-number := false
-tag := "pmf-map"
+tag := "dirac"
 %%%
 
 This section is published right before the chapter is taught.
 
-## `join`: flattening distributions of distributions
+# `map`: moving the mass
 %%%
-number := false
-tag := "pmf-join"
-%%%
-
-This section is published right before the chapter is taught.
-
-## The `Monad PMF` instance
-%%%
-number := false
-tag := "monad-pmf-instance"
+tag := "measure-map"
 %%%
 
 This section is published right before the chapter is taught.
 
-## Concrete distributions
+# `bind`: an experiment in two steps
 %%%
-number := false
-tag := "pmf-concrete"
+tag := "measure-bind"
 %%%
 
 This section is published right before the chapter is taught.
 
-## Beyond PMFs
+# The monad laws
 %%%
-number := false
-tag := "pmf-beyond"
+tag := "monad-laws"
+%%%
+
+This section is published right before the chapter is taught.
+
+# `do`-notation: `do_draw`
+%%%
+tag := "do-draw"
+%%%
+
+This section is published right before the chapter is taught.
+
+# Bernoulli and binomial
+%%%
+tag := "bernoulli-binomial"
+%%%
+
+This section is published right before the chapter is taught.
+
+# Beyond countable types
+%%%
+tag := "beyond-discrete"
 %%%
 
 This section is published right before the chapter is taught.

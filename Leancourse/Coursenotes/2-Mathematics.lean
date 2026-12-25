@@ -6,8 +6,7 @@ import «Leancourse».Coursenotes.«2-Mathematics».«3-SetsAndTypes»
 import «Leancourse».Coursenotes.«2-Mathematics».«4-OrdersAndLattices»
 import «Leancourse».Coursenotes.«2-Mathematics».«5-AlgebraicHierarchy»
 import «Leancourse».Coursenotes.«2-Mathematics».«6-Filters»
-import «Leancourse».Coursenotes.«2-Mathematics».«7-Topology»
-import «Leancourse».Coursenotes.«2-Mathematics».«8-Probability»
+import «Leancourse».Coursenotes.«2-Mathematics».«7-Probability»
 
 open Verso.Genre Manual
 
@@ -22,8 +21,8 @@ formers of the Lean part, and with the vocabulary of sets; then come
 the foundations — universes, the axioms of Lean, well-foundedness and
 the avoidance of paradoxes. After that it surveys parts of Mathlib
 that go beyond first-year mathematics: order theory and lattices, the
-algebraic hierarchy, filters as a unifying language for limits,
-topology, and discrete probability.  The aim is not
+algebraic hierarchy, filters as a unifying language for limits, and
+discrete probability.  The aim is not
 to redo the mathematics from scratch but to show how Mathlib organizes
 it — which typeclasses to use, where to find the lemmas, and what the
 design trade-offs were.
@@ -45,6 +44,5 @@ sync with the library.
 
 {include 0 «Leancourse».Coursenotes.«2-Mathematics».«6-Filters»}
 
-{include 0 «Leancourse».Coursenotes.«2-Mathematics».«7-Topology»}
 
-{include 0 «Leancourse».Coursenotes.«2-Mathematics».«8-Probability»}
+{include 0 «Leancourse».Coursenotes.«2-Mathematics».«7-Probability»}

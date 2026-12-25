@@ -291,8 +291,8 @@ example (n : ℕ) (h : n < 5) : (n : ℤ) < 5 := by
 ```
 
 - `↑n` without a target type does nothing: `fun n => n : ℕ → ℕ`
-- `exact h` fails: `n < 5` is not `↑n < 5`; `exact_mod_cast` (chapter 2.1)
-- `ring` and `linarith` treat `↑(n - 1)` as an unknown; `push_cast` moves `↑` inwards (2.1)
+- `exact h` fails: `n < 5` is not `↑n < 5`; `exact_mod_cast h` works
+- `ring` and `linarith` treat `↑(n - 1)` as an unknown; `push_cast` moves `↑` inwards (sheet `1.1-c`)
 - how `(n : ℤ)` calls the coercion: chapter 1.8
 
 # Casts: from `ℕ` to `ℝ`
@@ -325,7 +325,7 @@ example : (-3 : ℝ).toNNReal = 0 := by simp
 - the way back is a function with a junk value: `⌊x⌋₊`, `x.toNNReal`
 
 :::class "key"
-All casts, including `ℝ≥0∞`, and the tactics: chapter 2.1.
+All casts, including `ℝ≥0∞`, and the lemmas with their hypotheses: chapter 2.1.
 :::
 
 # Hierarchies with `extends`
@@ -360,7 +360,7 @@ class TopologicalSpace (X : Type u) where
 
 - one data field, `IsOpen`, and three axioms: the textbook definition
 - `[TopologicalSpace X]` reads "`X` with a topology"; the instance fixes which one
-- open sets, continuity, limits: chapters 2.6 and 2.7
+- limits and `𝓝`: chapter 2.6; topology is not part of this course
 
 # `UniformSpace`
 

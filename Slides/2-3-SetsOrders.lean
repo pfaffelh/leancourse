@@ -1,8 +1,10 @@
 import VersoSlides
+import Slides.Live
 import Verso.Doc.Concrete
 import Mathlib
 
 open VersoSlides
+open VersoLive
 
 set_option pp.rawOnError true
 
@@ -30,6 +32,15 @@ namespace SlidesSets
 .reveal section .small table, .reveal section table.small { font-size: 0.5em; }
 .reveal section .small table code, .reveal section table.small code { font-size: 0.95em; }
 .reveal section .small td, .reveal section table.small td { padding: 0.1em 0.6em; }
+.reveal .r-hstack { align-items: flex-start; justify-content: center; gap: 0.6em; }
+.reveal .r-hstack > .r-vstack:has(.hasse-arrow) { align-self: center; }
+.reveal .r-hstack .r-vstack > * { margin: 0.1em 0; }
+.reveal section img.hasse { height: 240px; max-width: none; margin: 0.1em 0; }
+.reveal .r-hstack > .r-vstack { flex-shrink: 0; }
+.reveal .r-hstack .r-vstack > p:first-child:not(.hasse-arrow) { font-size: 0.65em; margin: 0; white-space: nowrap; }
+.reveal section p.hasse-cap, .reveal section .hasse-cap p { font-size: 0.55em; color: #52514e; text-align: center; white-space: nowrap; }
+.reveal section p.hasse-arrow, .reveal section .hasse-arrow p { font-size: 0.6em; color: #2a78d6; margin: 0; }
+.reveal section p.hasse-arrow.head, .reveal section .head p { font-size: 1.4em; line-height: 0.8; }
 ```
 
 # Sets and orders
@@ -69,7 +80,7 @@ A set is not a new type. `s : Set α` selects terms of `α`, and its elements ke
 
 # Sets are predicates
 
-```lean -panel -stretch
+```live -panel -stretch
 example : Set ℕ = (ℕ → Prop) := rfl
 
 def Evens : Set ℕ := { n | n % 2 = 0 }
@@ -132,7 +143,7 @@ The operations are defined pointwise on the predicates. Each line is `Iff.rfl`.
 
 For a family `s : ι → Set α`:
 
-```lean -panel -stretch
+```live -panel -stretch
 example (s : ℕ → Set ℕ) (a : ℕ) :
     (a ∈ ⋃ i, s i) ↔ ∃ i, a ∈ s i := Set.mem_iUnion
 example (s : ℕ → Set ℕ) (a : ℕ) :
@@ -149,14 +160,14 @@ Membership in an indexed union is an `∃`, in an indexed intersection a `∀`.
 
 # Set equality
 
-```lean -panel -stretch
+```live -panel -stretch
 example (s t : Set ℕ) :
     s = t ↔ ∀ a, a ∈ s ↔ a ∈ t :=
   ⟨fun h a => by rw [h], fun h => Set.ext h⟩
 
 example : { n : ℕ | n % 2 = 0 } = { n | 2 ∣ n } := by
   ext n
-  simp only [Set.mem_setOf_eq]
+  simp only [Set.mem_ofPred_eq]
   constructor <;> intro h <;> omega
 
 example : (⋃ n : ℕ, {n}) = Set.univ := by
@@ -171,7 +182,7 @@ Two sets are equal when they have the same members. `ext` turns `s = t` into `a 
 
 # Image and preimage
 
-```lean -panel -stretch
+```live -panel -stretch
 example (f : ℕ → ℕ) (s : Set ℕ) (y : ℕ) :
     y ∈ f '' s ↔ ∃ x, x ∈ s ∧ f x = y := Iff.rfl
 example (f : ℕ → ℕ) (t : Set ℕ) (x : ℕ) :
@@ -188,7 +199,7 @@ Membership in the image is an `∃`; membership in the preimage is `f x ∈ t`.
 
 # Image, preimage, inclusion
 
-```lean -panel -stretch
+```live -panel -stretch
 example (f : ℕ → ℕ) (s t : Set ℕ) :
     f '' s ⊆ t ↔ s ⊆ f ⁻¹' t := by
   constructor
@@ -209,7 +220,7 @@ The preimage commutes with all set operations, by `rfl`. The image commutes with
 
 # Injective and surjective
 
-```lean -panel -stretch
+```live -panel -stretch
 example (f : ℕ → ℕ) : Function.Injective f ↔
     ∀ a b, f a = f b → a = b := Iff.rfl
 example (f : ℕ → ℕ) : Function.Surjective f ↔
@@ -231,7 +242,7 @@ Both are definitions with quantifiers; `intro` unfolds them.
 
 # Bijections and equivalences
 
-```lean -panel -stretch
+```live -panel -stretch
 example (f : ℕ → ℕ) : Function.Bijective f ↔
     Function.Injective f ∧ Function.Surjective f := Iff.rfl
 example (f : ℕ → ℕ) :
@@ -241,12 +252,12 @@ example (f : ℕ → ℕ) :
 
 `α ≃ β`: a map, its inverse, and proofs that they are inverse. `Equiv.ofBijective` chooses the inverse with `Classical.choice`:
 
-```lean +error -panel -stretch
+```live +error -panel -stretch
 def idEquiv : ℕ ≃ ℕ :=
   Equiv.ofBijective id Function.bijective_id
 ```
 
-```lean -panel -stretch
+```live -panel -stretch
 noncomputable def idEquiv' : ℕ ≃ ℕ :=
   Equiv.ofBijective id Function.bijective_id
 ```
@@ -265,7 +276,7 @@ structure Finset (α : Type*) where
   nodup : val.Nodup
 ```
 
-```lean -panel -stretch
+```live -panel -stretch
 example : Finset.range 4 = {0, 1, 2, 3} := by decide
 example : ({1, 2, 3} : Finset ℕ).card = 3 := by decide
 example : ∑ i ∈ Finset.range 4, i = 6 := by decide
@@ -284,7 +295,7 @@ A `Finset` is data, so `decide` computes with it.
 
 `∑ i ∈ s, f i` is typed `\sum`, `∏` is `\prod`. The sum over `Finset.range n` runs over `0, …, n - 1`.
 
-```lean -panel -stretch
+```live -panel -stretch
 example (n : ℕ) :
     ∑ i ∈ Finset.range n, (2 * i + 1) = n ^ 2 := by
   induction n with
@@ -337,7 +348,7 @@ The `0` for an infinite set is a junk value; theorems about `ncard` assume `s.Fi
 
 A function defined only on `s`, or a sum over its elements, needs a type. The coercion `↥s` is the subtype `{ x // x ∈ s }`.
 
-```lean -panel -stretch
+```live -panel -stretch
 example : ↥Evens = { x : ℕ // x ∈ Evens } := rfl
 example : ↥Evens := ⟨4, by show 4 % 2 = 0; decide⟩
 example (x : ↥Evens) : (x : ℕ) % 2 = 0 := x.2
@@ -418,9 +429,71 @@ Names read the conclusion left to right, hypotheses after `of`: `le_sup_left` (`
 `PartialOrder` extends `Preorder` (chapter 1.7): every partial order is a preorder.
 :::
 
+# Drawing an order
+
+*Hasse diagram*: an arrow `a → b` for each covering pair `a ⋖ b`.
+
+:::::::hstack
+::::::vstack
+{name}`Preorder`: {name}`le_refl`, {name}`le_trans`
+
+{image "../static/figures/hasse_preorder.png" (class := "hasse")}[Hasse diagram of the preorder |a| ≤ |b| on -2 to 2]
+
+:::class "hasse-cap"
+`a ≼ b` iff `|a| ≤ |b|`
+:::
+::::::
+::::::vstack
+:::class "hasse-arrow"
+\+ {name}`le_antisymm`
+:::
+::::class "hasse-arrow"
+:::class "head"
+⟶
+:::
+::::
+::::::
+::::::vstack
+{name}`PartialOrder`
+
+{image "../static/figures/hasse_partial.png" (class := "hasse")}[Hasse diagram of the subsets of 0, 1, 2 under inclusion, a cube]
+
+:::class "hasse-cap"
+`⊆` on `Set {0, 1, 2}`
+:::
+::::::
+::::::vstack
+:::class "hasse-arrow"
+\+ {name}`le_total`
+:::
+::::class "hasse-arrow"
+:::class "head"
+⟶
+:::
+::::
+::::::
+::::::vstack
+{name}`LinearOrder`
+
+{image "../static/figures/hasse_linear.png" (class := "hasse")}[Hasse diagram of the natural numbers, a chain]
+
+:::class "hasse-cap"
+`≤` on `ℕ`
+:::
+::::::
+:::::::
+
+:::class "hasse-cap"
+A box: equivalent elements. Blue: a cycle, so the diagram is not a tree.
+:::
+
+:::class "key"
+A → B: B is stronger, every B is an A.
+:::
+
 # Partial orders in Lean
 
-```lean -panel -stretch
+```live -panel -stretch
 #check (inferInstance : LinearOrder ℕ)
 
 example (a b c : ℕ) (hab : a ≤ b) (hbc : b ≤ c) :
@@ -439,7 +512,7 @@ example (a b : ℕ) (h : a < b) : a ≠ b := ne_of_lt h
 
 `Set α` is partially ordered by `⊆`. In general the order is not linear: `{0}` and `{1}` are incomparable.
 
-```lean -panel -stretch
+```live -panel -stretch
 example (A B C : Set ℕ) (hAB : A ⊆ B) (hBC : B ⊆ C) :
     A ⊆ C :=
   Set.Subset.trans hAB hBC
@@ -476,7 +549,7 @@ In `Set α`, the join is `∪` and the meet is `∩`.
 
 # Lattices in Lean
 
-```lean -panel -stretch
+```live -panel -stretch
 example (A B : Set ℕ) : A ⊆ A ∪ B :=
   Set.subset_union_left
 
@@ -497,7 +570,7 @@ example {α : Type*} [Lattice α] (a b : α) :
 
 A *complete lattice* is a partial order in which every subset has a supremum `sSup s` and an infimum `sInf s`. Class: `CompleteLattice α`. Then `⊤ = sSup Set.univ` and `⊥ = sInf Set.univ`.
 
-```lean -panel -stretch
+```live -panel -stretch
 #check (inferInstance : CompleteLattice (Set ℕ))
 
 example (S : Set (Set ℕ)) : sSup S = ⋃₀ S := rfl
@@ -517,7 +590,7 @@ For `f : α → β` between preorders:
 - `Antitone f`: `a ≤ b → f b ≤ f a`
 - `StrictMono f`: `a < b → f a < f b`
 
-```lean -panel -stretch
+```live -panel -stretch
 example : Monotone (fun n : ℕ ↦ n + 1) :=
   fun _ _ h ↦ Nat.add_le_add_right h 1
 
@@ -576,7 +649,7 @@ Part 2 is the dual statement.
 
 # A least fixed point
 
-```lean -panel -stretch
+```live -panel -stretch
 example {X : Type*} :
     OrderHom.lfp
       ⟨(fun _ : Set X ↦ (∅ : Set X)),
@@ -595,7 +668,7 @@ Uses: semantics of recursive definitions; Schröder–Bernstein (an operator on 
 
 Preorders `α`, `β`; maps `l : α → β`, `u : β → α` with `l a ≤ b ↔ a ≤ u b`:
 
-```lean -panel -stretch
+```live -panel -stretch
 example {α β : Type*} (f : α → β) :
     GaloisConnection (Set.image f) (Set.preimage f) :=
   fun _ _ => Set.image_subset_iff
@@ -626,6 +699,57 @@ example {α β : Type*} (f : α → β) :
 :::
 ::::
 
+# More Galois connections
+
+```live -panel -stretch
+example (k : ℕ) : GaloisConnection (· - k) (· + k) :=
+  fun _ _ => tsub_le_iff_right
+```
+
+::::class "small"
+:::table +colHeaders +rowSeps
+*
+  * `l`
+  * `u`
+  * `l a ≤ b ↔ a ≤ u b`
+*
+  * `(· - k)` on `ℕ`
+  * `(· + k)`
+  * `m - k ≤ n ↔ m ≤ n + k`
+*
+  * `Int.ceil`
+  * `Int.cast`
+  * `⌈x⌉ ≤ n ↔ x ≤ n`
+*
+  * `(p ∧ ·)` on `Prop`
+  * `(p → ·)`
+  * `(p ∧ q → r) ↔ (q → p → r)`
+*
+  * `f ⁻¹' ·`
+  * `Set.kernImage f`
+  * `f ⁻¹' t ⊆ s ↔ t ⊆ {y | ∀ x, f x = y → x ∈ s}`
+:::
+::::
+
+`m - k` is the least `n` with `m ≤ n + k`, so `3 - 5 = 0`. `Int.cast` and `f ⁻¹'` have adjoints on both sides: they preserve `⊔` and `⊓`.
+
+# A proof with `f ''` and `f ⁻¹'`
+
+```live -panel -stretch
+example {α β : Type*} (f : α → β) (s : Set α) :
+    f '' (f ⁻¹' (f '' s)) = f '' s := by
+  apply le_antisymm
+  · rw [Set.image_subset_iff]
+  · apply Set.image_mono
+    rw [← Set.image_subset_iff]
+```
+
+{name}`Set.image_subset_iff` moves `f ''` to the other side as `f ⁻¹'`. Both times `x ⊆ x` is left, and `rw` closes it.
+
+:::class "key"
+In general `l (u (l a)) = l a`: {name}`GaloisConnection.l_u_l_eq_l`.
+:::
+
 # Consequences
 
 For `gc : GaloisConnection l u`, proved once in Mathlib:
@@ -634,7 +758,7 @@ For `gc : GaloisConnection l u`, proved once in Mathlib:
 - `a ≤ u (l a)`, `l (u b) ≤ b` (`gc.le_u_l`, `gc.l_u_le`)
 - `l` preserves `⊔`, `u` preserves `⊓` (`gc.l_sup`, `gc.u_inf`)
 
-```lean -panel -stretch
+```live -panel -stretch
 example {α β : Type*} (f : α → β) (s t : Set α) :
     f '' (s ∪ t) = f '' s ∪ f '' t :=
   Set.image_preimage.l_sup

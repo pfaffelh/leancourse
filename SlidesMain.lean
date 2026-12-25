@@ -12,8 +12,7 @@ import Slides.«2-1-NumbersFoundations»
 import Slides.«2-3-SetsOrders»
 import Slides.«2-5-Algebra»
 import Slides.«2-6-Filters»
-import Slides.«2-7-Topology»
-import Slides.«2-8-Probability»
+import Slides.«2-7-Probability»
 
 open VersoSlides
 
@@ -79,12 +78,16 @@ document.addEventListener('DOMContentLoaded', function () {
 "
 
 open Verso.Output.Html in
-/-- Tab icon and back-link, added to the `head` of every deck. -/
+/-- Tab icon, back-link and live Lean, added to the `head` of every deck. -/
 def deckHead : Array Verso.Output.Html := #[
   {{ <link rel="icon" type="image/svg+xml" href="../../static/favicon.svg" /> }},
   {{ <link rel="icon" type="image/png" sizes="32x32" href="../../static/favicon-32.png" /> }},
   {{ <style>{{Verso.Output.Html.text false backLinkCss}}</style> }},
-  {{ <script>{{Verso.Output.Html.text false backLinkJs}}</script> }}
+  {{ <script>{{Verso.Output.Html.text false backLinkJs}}</script> }},
+  -- (live Lean for the blocks ```` ```live ```` of `Slides/Live.lean`: the panel on the right and the
+  -- editors; files of the site, so that a change needs no build; nothing happens in a deck without them)
+  {{ <link rel="stylesheet" href="../../static/live.css" /> }},
+  {{ <script src="../../static/live.js"></script> }}
 ]
 
 def deckConfig (dir : String) : Config := {

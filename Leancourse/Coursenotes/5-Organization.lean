@@ -72,11 +72,11 @@ topic can be found without watching the whole hour.
 tag := "schedule"
 %%%
 
-Sheets are named after the chapter they belong to, so `2.6-b` is the
-second sheet on chapter 2.6. `L-a` to `L-g` are the logic block, which
+Sheets are named after the chapter they belong to, so `2.2-b` is the
+second sheet on chapter 2.2. `L-a` to `L-g` are the logic block, which
 belongs to no chapter and runs alongside the first five weeks; `A-a`
 and `A-b` are the appendix, which has no lecture of its own; `X-a`
-and `2.7-a` are extra sheets.
+is an extra sheet.
 
 From week 11 on, the labs work in three games instead of on sheets;
 week 11 also has the appendix sheets `A-a` and `A-b`.
@@ -203,7 +203,7 @@ written at the start of the lab.
   + Wed 13.01.
   + Lab
   + Proof engineering from the {ref "tactics"}[Appendix]; the game [Orders and Algebra](https://lean.mathematik.uni-freiburg.de/ag/), worlds *Sets* and *Functions* to *Galois Connections*
-  + `A-a`, `A-b`; the game replaces `2.3-a`, `2.3-b`, `2.3-c`, `2.4-a`
+  + `A-a`, `A-b`
 * + 12
   + Mon 18.01.
   + Lecture
@@ -213,7 +213,7 @@ written at the start of the lab.
   + Wed 20.01.
   + Lab
   + The game [Orders and Algebra](https://lean.mathematik.uni-freiburg.de/ag/), from world *Group Axioms* on
-  + replaces `2.5-a`
+  + —
 * + 13
   + Mon 25.01.
   + Lecture
@@ -223,7 +223,7 @@ written at the start of the lab.
   + Wed 27.01.
   + Lab
   + *Test 4*, then the game [The Filter Game](https://lean.mathematik.uni-freiburg.de/fg/)
-  + replaces `2.6-a`, `2.6-b`
+  + —
 * + 14
   + Mon 01.02.
   + Lecture
@@ -237,18 +237,13 @@ written at the start of the lab.
 * + 15
   + Mon 08.02.
   + Lecture
-  + Monads and probability
-  + {ref "probability-pmf"}[2.8]
+  + Monads and discrete probability
+  + {ref "probability"}[2.7]
 * + 15
   + Wed 10.02.
   + Lab
   + *Test 5*, then the game [The Probability Game](https://lean.mathematik.uni-freiburg.de/pg/)
-  + replaces `2.8-a`, `2.8-b`
-* + —
   + —
-  + Extra
-  + Topology, for reading
-  + {ref "topology"}[2.7], `2.7-a`
 :::
 
 
@@ -299,7 +294,7 @@ The course is for mathematics students.
 * *Mathematical content.* The mathematics in the first half is deliberately easy, because explaining a proof to a computer requires understanding it first, and a proof of more than a few lines has to be planned so that the commands — {ref "tactics"}[*tactics*] — fit together. The second half goes deeper into the mathematics.
 * *Functional programming.* {ref "inductive"}[Inductive types], {ref "structures"}[structures], {ref "typeclasses"}[typeclasses] and {ref "coercions"}[coercions], needed both to use Lean and to read *Mathlib*.
 * *Type theory.* Lean rests on dependent type theory: the {ref "curry-howard"}[Curry-Howard correspondence], {ref "types"}[dependent types], the {ref "type-universes"}[universe hierarchy], and {ref "lean-axioms"}[Lean's axioms].
-* *Mathematics in Mathlib.* How the library organizes {ref "orders-and-lattices"}[order theory], the {ref "algebraic-hierarchy-mathlib"}[algebraic hierarchy], {ref "filters"}[filters] (a single framework for limits), {ref "topology"}[topology] and {ref "probability-pmf"}[discrete probability]. Textbooks rarely treat these from the point of view of formalization.
+* *Mathematics in Mathlib.* How the library organizes {ref "orders-and-lattices"}[order theory], the {ref "algebraic-hierarchy-mathlib"}[algebraic hierarchy], {ref "filters"}[filters] (a single framework for limits) and {ref "probability"}[discrete probability]. Textbooks rarely treat these from the point of view of formalization.
 * *Proof engineering.* Automation tactics, {ref "navigating-mathlib"}[searching *Mathlib*], and the {ref "common-pitfalls"}[common pitfalls] of a large formal library.
 
 # Getting Lean running

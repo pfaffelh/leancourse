@@ -3734,3 +3734,9 @@ gleichen Namens im Deck 1-3, mit Con-Leche in der Schlusszeile.
   Das Hasse-Diagramm als Graph ist `SimpleGraph.hasse α` (ungerichtet, Adjazenz `a ⋖ b ∨ b ⋖ a`).
 - `live.js`: ein Tooltip blieb stehen, wenn die Maus ihn verliess, solange Lean nicht erreichbar
   war oder noch nicht fertig geprueft hatte; jetzt wird er auch dann ausgeblendet.
+- Nachtrag: die Kanten sind Pfeile `a → b` fuer `a ⋖ b` (enden am Rand der Kaesten, `trim` im
+  Skript); unter `Preorder` stehen `le_refl`, `le_trans` (mit Hover). Spalten mit
+  `flex-shrink: 0`, sonst staucht die breite `Preorder`-Spalte das Wuerfelbild. Die Zeile reicht
+  jetzt fast von Rand zu Rand; ein vierter Eintrag (`Lattice`, zwischen `PartialOrder` und
+  `LinearOrder`; in Mathlib per Instanz `LinearOrder.toLattice`, nicht per `extends`) passt nur
+  mit kleineren Bildern.

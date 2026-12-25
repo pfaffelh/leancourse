@@ -423,7 +423,7 @@
       if (my === hoverSeq) html ? showTip(html, ev) : tip.hidden = true
       return
     }
-    if (!blocks.length || assemble() !== checkedText) return
+    if (!blocks.length || assemble() !== checkedText) { tip.hidden = true; return }
     const p = placeAt(ev)
     if (!p) { tip.hidden = true; return }
     // (Lean's own hover at the place, as in VS Code)

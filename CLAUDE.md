@@ -3717,3 +3717,20 @@ gleichen Namens im Deck 1-3, mit Con-Leche in der Schlusszeile.
   polya per `git pull` in `~/lean/probability-game` landen muss). Pfad und Port der Bridge
   (`/leancourse/lean/`, 8094) sind unveraendert. **Nicht `../lean-sheets/deploy.sh` laufen
   lassen**: es stellt die alte Seite und die alte Servicedatei wieder her.
+
+## 2026-12-25 -- Folie *Drawing an order* (Deck 2-3)
+
+- Neue Folie nach *Partial orders*: Hasse-Diagramme von `Preorder` (`|a| ≤ |b|` auf `{-2, …, 2}`,
+  äquivalente Elemente in einem Kasten), `PartialOrder` (`⊆` auf `Set {0, 1, 2}`, ein Würfel; blau
+  ein Kreis, also kein Baum) und `LinearOrder` (`ℕ`). Pfeile dazwischen mit dem, was hinzukommt
+  (`le_antisymm`, `le_total`); darunter "A → B: B is stronger, every B is an A."
+- **Namen mit Hover gehen nur als Folientext**: deshalb drei Einzelbilder ohne Beschriftung
+  (`scripts/figures/hasse.py` -> `static/figures/hasse_{preorder,partial,linear}`, gleicher
+  vertikaler Massstab, auf der Folie gleich hoch), Klassennamen und Pfeilbeschriftungen als
+  `{name}` in `::::::vstack`s eines `:::::::hstack`. `:::class` landet hier auf dem `<p>` selbst,
+  die CSS-Regeln stehen deshalb wieder in beiden Formen (`p.x` und `.x p`).
+- Einen Baum als vierte Spalte gab es im Entwurf; raus (Autor). Mathlib hat dafuer keine Klasse,
+  nur die Struktur `RootedTree` (`SemilatticeInf`, `OrderBot`, `PredOrder`, `IsPredArchimedean`).
+  Das Hasse-Diagramm als Graph ist `SimpleGraph.hasse α` (ungerichtet, Adjazenz `a ⋖ b ∨ b ⋖ a`).
+- `live.js`: ein Tooltip blieb stehen, wenn die Maus ihn verliess, solange Lean nicht erreichbar
+  war oder noch nicht fertig geprueft hatte; jetzt wird er auch dann ausgeblendet.

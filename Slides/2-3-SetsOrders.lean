@@ -32,6 +32,14 @@ namespace SlidesSets
 .reveal section .small table, .reveal section table.small { font-size: 0.5em; }
 .reveal section .small table code, .reveal section table.small code { font-size: 0.95em; }
 .reveal section .small td, .reveal section table.small td { padding: 0.1em 0.6em; }
+.reveal .r-hstack { align-items: flex-start; justify-content: center; gap: 0.6em; }
+.reveal .r-hstack > .r-vstack:has(.hasse-arrow) { align-self: center; }
+.reveal .r-hstack .r-vstack > * { margin: 0.1em 0; }
+.reveal section img.hasse { height: 240px; margin: 0.1em 0; }
+.reveal .r-hstack .r-vstack > p:first-child:not(.hasse-arrow) { font-size: 0.65em; margin: 0; }
+.reveal section p.hasse-cap, .reveal section .hasse-cap p { font-size: 0.55em; color: #52514e; text-align: center; white-space: nowrap; }
+.reveal section p.hasse-arrow, .reveal section .hasse-arrow p { font-size: 0.6em; color: #2a78d6; margin: 0; }
+.reveal section p.hasse-arrow.head, .reveal section .head p { font-size: 1.4em; line-height: 0.8; }
 ```
 
 # Sets and orders
@@ -418,6 +426,68 @@ Names read the conclusion left to right, hypotheses after `of`: `le_sup_left` (`
 
 :::class "key"
 `PartialOrder` extends `Preorder` (chapter 1.7): every partial order is a preorder.
+:::
+
+# Drawing an order
+
+*Hasse diagram*: smaller below, an edge for each covering pair `a ⋖ b`.
+
+:::::::hstack
+::::::vstack
+{name}`Preorder`
+
+{image "../static/figures/hasse_preorder.png" (class := "hasse")}[Hasse diagram of the preorder |a| ≤ |b| on -2 to 2]
+
+:::class "hasse-cap"
+`a ≼ b` iff `|a| ≤ |b|`
+:::
+::::::
+::::::vstack
+:::class "hasse-arrow"
+\+ {name}`le_antisymm`
+:::
+::::class "hasse-arrow"
+:::class "head"
+⟶
+:::
+::::
+::::::
+::::::vstack
+{name}`PartialOrder`
+
+{image "../static/figures/hasse_partial.png" (class := "hasse")}[Hasse diagram of the subsets of 0, 1, 2 under inclusion, a cube]
+
+:::class "hasse-cap"
+`⊆` on `Set {0, 1, 2}`
+:::
+::::::
+::::::vstack
+:::class "hasse-arrow"
+\+ {name}`le_total`
+:::
+::::class "hasse-arrow"
+:::class "head"
+⟶
+:::
+::::
+::::::
+::::::vstack
+{name}`LinearOrder`
+
+{image "../static/figures/hasse_linear.png" (class := "hasse")}[Hasse diagram of the natural numbers, a chain]
+
+:::class "hasse-cap"
+`≤` on `ℕ`
+:::
+::::::
+:::::::
+
+:::class "hasse-cap"
+A box: equivalent elements. Blue: a cycle, so the diagram is not a tree.
+:::
+
+:::class "key"
+A → B: B is stronger, every B is an A.
 :::
 
 # Partial orders in Lean

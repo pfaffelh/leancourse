@@ -187,16 +187,18 @@ example (f g : CauSeq ℚ abs) (h : ¬ (f - g).LimZero) :
 #print axioms Quotient.exact   -- [propext]
 ```
 
-Direction 2 holds for every quotient by an equivalence relation, not only for `ℝ`. The proof defines on the quotient the predicate "lies in the class of `a`", `x ↦ r a x`. It is well defined if `r x y` turns `r a x` into an *equal* proposition `r a y`. Symmetry and transitivity give `↔`, and `propext` turns that into `=`. Reflexivity gives `P ⟦a⟧`; rewriting with `⟦a⟧ = ⟦b⟧` gives `P ⟦b⟧`, which is `r a b`:
+Direction 2 holds for every quotient by an equivalence relation, not only for `ℝ`. The proof defines on the quotient the predicate "lies in the class of `a`", `x ↦ r a x`. We build it with `apply Quot.lift`, which leaves the well-definedness as a goal: `r x y` must turn `r a x` into an *equal* proposition `r a y`. Symmetry and transitivity give `↔`, and `propext` turns that into `=`. Reflexivity gives `P ⟦a⟧`; rewriting with `⟦a⟧ = ⟦b⟧` gives `P ⟦b⟧`, which is `r a b`:
 
 ```lean
 example {α : Type} {a b : α} (r : α → α → Prop)
     (hr : Equivalence r)
     (h : Quot.mk r a = Quot.mk r b) : r a b := by
-  let P : Quot r → Prop :=
-    Quot.lift (fun x => r a x) fun x y hxy =>
-      propext ⟨fun hx => hr.trans hx hxy,
-               fun hy => hr.trans hy (hr.symm hxy)⟩
+  let P : Quot r → Prop := by
+    apply Quot.lift (fun x => r a x)
+    intro x y hxy
+    apply propext
+    exact ⟨fun hx => hr.trans hx hxy,
+           fun hy => hr.trans hy (hr.symm hxy)⟩
   have : P (Quot.mk r a) := hr.refl a
   rw [h] at this
   exact this

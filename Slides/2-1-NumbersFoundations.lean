@@ -172,20 +172,26 @@ Constructively, `x ≠ y` is weaker than _apartness_: `|x - y| ≥ K` for some `
 example {α : Type} {a b : α} (r : α → α → Prop)
     (hr : Equivalence r)
     (h : Quot.mk r a = Quot.mk r b) : r a b := by
-  let P : Quot r → Prop :=
-    Quot.lift (fun x => r a x) fun x y hxy =>
-      propext ⟨fun hx => hr.trans hx hxy,
-               fun hy => hr.trans hy (hr.symm hxy)⟩
+  let P : Quot r → Prop := by
+    apply Quot.lift (fun x => r a x)
+    intro x y hxy
+    apply propext
+    exact ⟨fun hx => hr.trans hx hxy,
+           fun hy => hr.trans hy (hr.symm hxy)⟩
   have : P (Quot.mk r a) := hr.refl a
   rw [h] at this
   exact this
 ```
 
-`P x`: "`x` lies in the class of `a`". Symmetry and transitivity give `↔`, {name}`propext` makes it `=`. Reflexivity gives `P (Quot.mk r a)`, `rw [h]` gives `P (Quot.mk r b)`, that is `r a b`.
+`P x`: "`x` lies in the class of `a`". {name}`Quot.lift` asks for `r x y → r a x = r a y`; {name}`propext` turns `↔` into `=`. `rw [h]` turns `P (Quot.mk r a)` into `P (Quot.mk r b)`, that is `r a b`.
 
 # Classes on paper and in Lean
 
-For an equivalence relation `r` on `α`, the class of `a` is `[a] = {x | r x a}`. In Lean it is `Quot.mk r a : Quot r`.
+```lean -show
+variable {α : Type} (r : α → α → Prop) (a : α)
+```
+
+For an equivalence relation `r` on `α`, the class of `a` is `[a] = {x | r x a}`. In Lean it is {lean}`(Quot.mk r a : Quot r)`.
 
 :::table +colHeaders +rowSeps
 *
@@ -207,7 +213,7 @@ For an equivalence relation `r` on `α`, the class of `a` is `[a] = {x | r x a}`
 :::
 
 :::class "key"
-In Lean `Quot.mk r a` has no elements: neither `y : Quot.mk r a` nor `x ∈ Quot.mk r a` makes sense. The proof has to go through a predicate on the quotient.
+In Lean `Quot.mk r a` has no elements: neither `y : Quot.mk r a` nor `x ∈ Quot.mk r a` makes sense.
 :::
 
 # Computing with real numbers
@@ -646,11 +652,40 @@ Believing a Lean theorem means believing the kernel, not only three axioms. `nat
 # Axiom K and univalence
 
 - Proof irrelevance: any two proofs of `a = b` are equal (_axiom K_).
-- Homotopy type theory (Voevodsky): _univalence_, equivalent types are equal, and different equivalences give different equalities.
-- `Bool ≃ Bool` has two equivalences, {name}`id` and {name Bool.not}`not`. Univalence makes them two different proofs of `Bool = Bool`.
+- `A ≃ B` ({name}`Equiv`): a map with its inverse. Data: `Bool ≃ Bool` has two terms.
+
+```
+structure Equiv (α β : Sort*) where
+  toFun     : α → β
+  invFun    : β → α
+  left_inv  : LeftInverse invFun toFun
+  right_inv : RightInverse invFun toFun
+```
+
+- _Univalence_ (Voevodsky, HoTT): `Equiv.cast : (A = B) → (A ≃ B)`, `rfl ↦ id`, is a bijection.
 
 :::class "key"
-Lean is incompatible with univalence. Equivalent structures are related by `≃`, not by `=`.
+More than `A ≃ B ↔ A = B`: as many proofs of `A = B` as equivalences.
+:::
+
+# Lean refutes univalence
+
+```live -panel -stretch
+def Univalence : Prop :=
+  ∀ A B : Type, Function.Bijective (@Equiv.cast A B)
+
+example : ¬ Univalence := by
+  intro hu
+  obtain ⟨h, hh⟩ := (hu Bool Bool).2 Equiv.boolNot
+  have : Equiv.cast h true = true := rfl
+  rw [hh] at this
+  simp at this
+```
+
+`h` is `rfl` (proof irrelevance), so `Equiv.cast h` is the identity, not {name}`Equiv.boolNot`.
+
+:::class "key"
+In Lean equivalent structures are related by `≃`, not by `=`.
 :::
 
 # Two mechanisms against vicious circles

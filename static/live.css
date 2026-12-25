@@ -37,6 +37,7 @@ body.live-dragging { user-select: none; cursor: col-resize; }
 .live-sec > summary { cursor: pointer; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #6b7280; font-weight: 600; margin: 10px 0 4px; }
 .live-count { font-size: 13px; color: #6b7280; margin: 2px 0; }
 .live-body pre.live-goal { background: #f4f6fa; border-left: 3px solid #34499a; }
+.live-body .live-sub.live-hl { background: #d6e0f3; border-radius: 2px; }
 .live-turnstile { color: #34499a; }
 .live-msg { margin: 6px 0; border-radius: 6px; border: 1px solid #e3e6ee; border-left-width: 3px; overflow: hidden; }
 .live-msg.error { border-left-color: #c62828; }

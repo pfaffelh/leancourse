@@ -3689,6 +3689,12 @@ gleichen Namens im Deck 1-3, mit Con-Leche in der Schlusszeile.
   der unveränderten REPL 4.36. Ein PR an `leanprover-community/repl` ist bewusst noch nicht
   gestellt (Autor: später). Upstream gab es nichts Vergleichbares (Stand 24.12., verwandt nur
   #110 Prefix-Sharing und #83 Speicher).
+- **Hovers im Panel** (25.12.): die Ziele kommen zusätzlich mit markierten Teiltermen
+  (`goalsTagged`/`termGoalTagged` von `infoAt`, wie die Infoview sie bekommt: String, Array oder
+  `{"i": k, "c": …}`). Über einem Teilterm fragt `live.js` `POST /info {…, "popup": k}` und zeigt
+  Term mit impliziten Argumenten, Typ und Docstring (wie `Lean.Widget.makePopup`), links neben dem
+  Panel, damit kein Ziel verdeckt wird. Die REPL rechnet die Ziele dafür neu (deterministisch), statt
+  die Infos zu speichern. Auch der Startzustand ohne Klick holt sich die markierten Ziele.
 - Tooltip: `box-sizing: border-box`, sonst rechnet `max-height` ohne Padding und ein langer
   Docstring deckt die Zeile unter der Maus zu (dann kommen dort keine Hovers mehr an).
 - Text: Inline-Code, der eine Konstante nennt, ist `{name}` bzw. `{name C}` (auch Ausdrücke mit

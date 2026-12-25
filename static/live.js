@@ -264,23 +264,31 @@
     // the tactic state and the expected type: at the cursor in the editor, as Lean's language server
     // has them (/info; until the answer is there, the last one), else at the start of the block's first proof
     const focus = b.ta && document.activeElement === b.ta
-    let gs = null, termGoal = null, line = null
+    let gs = null, termGoal = null, line = null, shown = null
+    // (Lean's answer at a place: the goals also with their subterms marked, for hovers in the panel)
+    const ask = p => {
+      const at = info(p)
+      if (at.then) { at.then(() => { if (active === b) showInfo() }); return b.lastInfo || null }
+      return (b.lastInfo = { ...at, at: p, file: state.file })
+    }
     if (focus) {
       const before = b.ta.value.slice(0, b.ta.selectionStart), ls = before.lastIndexOf('\n') + 1
       const i = before.split('\n').length - 1
       line = b.aStart + i
-      const at = info({ line, col: cps(before.slice(ls)) + shift(b, i) })
-      if (at.then) { at.then(() => { if (active === b) showInfo() }); const last = b.lastInfo || {}; gs = last.goals; termGoal = last.termGoal }
-      else { b.lastInfo = at; gs = at.goals; termGoal = at.termGoal }
+      shown = ask({ line, col: cps(before.slice(ls)) + shift(b, i) }) || {}
+      gs = shown.goals; termGoal = shown.termGoal
     } else {
       const first = state.goals.filter(g => g.line >= b.aStart && g.line <= b.aEnd).sort((x, y) => x.line - y.line || x.col - y.col)[0]
       gs = first ? first.before : null
+      if (first) { const at = info({ line: first.line, col: first.col }); if (at.then) at.then(() => { if (active === b && !(b.ta && document.activeElement === b.ta)) showInfo() }); else if (at.goalsTagged) shown = { ...at, at: { line: first.line, col: first.col }, file: state.file } }
     }
+    const tg = shown && shown.goalsTagged && shown.goalsTagged.length === (gs || []).length ? shown.goalsTagged : null
+    const where = shown && shown.at ? ` data-file="${esc(shown.file)}" data-line="${shown.at.line}" data-col="${shown.at.col}"` : ''
     const sec = (title, html, open = true) => `<details class="live-sec"${open ? ' open' : ''}><summary>${title}</summary>${html}</details>`
     let html = ''
-    if (gs) html += sec(focus ? T.state : T.startState, gs.length ? `<div class="live-count">${T.goals(gs.length)}</div>` + gs.map(g => `<pre class="live-goal">${goalHtml(g)}</pre>`).join('') : `<div class="live-none">${T.noGoals}</div>`)
+    if (gs) html += sec(focus ? T.state : T.startState, gs.length ? `<div class="live-count">${T.goals(gs.length)}</div>` + gs.map((g, k) => `<pre class="live-goal"${tg ? where : ''}>${tg ? taggedGoalHtml(tg[k]) : goalHtml(g)}</pre>`).join('') : `<div class="live-none">${T.noGoals}</div>`)
     else if (!focus) html += `<p class="live-hint">${T.pick}</p>`
-    if (termGoal) html += sec(T.expected, `<pre class="live-goal">${goalHtml(termGoal.text)}</pre>`)
+    if (termGoal) html += sec(T.expected, shown.termGoalTagged ? `<pre class="live-goal"${where}>${taggedGoalHtml(shown.termGoalTagged)}</pre>` : `<pre class="live-goal">${goalHtml(termGoal.text)}</pre>`)
     if (focus) { const at = mine.filter(m => m.line <= line && line <= m.endLine); html += sec(T.messages(at.length), at.map(msgHtml).join('')) }
     const all = here.flatMap(x => state.messages.filter(m => m.line >= x.aStart && m.line <= x.aEnd))
     html += sec(T.all(all.length), all.map(msgHtml).join(''))
@@ -291,6 +299,13 @@
   }
   // a goal: the hypotheses, and the goal after ⊢ in bold, as in VS Code
   const goalHtml = g => esc(g).replace(/(^|\n)(⊢)/, '$1<b class="live-turnstile">$2</b>')
+  // the same from Lean's goal with its subterms marked (`goalsTagged` of /info): each subterm a span
+  // with its number, for its hover (`popup` of /info), as in VS Code
+  const tagged = t => typeof t === 'string' ? esc(t) : Array.isArray(t) ? t.map(tagged).join('')
+    : t && typeof t === 'object' ? `<span class="live-sub" data-i="${+t.i}">${tagged(t.c)}</span>` : ''
+  const taggedGoalHtml = g => (g.user ? `case ${esc(g.user)}\n` : '') +
+    (g.hyps || []).map(h => `${esc((h.names || []).join(' '))} : ${tagged(h.type)}${h.val ? ' := ' + tagged(h.val) : ''}\n`).join('') +
+    `<b class="live-turnstile">${esc((g.prefix || '⊢ ').trim())}</b> ${tagged(g.type)}`
   // a message: its severity and the place in the code (the line, the part it is about underlined),
   // instead of a line number the slide does not show; a click goes there
   function msgHtml(m) {
@@ -329,6 +344,18 @@
       .then(j => { infos.set(key, j); return j })
     infos.set(key, ask)
     return ask
+  }
+  // what VS Code shows on hovering over a subterm of a goal in the panel (the term, its type, its
+  // docstring): the subterm `i` of Lean's goals at a place
+  const popups = new Map()
+  function popup(file, line, col, i) {
+    const key = [file, line, col, i].join(':')
+    if (!popups.has(key)) {
+      if (popups.size > 2000) popups.clear()
+      popups.set(key, fetch(BACKEND + '/info', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ sid, file, line, col, popup: i }) })
+        .then(r => r.json()).then(j => (j && j.popup) || null).catch(() => null))
+    }
+    return popups.get(key)
   }
 
   // ---------- hovering: in the code Lean's hover (/info), in the editor and in the rendered block; in the text Verso's ----------
@@ -371,9 +398,23 @@
     if (i >= b.value.split('\n').length) return null
     return { line: b.aStart + i, col: [...lines[i]].length + shift(b, i) }
   }
+  let marked = null   // (the subterm of a goal under the mouse)
+  function mark(e) { if (marked && marked !== e) marked.classList.remove('live-hl'); marked = e; if (e) e.classList.add('live-hl') }
   async function hoverAt(ev) {
     const my = ++hoverSeq
     if (tip.contains(ev.target)) return
+    // (a subterm of a goal in the panel: its hover, as in VS Code's infoview)
+    const sub = ev.target.closest && ev.target.closest('.live-goal[data-line] .live-sub')
+    mark(sub && !sub.closest('.stale') ? sub : null)
+    if (marked) {
+      const d = sub.closest('.live-goal').dataset
+      const p = await popup(d.file, +d.line, +d.col, +sub.dataset.i)
+      if (my !== hoverSeq) return
+      if (!p) { tip.hidden = true; return }
+      const head = p.expr || p.type ? `<div class="tdoc"><pre class="sig">${esc(p.expr || '')}${p.type ? (p.expr ? ' : ' : '') + esc(p.type) : ''}</pre></div>` : ''
+      showTip(head + (p.doc ? mdHtml(p.doc) : ''), ev, panel.getBoundingClientRect().left)
+      return
+    }
     // (Lean in the text, `{name}` and `{lean}`: VersoSlides shows its info on a click; here also on hover,
     // from the same file the build wrote)
     const v = ev.target.closest && ev.target.closest('code.hl.lean.inline [data-verso-hover]')
@@ -394,12 +435,20 @@
 
   let docs = null
   const versoDocs = () => docs || (docs = fetch('-verso-docs.json').then(r => r.ok ? r.json() : {}).catch(() => ({})))
-  function showTip(html, ev) {
+  function showTip(html, ev, leftOf) {
+    tip.innerHTML = html; tip.hidden = false
+    // (a subterm in the panel: left of the panel, level with the mouse, so that it covers no goal)
+    if (leftOf != null) {
+      tip.style.maxHeight = innerHeight * 0.6 + 'px'
+      const r = tip.getBoundingClientRect()
+      tip.style.left = Math.max(8, leftOf - r.width - 10) + 'px'
+      tip.style.top = Math.max(8, Math.min(ev.clientY - 16, innerHeight - r.height - 8)) + 'px'
+      return
+    }
     // (below the mouse or above it, where there is more room, and never over the line under the mouse:
     // a long docstring scrolls inside the tip instead)
     const below = innerHeight - ev.clientY - 26, above = ev.clientY - 20
     tip.style.maxHeight = Math.max(80, Math.min(innerHeight * 0.6, Math.max(below, above))) + 'px'
-    tip.innerHTML = html; tip.hidden = false
     const r = tip.getBoundingClientRect()
     const top = r.height <= below || below >= above ? ev.clientY + 18 : ev.clientY - 12 - r.height
     tip.style.left = Math.max(8, Math.min(ev.clientX + 12, innerWidth - r.width - 8)) + 'px'; tip.style.top = Math.max(8, top) + 'px'

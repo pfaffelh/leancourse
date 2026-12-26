@@ -3750,3 +3750,16 @@ gleichen Namens im Deck 1-3, mit Con-Leche in der Schlusszeile.
   beide. Jetzt faengt `live.js` `mouseenter`/`focus` in Live-Bloecken in der Capture-Phase ab, aber
   nur, wenn Lean den unveraenderten Stand geprueft hat; sonst bleibt Versos Hover als Rueckfall
   (Playwright: vorher 2 Tooltips, nachher 1; Lean nicht erreichbar: Versos).
+
+## 2026-12-26 -- Galois-Verbindungen als Theorie: acht Saetze in Deck 2-3 und Kapitel 2.4
+
+- Deck 2-3 und Kapitel 2.4 haben statt der Liste *Consequences* acht Saetze mit Lean-Beweis, die
+  nur `l a ≤ b ↔ a ≤ u b` benutzen (Namen mit Strich: `le_u_l'`, `monotone_l'`, `isGreatest_u'`,
+  `l_u_l'`, `l_sup'`, `compose'`, `u_injective'`, `l_u_eq'`, `isLUB_l_sSup`): Einheit/Koeinheit,
+  Charakterisierung ueber Monotonie, Eindeutigkeit, Hüllenoperator, Suprema, Dualitaet/Komposition,
+  Galois-Einfuegung = `u` injektiv, Verband uebertraegt sich. Satz 5 wird auf Logik
+  (Distributivitaet = `l_sup' gc_inf_himp`), Bilder, Untergruppen und `⌈max x y⌉` angewandt.
+- **Falsch war** (Deck, Folie *Generated substructures*): Mathlib baue den Verband der Untergruppen
+  per `liftCompleteLattice`. Untergruppen und Untermoduln nehmen `completeLatticeOfInf` bzw. eine
+  direkte Instanz; per Galois-Einfuegung gebaut sind u.a. Subalgebren (`Algebra.gi`), σ-Algebren,
+  Zwischenkoerper, Topologien (Koeinfuegung), konvexe Kegel.

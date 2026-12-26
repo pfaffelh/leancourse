@@ -144,11 +144,11 @@ The operations are defined pointwise on the predicates. Each line is `Iff.rfl`.
 For a family `s : ι → Set α`:
 
 ```live -panel -stretch
-example (s : ℕ → Set ℕ) (a : ℕ) :
+example {ι α : Type*} (s : ι → Set α) (a : α) :
     (a ∈ ⋃ i, s i) ↔ ∃ i, a ∈ s i := Set.mem_iUnion
-example (s : ℕ → Set ℕ) (a : ℕ) :
+example {ι α : Type*} (s : ι → Set α) (a : α) :
     (a ∈ ⋂ i, s i) ↔ ∀ i, a ∈ s i := Set.mem_iInter
-example (S : Set (Set ℕ)) (a : ℕ) :
+example {α : Type*} (S : Set (Set α)) (a : α) :
     (a ∈ ⋃₀ S) ↔ ∃ t ∈ S, a ∈ t := Set.mem_sUnion
 ```
 
@@ -747,29 +747,313 @@ example {α β : Type*} (f : α → β) (s : Set α) :
 {name}`Set.image_subset_iff` moves `f ''` to the other side as `f ⁻¹'`. Both times `x ⊆ x` is left, and `rw` closes it.
 
 :::class "key"
-In general `l (u (l a)) = l a`: {name}`GaloisConnection.l_u_l_eq_l`.
+The proof uses only `l a ≤ b ↔ a ≤ u b` and monotonicity, nothing about sets. So it works for every Galois connection.
 :::
 
-# Consequences
+# Eight theorems
 
-For `gc : GaloisConnection l u`, proved once in Mathlib:
+The following theorems assume only `l a ≤ b ↔ a ≤ u b` between preorders. We write `l ⊣ u` for `GaloisConnection l u`.
 
-- `l`, `u` are monotone (`gc.monotone_l`, `gc.monotone_u`)
-- `a ≤ u (l a)`, `l (u b) ≤ b` (`gc.le_u_l`, `gc.l_u_le`)
-- `l` preserves `⊔`, `u` preserves `⊓` (`gc.l_sup`, `gc.u_inf`)
-
-```live -panel -stretch
-example {α β : Type*} (f : α → β) (s t : Set α) :
-    f '' (s ∪ t) = f '' s ∪ f '' t :=
-  Set.image_preimage.l_sup
-```
+::::class "small"
+:::table +colHeaders +rowSeps
+*
+  * theorem
+  * statement
+*
+  * 1
+  * `a ≤ u (l a)` and `l (u b) ≤ b`
+*
+  * 2
+  * `l ⊣ u` iff `l`, `u` monotone and 1 holds
+*
+  * 3
+  * `u b` is the greatest `a` with `l a ≤ b`
+*
+  * 4
+  * `l ∘ u ∘ l = l`; `u ∘ l` is a closure operator
+*
+  * 5
+  * `l` preserves suprema, `u` infima
+*
+  * 6
+  * duality and composition
+*
+  * 7
+  * `l ∘ u = id` iff `u` injective (Galois insertion)
+*
+  * 8
+  * along a Galois insertion a complete lattice carries over
+:::
+::::
 
 :::class "key"
-If also `l (u b) = b` (`GaloisInsertion`), a complete lattice on `α` carries over to `β`, e.g. to σ-algebras.
+Each theorem is proved once and holds for every row of the two tables.
+:::
+
+# Theorem 1: unit and counit
+
+*Theorem 1.* `a ≤ u (l a)` and `l (u b) ≤ b`.
+
+```live -panel -stretch
+theorem le_u_l' {α β : Type*} [Preorder α] [Preorder β]
+    {l : α → β} {u : β → α} (gc : GaloisConnection l u)
+    (a : α) : a ≤ u (l a) :=
+  (gc a (l a)).mp le_rfl
+
+theorem l_u_le' {α β : Type*} [Preorder α] [Preorder β]
+    {l : α → β} {u : β → α} (gc : GaloisConnection l u)
+    (b : β) : l (u b) ≤ b :=
+  (gc (u b) b).mpr le_rfl
+```
+
+Proof: `b := l a`, resp. `a := u b`, in the definition, and {name}`le_rfl`.
+
+Instances: `s ⊆ f ⁻¹' (f '' s)`, `f '' (f ⁻¹' t) ⊆ t`, `k ⊆ closure k`, `(⌊x⌋ : ℝ) ≤ x`.
+
+# Theorem 2: monotone maps
+
+*Theorem 2.* `l ⊣ u` iff `l`, `u` are monotone, `a ≤ u (l a)` and `l (u b) ≤ b`.
+
+```live -panel -stretch
+theorem monotone_l' {α β : Type*} [Preorder α] [Preorder β]
+    {l : α → β} {u : β → α} (gc : GaloisConnection l u) :
+    Monotone l := fun a a' h =>
+  (gc a (l a')).mpr (le_trans h (le_u_l' gc a'))
+
+example {α β : Type*} [Preorder α] [Preorder β]
+    {l : α → β} {u : β → α} (hl : Monotone l)
+    (hu : Monotone u) (h₁ : ∀ a, a ≤ u (l a))
+    (h₂ : ∀ b, l (u b) ≤ b) : GaloisConnection l u :=
+  fun a b => ⟨fun h => le_trans (h₁ a) (hu h),
+    fun h => le_trans (hl h) (h₂ b)⟩
+```
+
+'⇒': `l` above, `u` dually, Theorem 1. '⇐': the example.
+
+# Theorem 3: uniqueness
+
+*Theorem 3.* `u b` is the greatest `a` with `l a ≤ b`; dually `l a` is the least `b` with `a ≤ u b`. So `l` determines `u` ({name}`GaloisConnection.u_unique`) and vice versa.
+
+```live -panel -stretch
+theorem isGreatest_u' {α β : Type*} [Preorder α]
+    [Preorder β] {l : α → β} {u : β → α}
+    (gc : GaloisConnection l u)
+    (b : β) : IsGreatest {a | l a ≤ b} (u b) :=
+  ⟨l_u_le' gc b, fun _ h => (gc _ _).mp h⟩
+```
+
+::::class "small"
+:::table +colHeaders +rowSeps
+*
+  * adjoint
+  * is the
+*
+  * `⌊x⌋`
+  * greatest `n : ℤ` with `(n : ℝ) ≤ x`
+*
+  * `m / k`
+  * greatest `n` with `n * k ≤ m`
+*
+  * `m - k`
+  * least `n` with `m ≤ n + k`
+*
+  * `closure k`
+  * least subgroup `K` with `k ⊆ K`
+:::
+::::
+
+# Theorem 4: `l ∘ u ∘ l = l`
+
+*Theorem 4.* `l (u (l a)) = l a`, dually `u (l (u b)) = u b`. Hence `u ∘ l` is a _closure operator_: monotone, `a ≤ u (l a)`, and idempotent.
+
+```live -panel -stretch
+theorem l_u_l' {α β : Type*} [Preorder α] [PartialOrder β]
+    {l : α → β} {u : β → α} (gc : GaloisConnection l u)
+    (a : α) : l (u (l a)) = l a :=
+  le_antisymm (l_u_le' gc (l a))
+    (monotone_l' gc (le_u_l' gc a))
+
+example {α β : Type*} (f : α → β) (s : Set α) :
+    f '' (f ⁻¹' (f '' s)) = f '' s :=
+  l_u_l' Set.image_preimage s
+```
+
+Closure operators `u ∘ l`: `s ↦ f ⁻¹' (f '' s)`, `k ↦ closure k`, `x ↦ (⌈x⌉ : ℝ)`.
+
+# Theorem 5: `l` preserves suprema
+
+*Theorem 5.* In lattices `l (a ⊔ a') = l a ⊔ l a'`, dually `u (b ⊓ b') = u b ⊓ u b'`. In complete lattices `l (sSup s) = ⨆ a ∈ s, l a` ({name}`GaloisConnection.l_sSup`).
+
+```live -panel -stretch
+theorem l_sup' {α β : Type*} [SemilatticeSup α]
+    [SemilatticeSup β] {l : α → β} {u : β → α}
+    (gc : GaloisConnection l u) (a a' : α) :
+    l (a ⊔ a') = l a ⊔ l a' := by
+  apply le_antisymm
+  · apply (gc _ _).mpr
+    exact sup_le ((gc _ _).mp le_sup_left)
+      ((gc _ _).mp le_sup_right)
+  · exact sup_le (monotone_l' gc le_sup_left)
+      (monotone_l' gc le_sup_right)
+```
+
+# Theorem 5, applied
+
+```live -panel -stretch
+example (p q r : Prop) :
+    (p ∧ (q ∨ r)) = ((p ∧ q) ∨ (p ∧ r)) :=
+  l_sup' gc_inf_himp q r
+
+example {G : Type*} [Group G] (s t : Set G) :
+    Subgroup.closure (s ∪ t)
+      = Subgroup.closure s ⊔ Subgroup.closure t :=
+  l_sup' (Subgroup.gi G).gc s t
+
+example (x y : ℝ) : ⌈max x y⌉ = max ⌈x⌉ ⌈y⌉ :=
+  l_sup' Int.gc_ceil_coe x y
+```
+
+Dually: `f ⁻¹' (s ∩ t) = f ⁻¹' s ∩ f ⁻¹' t`, `⌊min x y⌋ = min ⌊x⌋ ⌊y⌋`, `(p → q ∧ r) ↔ (p → q) ∧ (p → r)`.
+
+:::class "key"
+Distributivity of `∧` over `∨` is Theorem 5 for `(p ∧ ·) ⊣ (p → ·)`.
+:::
+
+# Theorem 6: duality and composition
+
+*Theorem 6.*
+
+1. If `l ⊣ u`, then `u ⊣ l` between the reversed orders `βᵒᵈ` and `αᵒᵈ` ({name}`GaloisConnection.dual`). So every theorem about `l` has a dual one about `u`.
+2. If `l₁ ⊣ u₁` and `l₂ ⊣ u₂`, then `l₂ ∘ l₁ ⊣ u₁ ∘ u₂` ({name}`GaloisConnection.compose`).
+
+```live -panel -stretch
+theorem compose' {α β γ : Type*} [Preorder α] [Preorder β]
+    [Preorder γ] {l₁ : α → β} {u₁ : β → α} {l₂ : β → γ}
+    {u₂ : γ → β} (gc₁ : GaloisConnection l₁ u₁)
+    (gc₂ : GaloisConnection l₂ u₂) :
+    GaloisConnection (l₂ ∘ l₁) (u₁ ∘ u₂) := fun a c =>
+  (gc₂ (l₁ a) c).trans (gc₁ a (u₂ c))
+```
+
+Example of 2: `(g ∘ f) ''` and `(g ∘ f) ⁻¹'`.
+
+# Galois insertions
+
+*Definition.* `l ⊣ u` with `l (u b) = b` for all `b` is a _Galois insertion_ ({name}`GaloisInsertion`).
+
+*Theorem 7.* For partial orders: `l (u b) = b` for all `b` iff `u` is injective.
+
+```live -panel -stretch
+theorem u_injective' {α β : Type*} [Preorder α]
+    [PartialOrder β] {l : α → β} {u : β → α}
+    (h : ∀ b, l (u b) = b) : Function.Injective u :=
+  fun b b' e => by rw [← h b, e, h b']
+
+theorem l_u_eq' {α β : Type*} [PartialOrder α]
+    [PartialOrder β] {l : α → β} {u : β → α}
+    (gc : GaloisConnection l u) (hu : Function.Injective u)
+    (b : β) : l (u b) = b :=
+  hu (gc.u_l_u_eq_u b)
+```
+
+`u` embeds `β` into `α` as the _closed_ elements, e.g. `closure ↑K = K`.
+
+# Theorem 8: lattices carry over
+
+*Theorem 8.* If `l ⊣ u` is a Galois insertion and `α` a complete lattice, each `S ⊆ β` has the supremum `l (sSup (u '' S))`. So `β` is a complete lattice ({name}`GaloisInsertion.liftCompleteLattice`).
+
+```live -panel -stretch
+theorem isLUB_l_sSup {α β : Type*} [CompleteLattice α]
+    [PartialOrder β] {l : α → β} {u : β → α}
+    (gc : GaloisConnection l u) (h : ∀ b, l (u b) = b)
+    (S : Set β) : IsLUB S (l (sSup (u '' S))) := by
+  refine ⟨fun b hb => ?_, fun c hc => ?_⟩
+  · rw [← h b]
+    exact monotone_l' gc (le_sSup ⟨b, hb, rfl⟩)
+  · refine (gc _ _).mpr (sSup_le ?_)
+    rintro _ ⟨b, hb, rfl⟩
+    exact gc.monotone_u (hc hb)
+```
+
+# Generated substructures
+
+Theorem 8 is how Mathlib makes many substructures a complete lattice:
+
+::::class "small"
+:::table +colHeaders +rowSeps
+*
+  * `β`
+  * `l` (generated by)
+  * `u`
+  * Galois insertion
+*
+  * subalgebras of `A`
+  * `Algebra.adjoin R`
+  * carrier
+  * `Algebra.gi`
+*
+  * σ-algebras on `X`
+  * `MeasurableSpace.generateFrom`
+  * measurable sets
+  * `MeasurableSpace.giGenerateFrom`
+*
+  * intermediate fields
+  * `IntermediateField.adjoin F`
+  * carrier
+  * `IntermediateField.gi`
+:::
+::::
+
+Subgroups and submodules have the same Galois insertion ({name}`Subgroup.gi`, {name}`Submodule.gi`), but Mathlib builds their lattice directly from intersections.
+
+:::class "key"
+In each, `⊓` is the intersection and `⊔` is generated by the union: `H ⊔ K = closure (H ∪ K)`.
+:::
+
+# How general this is
+
+::::class "small"
+:::table +colHeaders +rowSeps
+*
+  * area
+  * `l ⊣ u`
+  * Theorem 5 gives
+*
+  * sets
+  * `f ''` ⊣ `f ⁻¹'`
+  * `f '' (s ∪ t) = f '' s ∪ f '' t`
+*
+  * numbers
+  * `Int.ceil` ⊣ `Int.cast`
+  * `⌈max x y⌉ = max ⌈x⌉ ⌈y⌉`
+*
+  * numbers
+  * `Int.cast` ⊣ `Int.floor`
+  * `⌊min x y⌋ = min ⌊x⌋ ⌊y⌋`
+*
+  * logic
+  * `(p ∧ ·)` ⊣ `(p → ·)`
+  * `p ∧ (q ∨ r) ↔ (p ∧ q) ∨ (p ∧ r)`
+*
+  * algebra
+  * `Subgroup.closure` ⊣ carrier
+  * `closure (s ∪ t) = closure s ⊔ closure t`
+*
+  * measure theory
+  * `generateFrom` ⊣ measurable sets
+  * `generateFrom (s ∪ t) = generateFrom s ⊔ generateFrom t`
+:::
+::::
+
+In category theory a Galois connection is an adjunction between two preorders, and Theorems 1 to 6 are special cases of facts about adjoint functors. We do not use categories.
+
+:::class "key"
+Find `l` and `u` with `l a ≤ b ↔ a ≤ u b`. Then Theorems 1 to 6 hold without further proof, and 7 and 8 if `l ∘ u = id`.
 :::
 
 # Summary: orders
 
 - Orders form a chain of classes: `Preorder`, `PartialOrder`, `Lattice`, `CompleteLattice`; `Set α` is a complete lattice.
 - Knaster–Tarski: a monotone map on a complete lattice has least and greatest fixed points, `OrderHom.lfp` and `OrderHom.gfp`.
-- Galois connection: `l a ≤ b ↔ a ≤ u b`; `l` preserves suprema, `u` infima.
+- Galois connection: `l a ≤ b ↔ a ≤ u b`. From this alone: unit and counit, monotonicity, each map determines the other, `l ∘ u ∘ l = l`, `l` preserves suprema and `u` infima.
+- Galois insertion (`l ∘ u = id`): a complete lattice carries over; this is how generated substructures form a lattice.

@@ -161,9 +161,9 @@ Membership in an indexed union is an `∃`, in an indexed intersection a `∀`.
 # Set equality
 
 ```live -panel -stretch
-example (s t : Set ℕ) :
-    s = t ↔ ∀ a, a ∈ s ↔ a ∈ t :=
-  ⟨fun h a => by rw [h], fun h => Set.ext h⟩
+example {α : Type*} (s t : Set α)
+    (h : ∀ x, x ∈ s ↔ x ∈ t) : s = t :=
+  funext fun x => propext (h x)
 
 example : { n : ℕ | n % 2 = 0 } = { n | 2 ∣ n } := by
   ext n
@@ -174,7 +174,7 @@ example : (⋃ n : ℕ, {n}) = Set.univ := by
   ext a; simp
 ```
 
-`Set.ext` uses `funext` (a theorem, from `Quot.sound`) and `propext`.
+Proof of {name}`Set.ext`: {name}`funext` gives `s x = t x`, {name}`propext` turns `↔` into `=`.
 
 :::class "key"
 Two sets are equal when they have the same members. `ext` turns `s = t` into `a ∈ s ↔ a ∈ t`.

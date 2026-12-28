@@ -898,50 +898,50 @@ Werner 1997: ZFC + n inaccessibles and the CIC with n universes plus axioms like
   * in Lean
   * status
 *
-  * extensionality
+  * extensionality: `∀ z, (z ∈ x ↔ z ∈ y) → x = y`
   * {name}`funext`, {name}`propext`, {name}`Set.ext`
   * theorem, axiom, theorem
 *
-  * empty set
+  * empty set: `∃ x, ∀ z, z ∉ x`
   * {name}`Empty`, `(∅ : Set α)`
   * inductive type, definition
 *
-  * pairing
+  * pairing: `∃ p, a ∈ p ∧ b ∈ p`
   * `{a, b}`
   * definition
 *
-  * union
+  * union: `∃ u, ∀ z, z ∈ u ↔ ∃ y ∈ x, z ∈ y`
   * `⋃₀`, `α ⊕ β`, `Σ`
   * definition, inductive types
 *
-  * power set
+  * power set: `∃ P, ∀ z, z ∈ P ↔ z ⊆ x`
   * `Set α := α → Prop`
   * function type
 *
-  * infinity
+  * infinity: `∃ I, ∅ ∈ I ∧ ∀ z ∈ I, z ∪ {z} ∈ I`
   * `ℕ`
   * inductive type
 *
-  * separation
+  * separation: `∃ s, ∀ z, z ∈ s ↔ z ∈ x ∧ φ z`
   * `{x : α // p x}`, `{x | p x}`
   * definitions
 *
-  * replacement
+  * replacement: `F` definable, then `F '' x` is a set
   * the image `f '' s`
-  * definition (the strength of replacement comes from the universes)
+  * definition (strength: universes)
 *
-  * foundation
+  * foundation: each `x ≠ ∅` has `y ∈ x` with `y ∩ x = ∅`
   * none: `x ∈ x` is not well-typed
   * not needed
 *
-  * choice
+  * choice: `∅ ∉ x`, then `x` has a choice function
   * {name}`Classical.choice`
   * axiom
 :::
 ::::
 
 :::class "key"
-Of the ten ZFC axioms, two remain axioms. The rest become rules, inductive types or definitions.
+Two of the ten remain axioms, the rest are rules, types or definitions.
 :::
 
 # Summary: foundations

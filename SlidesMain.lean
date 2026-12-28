@@ -9,7 +9,8 @@ import Slides.«1-6-Typeclasses»
 import Slides.«1-7-CoercionsHierarchies»
 import Slides.«1-8-Notation»
 import Slides.«2-1-NumbersFoundations»
-import Slides.«2-3-SetsOrders»
+import Slides.«2-3-SetsAndTypes»
+import Slides.«2-4-OrdersLattices»
 import Slides.«2-5-Algebra»
 import Slides.«2-6-Filters»
 import Slides.«2-7-Probability»
@@ -56,6 +57,9 @@ def backLinkCss : String := "
 .reveal section td code:not(.block) {
   font-size: 0.85em;
   word-spacing: -0.25em;
+}
+.reveal code.math {
+  word-spacing: normal !important;
 }
 "
 
@@ -117,7 +121,8 @@ def main (args : List String) : IO UInt32 := do
       ("1-7-coercions-hierarchies", fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«1-7-CoercionsHierarchies»)),
       ("1-8-notation",        fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«1-8-Notation»)),
       ("2-1-numbers-foundations", fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«2-1-NumbersFoundations»)),
-      ("2-3-sets-orders",     fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«2-3-SetsOrders»)),
+      ("2-3-sets-and-types",  fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«2-3-SetsAndTypes»)),
+      ("2-4-orders-lattices", fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«2-4-OrdersLattices»)),
       ("2-5-algebra",         fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«2-5-Algebra»)),
       ("2-6-filters",         fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«2-6-Filters»)),
       ("2-7-probability",     fun d => slidesMain (config := deckConfig d) (doc := %doc Slides.«2-7-Probability»)) ]

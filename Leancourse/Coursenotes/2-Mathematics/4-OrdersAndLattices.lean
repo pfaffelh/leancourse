@@ -23,7 +23,7 @@ theorems and in topology. Mathlib encodes them as a
 hierarchy of typeclasses, and the aim here is to say which assumption each
 result actually needs.
 
-This chapter is read in one lecture with {ref "sets-and-types"}[chapter 2.3]; the second part of [their slides](slides/2-3-sets-orders/) follows it section by section.
+This chapter is read in one lecture with {ref "sets-and-types"}[chapter 2.3]; its [slides](slides/2-4-orders-lattices/) follow it section by section.
 
 # Notation and naming conventions
 %%%

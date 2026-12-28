@@ -50,8 +50,10 @@ used without the other.
   * [Numbers and foundations](slides/2-1-numbers-foundations/) — one
     lecture, chapters {ref "numbers"}[2.1] and
     {ref "universes-axioms"}[2.2]
-  * [Sets and orders](slides/2-3-sets-orders/) — one lecture, chapters
-    {ref "sets-and-types"}[2.3] and {ref "orders-and-lattices"}[2.4]
+  * [Sets and types](slides/2-3-sets-and-types/) —
+    {ref "sets-and-types"}[chapter]
+  * [Orders and lattices](slides/2-4-orders-lattices/) —
+    {ref "orders-and-lattices"}[chapter], same lecture as the sets
   * [The algebraic hierarchy](slides/2-5-algebra/) —
     {ref "algebraic-hierarchy-mathlib"}[chapter], opens the lecture
     that continues with the filters

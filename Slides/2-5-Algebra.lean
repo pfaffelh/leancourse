@@ -13,7 +13,10 @@ Deck for the chapter "The Algebraic Hierarchy in Mathlib" of part 2
 (Mathematics), the first part of a lecture that continues with the
 filters (deck `2-6-Filters`). It follows the chapter section by
 section: monoids, groups, rings and fields, morphisms, substructures,
-quotients, `ext`, navigating the hierarchy.
+quotients, ideals and the Chinese remainder theorem, `ext`, navigating
+the hierarchy. Each notion has a slide with the mathematical
+definition, then the Lean side. It matches the worlds Group Axioms to
+The Chinese Remainder Theorem of the game "Orders and Algebra".
 -/
 
 namespace SlidesAlgebra
@@ -77,7 +80,17 @@ Rings combine both: `→+*` (`RingHom`). `R ⧸ I` (`\quot`) is a quotient; `⊥
 Every notion exists twice, multiplicative and additive; additive lemmas start with `add_`.
 :::
 
-# From operations to monoids
+# Monoids
+
+A *monoid* is a set $`M` with an operation $`\cdot` and an element $`e \in M` such that for all $`a, b, c \in M`
+
+$$`(a \cdot b) \cdot c = a \cdot (b \cdot c), \qquad e \cdot a = a = a \cdot e.`
+
+It is *commutative* if $`a \cdot b = b \cdot a` for all $`a, b`.
+
+Examples: $`(\mathbb N, +, 0)`, $`(\mathbb Z, \cdot, 1)`, the maps $`X \to X` under composition with $`\mathrm{id}_X`.
+
+# Monoids in Lean
 
 :::table +colHeaders +rowSeps
 *
@@ -108,37 +121,99 @@ example (a b c : ℕ) : a + b + c = a + (b + c) :=
 
 # Groups
 
-A *group* is a monoid in which every element has an inverse: `Group α` (`a⁻¹`), `AddGroup α` (`-a`), and `CommGroup α`, `AddCommGroup α`.
+A *group* is a set $`G` with an operation $`\cdot`, an element $`e` and a map $`a \mapsto a^{-1}` such that for all $`a, b, c \in G`
+
+$$`(a b) c = a (b c), \qquad e\, a = a, \qquad a^{-1} a = e.`
+
+Only the left side is required: $`a e = a` and $`a a^{-1} = e` follow from these three axioms. $`G` is *abelian* if $`ab = ba` for all $`a, b`.
+
+Examples: $`(\mathbb Z, +, 0)`; the units $`R^\times` of a ring, e.g. $`\mathbb Q^\times = \mathbb Q \setminus \{0\}`; the permutations $`S_n` of $`\{1, \dots, n\}` under composition, not abelian for $`n \ge 3`.
+
+:::notes
+The game's world Group Axioms starts from exactly these three axioms (class `WeakGroup`) and proves the right-hand versions.
+:::
+
+# Groups in Lean
+
+`Group G` extends `Monoid G`, so its fields are {name}`mul_assoc`, {name}`one_mul`, {name}`mul_one` and {name}`inv_mul_cancel`. {name}`mul_inv_cancel` is a theorem. The game's `WeakGroup` drops `mul_one` as well.
 
 ```live -panel -stretch
-#check (inferInstance : AddCommGroup ℤ)
+#check (inferInstance : CommGroup ℚˣ)
+#check (inferInstance : Group (Equiv.Perm (Fin 3)))
 
+example : Equiv.swap (0 : Fin 3) 1 * Equiv.swap 1 2
+    ≠ Equiv.swap 1 2 * Equiv.swap 0 1 := by
+  decide
+```
+
+# Computing in a group
+
+```live -panel -stretch
 example {G : Type*} [Group G] (a : G) : a * a⁻¹ = 1 :=
   mul_inv_cancel a
 
 example {G : Type*} [Group G] (a b : G) :
     (a * b)⁻¹ = b⁻¹ * a⁻¹ :=
   mul_inv_rev a b
+
+example {G : Type*} [Group G] (a b : G) :
+    (a * b)⁻¹ * a = b⁻¹ := by
+  group
 ```
+
+The tactic `group` proves identities that hold in every group.
 
 :::class "key"
 A lemma proved for `[Group G]` applies to every group in Mathlib.
 :::
 
-# Rings and fields
+# Rings
 
-- `Ring α`: `+` an abelian group, `*` a monoid, distributive
-- `CommRing α`: moreover `*` commutative
-- `Field α`: commutative ring, `0 ≠ 1`, every `a ≠ 0` invertible; `0⁻¹ = 0` by convention (chapter 2.1)
+A *ring* is a set $`R` with $`+`, $`\cdot`, $`0`, $`1` such that $`(R, +, 0)` is an abelian group, $`(R, \cdot, 1)` is a monoid, and
+
+$$`a (b + c) = ab + ac, \qquad (a + b) c = ac + bc.`
+
+It is *commutative* if $`ab = ba`. Examples: $`\mathbb Z`, $`\mathbb Z/n\mathbb Z`, $`\mathbb R[x]`; the $`2 \times 2` matrices over $`\mathbb Z` form a ring that is not commutative.
+
+$`0 \cdot a = 0` and $`(-a)\, b = -(ab)` are not axioms; they follow from them.
+
+# Rings in Lean
+
+`Ring R`, `CommRing R`. The axioms are the lemmas {name}`add_assoc`, {name}`add_comm`, {name}`zero_add`, {name}`neg_add_cancel`, {name}`mul_assoc`, {name}`one_mul`, {name}`mul_one`, {name}`mul_add`, {name}`add_mul`.
 
 ```live -panel -stretch
-example (a b c : ℝ) : a * (b + c) = a * b + a * c :=
-  mul_add a b c
+#check (inferInstance : CommRing ℤ)
+#check (inferInstance : Ring (Matrix (Fin 2) (Fin 2) ℤ))
 
--- `₀`: lemma for structures with a zero
--- (`GroupWithZero`), needs `a ≠ 0`
+example {R : Type*} [CommRing R] (a b : R) :
+    (a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2 := by
+  ring
+```
+
+`ring` proves identities that hold in all commutative (semi)rings.
+
+# Fields
+
+A *field* is a commutative ring $`K` with $`0 \ne 1` in which every nonzero element is invertible:
+
+$$`a \ne 0 \;\Rightarrow\; a\, a^{-1} = 1 \text{ for some } a^{-1} \in K.`
+
+Examples: $`\mathbb Q`, $`\mathbb R`, $`\mathbb C`, and $`\mathbb Z/p\mathbb Z` for a prime $`p`.
+
+A field has no zero divisors: $`ab = 0` implies $`a = 0` or $`b = 0`. So $`\mathbb Z/4\mathbb Z` is no field, since $`2 \cdot 2 = 0` there.
+
+# Fields in Lean
+
+`Field K`. Here `⁻¹` is a total function, with `0⁻¹ = 0` by convention (chapter 2.1). Lemmas about inverses need `a ≠ 0`; the suffix `₀` marks them (structures with a zero, `GroupWithZero`).
+
+```live -panel -stretch
 example (a : ℝ) (ha : a ≠ 0) : a * a⁻¹ = 1 :=
   mul_inv_cancel₀ ha
+
+example : (0 : ℝ)⁻¹ = 0 := inv_zero
+
+example (a b : ℝ) : a / b = a * b⁻¹ :=
+  div_eq_mul_inv a b
 ```
 
 # The integers mod n
@@ -174,36 +249,58 @@ example (a b c : ℝ) (h : a ≤ b) : a + c ≤ b + c := by
 `ℝ` is a field, a linear order, and a strictly ordered ring: three instances, combined by instance search.
 :::
 
-# Morphisms
+# Homomorphisms
 
-Morphisms are _bundled_: the function plus proofs that it preserves the operations, applied as a function through `DFunLike` (1.7). `M →* N` preserves `*`, `1`; `M →+ N` preserves `+`, `0`; `R →+* S` all four.
+A *group homomorphism* is a map $`f : G \to H` with
+
+$$`f(ab) = f(a)\, f(b) \qquad \text{for all } a, b \in G.`
+
+Then $`f(e) = e` and $`f(a^{-1}) = f(a)^{-1}` follow. A *ring homomorphism* preserves $`+`, $`\cdot` and $`1`. The *kernel* of $`f` is $`\ker f = \{a \in G : f(a) = e\}`.
+
+Examples: $`\exp : (\mathbb R, +) \to (\mathbb R_{>0}, \cdot)`; the sign $`S_n \to \{\pm 1\}`; the reduction $`\mathbb Z \to \mathbb Z/n\mathbb Z`, a ring homomorphism with kernel $`n\mathbb Z`.
+
+# Homomorphisms in Lean
+
+Morphisms are _bundled_: the function plus proofs that it preserves the operations, applied as a function through `DFunLike` (1.7). `G →* H` preserves `*`, `1`; `M →+ N` preserves `+`, `0`; `R →+* S` all four.
 
 ```live -panel -stretch
-example (f : ℤ →+* ℚ) (a b : ℤ) :
-    f (a * b) = f a * f b :=
+example {G H : Type*} [Group G] [Group H] (f : G →* H)
+    (a b : G) : f (a * b) = f a * f b :=
   map_mul f a b
 
 example (f : ℤ →+* ℚ) : f 0 = 0 := map_zero f
+
+#check (Equiv.Perm.sign : Equiv.Perm (Fin 3) →* ℤˣ)
 ```
 
-`map_mul`, `map_add`, `map_zero` hold for every bundled morphism type (classes `MulHomClass`, `AddMonoidHomClass`).
+{name}`map_mul`, {name}`map_one`, {name}`map_inv`, {name}`map_add`, {name}`map_zero` hold for every bundled morphism.
 
-# Substructures
+# Subgroups
 
-`Subgroup G`, `Subring R`, `Ideal R` are bundled too: a carrier set and the proofs that it is closed under the operations.
+A *subgroup* of a group $`G` is a subset $`H \subseteq G` with
+
+$$`e \in H, \qquad a, b \in H \Rightarrow ab \in H, \qquad a \in H \Rightarrow a^{-1} \in H.`
+
+Examples: $`n\mathbb Z \subseteq \mathbb Z`; $`\{e\}` and $`G`; the kernel of a homomorphism; the even permutations $`A_n \subseteq S_n`.
+
+An intersection of subgroups is a subgroup, a union in general not: $`2, 3 \in 2\mathbb Z \cup 3\mathbb Z`, but $`5 \notin 2\mathbb Z \cup 3\mathbb Z`. $`N` is *normal* if $`g N g^{-1} = N` for all $`g \in G`; kernels are normal.
+
+# Subgroups in Lean
+
+`Subgroup G` is a structure: a carrier set and three closure proofs (fields `one_mem'`, `mul_mem'`, `inv_mem'`). In proofs use the lemmas {name}`one_mem`, {name}`mul_mem`, {name}`inv_mem`.
 
 ```live -panel -stretch
-example {G : Type*} [Group G] (H : Subgroup G) (a b : G)
-    (ha : a ∈ H) (hb : b ∈ H) : a * b ∈ H :=
-  H.mul_mem ha hb
+example {G : Type*} [Group G] (H : Subgroup G) {a b : G}
+    (ha : a ∈ H) (hb : b ∈ H) : a⁻¹ * b ∈ H :=
+  mul_mem (inv_mem ha) hb
 
-example {G : Type*} [Group G] (H : Subgroup G) :
-    (1 : G) ∈ H :=
-  H.one_mem
+example {G H : Type*} [Group G] [Group H] (f : G →* H)
+    (a : G) : a ∈ f.ker ↔ f a = 1 :=
+  MonoidHom.mem_ker
 ```
 
 :::class "key"
-`a ∈ H` means `a ∈ H.carrier`. Closure: fields `mul_mem'`, `one_mem'`, `inv_mem'`; use the lemmas `H.mul_mem`, `H.one_mem`, `H.inv_mem` (for an ideal: `I.add_mem`).
+`a ∈ H` means `a ∈ H.carrier`. Subgroups with the same elements are equal: {name}`Subgroup.ext`.
 :::
 
 # Subgroups form a complete lattice
@@ -221,34 +318,88 @@ example {G : Type*} [Group G] (H : Subgroup G) :
 The order API applies to subgroups, ideals and subrings.
 :::
 
-# Quotient structures
+# Ideals and quotient rings
 
-For a normal subgroup `N` of `G`, the quotient `G ⧸ N` is a group; for an ideal `I` of `R`, `R ⧸ I` is a ring. Normality is an instance `[N.Normal]`.
+An *ideal* of a commutative ring $`R` is an additive subgroup $`I \subseteq R` with $`r a \in I` for all $`r \in R`, $`a \in I`. Examples: $`(n) = n\mathbb Z \subseteq \mathbb Z`; the kernel of a ring homomorphism.
+
+The *quotient ring* $`R/I` consists of the classes $`a + I`, with
+
+$$`(a + I) + (b + I) = (a + b) + I, \qquad (a + I)(b + I) = ab + I.`
+
+$`a + I = b + I` iff $`a - b \in I`; in particular $`a + I = 0` iff $`a \in I`. Example: $`\mathbb Z/(n) = \mathbb Z/n\mathbb Z`. For a normal subgroup $`N` of $`G`, the classes $`gN` form the quotient group $`G/N`.
+
+# Quotient structures in Lean
+
+`R ⧸ I` (`\quot`) is a ring by instance, `G ⧸ N` a group when `[N.Normal]`. The quotient map is {name}`Ideal.Quotient.mk`, a ring homomorphism `R →+* R ⧸ I`.
 
 ```live -panel -stretch
 example {G : Type*} [Group G] (N : Subgroup G)
     [N.Normal] : Group (G ⧸ N) :=
   inferInstance
-example (R : Type*) [CommRing R] (I : Ideal R) :
-    CommRing (R ⧸ I) :=
-  inferInstance
+
+example {R : Type*} [CommRing R] (I : Ideal R) (a : R) :
+    Ideal.Quotient.mk I a = 0 ↔ a ∈ I :=
+  Ideal.Quotient.eq_zero_iff_mem
 ```
+
+{name}`Ideal.Quotient.eq`: `mk I x = mk I y ↔ x - y ∈ I`.
 
 # The integers mod 6 as a quotient
 
 ```live -panel -stretch
-example (I : Ideal ℤ) : ℤ →+* ℤ ⧸ I := Ideal.Quotient.mk I
 #check (Int.quotientSpanNatEquivZMod 6 :
   ℤ ⧸ Ideal.span {(6 : ℤ)} ≃+* ZMod 6)
 ```
 
 - `Ideal.span s`: the ideal generated by `s` (here `6ℤ`).
-- `Ideal.Quotient.mk I`: the quotient map, a ring homomorphism.
 - `ZMod n` is not defined as a quotient, but it is one up to a ring isomorphism `≃+*`.
+
+# The Chinese remainder theorem
+
+Ideals $`I, J` of $`R` are *coprime* if $`I + J = R`, that is, $`a + b = 1` for some $`a \in I`, $`b \in J`. In $`\mathbb Z`: $`(m) + (n) = \mathbb Z` iff $`\gcd(m, n) = 1`.
+
+*Theorem.* If $`I + J = R`, then
+
+$$`R/(I \cap J) \;\cong\; R/I \times R/J, \qquad a + I \cap J \;\mapsto\; (a + I,\; a + J).`
+
+Surjective: a solution of $`z \equiv x \bmod I`, $`z \equiv y \bmod J` exists. Injective: it is unique modulo $`I \cap J`. Example: $`\mathbb Z/15\mathbb Z \cong \mathbb Z/3\mathbb Z \times \mathbb Z/5\mathbb Z`.
+
+# Sums and intersections of ideals in Lean
+
+In the lattice of ideals, $`I + J` is `I ⊔ J` and $`I \cap J` is `I ⊓ J`; "coprime" is `I ⊔ J = ⊤`. An ideal is a submodule of `R`, so membership is {name}`Submodule.mem_sup` and {name}`Submodule.mem_inf`.
+
+```live -panel -stretch
+example {R : Type*} [CommRing R] (I J : Ideal R) (x : R) :
+    x ∈ I ⊔ J ↔ ∃ y ∈ I, ∃ z ∈ J, y + z = x :=
+  Submodule.mem_sup
+
+example {R : Type*} [CommRing R] (I J : Ideal R) (x : R) :
+    x ∈ I ⊓ J ↔ x ∈ I ∧ x ∈ J :=
+  Submodule.mem_inf
+```
+
+# The Chinese remainder theorem in Lean
+
+```
+Ideal.quotientInfEquivQuotientProd (I J : Ideal R)
+    (coprime : IsCoprime I J) :
+  R ⧸ I ⊓ J ≃+* (R ⧸ I) × R ⧸ J
+
+ZMod.chineseRemainder (h : m.Coprime n) :
+  ZMod (m * n) ≃+* ZMod m × ZMod n
+```
+
+`IsCoprime I J ↔ I ⊔ J = ⊤` is {name}`Ideal.isCoprime_iff_sup_eq`.
+
+```live -panel -stretch
+example : ZMod.chineseRemainder
+    (by norm_num : Nat.Coprime 3 5) 7 = (1, 2) := by
+  decide
+```
 
 # `ext` for structures
 
-Two subgroups with the same elements are equal; two morphisms that agree everywhere are equal. `ext` reduces to these; it uses lemmas tagged `@[ext]`, e.g. `Subgroup.ext`, `RingHom.ext`.
+Two subgroups with the same elements are equal; two morphisms that agree everywhere are equal. `ext` reduces to these; it uses lemmas tagged `@[ext]`, e.g. {name}`Subgroup.ext`, {name}`MonoidHom.ext`.
 
 ```live -panel -stretch
 example {G : Type*} [Group G] (H K : Subgroup G)
@@ -256,10 +407,10 @@ example {G : Type*} [Group G] (H K : Subgroup G)
   ext g
   exact h g
 
-example {R S : Type*} [Ring R] [Ring S] (f g : R →+* S)
-    (h : ∀ r, f r = g r) : f = g := by
-  ext r
-  exact h r
+example {G H : Type*} [Group G] [Group H] (f g : G →* H)
+    (h : ∀ x, f x = g x) : f = g := by
+  ext x
+  exact h x
 ```
 
 # Navigating the hierarchy
@@ -270,19 +421,19 @@ example {R S : Type*} [Ring R] [Ring S] (f g : R →+* S)
 - Names read the conclusion left to right, hypotheses after `of`: `le_sup_left` (`a ≤ a ⊔ b`), `inv_inv` (`a⁻¹⁻¹ = a`), `le_of_lt` (`a < b → a ≤ b`).
 
 ```live -panel -stretch
-example {R : Type*} [CommRing R] (a b : R) :
-    (a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2 := by
-  ring
-example {G : Type*} [Group G] (a b : G) :
-    (a * b)⁻¹ * a = b⁻¹ := by
-  group
+#synth CommRing (ZMod 6)
+
+example (x : ℝ) (hx : x ≠ 0) :
+    1 / x + 1 = (1 + x) / x := by
+  field_simp
 ```
 
 `ring` decides identities in commutative (semi)rings, `group` in groups; `field_simp` clears denominators.
 
 # Summary
 
-- Algebra exists twice, multiplicative and additive: `Monoid`, `Group`, `Ring`, `Field` and their `Add` versions.
-- Morphisms and substructures are bundled structures; `ext` proves them equal.
-- Substructures form complete lattices, so the order API applies to them.
-- Quotients `G ⧸ N` and `R ⧸ I` carry the structure by instance.
+- Monoids, groups, rings and fields are classes; each exists twice, multiplicative and additive.
+- Mathlib's axioms are few; the rest are lemmas (`mul_inv_cancel`, `mul_zero`).
+- Morphisms, subgroups and ideals are bundled structures; `ext` proves them equal.
+- Substructures form complete lattices: for ideals, `I ⊔ J` is the sum and `I ⊓ J` the intersection.
+- Quotients `G ⧸ N` and `R ⧸ I` carry the structure by instance; the Chinese remainder theorem is `Ideal.quotientInfEquivQuotientProd`.

@@ -12,8 +12,9 @@ set_option pp.rawOnError true
 /-
 Deck for the chapter "Monads and discrete probability" of part 2
 (Mathematics), the last lecture of the course. It follows the chapter
-section by section: monads in mathematics (sets, finite sets, filters,
-measures), distributions on a countable type, `dirac`, `map`, `bind`,
+section by section, after an introduction to monads (Kleisli triples,
+examples, `Monad`, `Option`, `do`): monads in mathematics (sets, finite
+sets, filters, measures), distributions on a countable type, `dirac`, `map`, `bind`,
 the monad laws, `do_draw`, Bernoulli and binomial, beyond countable
 types. Names as in the Probability Game.
 -/
@@ -41,13 +42,123 @@ open MeasureTheory.Measure (dirac)
 
 Mathematics — chapter 7
 
-A distribution on a countable type `α` is a measure `P : Measure α` of total mass one.
+A *monad* describes generalized elements: a set of possible values, a value that may be missing, a random value.
 
 :::class "key"
-Distributions form a monad: `dirac` is `pure`, `P.map f` is `map`, `P.bind κ` is `bind`. Bernoulli and binomial are built from these.
+Distributions on a countable set form a monad. Bernoulli and binomial distributions are short programs in it.
 :::
 
-# Monads in mathematics
+# Monads
+
+A *monad* $`T` on sets consists of
+
+- for every set $`X` a set $`TX`,
+- for every set $`X` a map $`\eta_X : X \to TX`, the *unit*,
+- for every map $`f : X \to TY` a map $`f^* : TX \to TY`, the *extension* (or *bind*),
+
+such that for all $`f : X \to TY` and $`g : Y \to TZ`
+
+$$`f^* \circ \eta_X = f, \qquad \eta_X^* = \mathrm{id}_{TX}, \qquad g^* \circ f^* = (g^* \circ f)^*.`
+
+The three laws are the *left unit*, *right unit* and *associativity* laws.
+
+# Reading a monad
+
+An element $`t \in TX` is a *generalized element* of $`X`. The unit $`\eta_X(x)` is the plain element $`x`. For $`f : X \to TY`, $`f^*(t)` applies $`f` to each possible value of $`t` and collects the results.
+
+A map $`f : X \to Y` gives $`Tf = (\eta_Y \circ f)^* : TX \to TY`, and $`\mu_X = (\mathrm{id}_{TX})^* : TTX \to TX` flattens. From the laws:
+
+$$`T\mathrm{id}_X = \mathrm{id}_{TX}, \qquad T(g \circ f) = Tg \circ Tf, \qquad f^* = \mu_Y \circ Tf.`
+
+:::class "key"
+Maps $`X \to TY` compose by $`g \bullet f = g^* \circ f`; the laws say this composition is associative with unit $`\eta`.
+:::
+
+# Examples of monads
+
+::::class "small"
+:::table +colHeaders +rowSeps
+*
+  * $`TX`
+  * $`\eta_X(x)`
+  * $`f^*(t)`
+  * $`t` is
+  * maps $`X \to TY` are
+*
+  * subsets $`\mathcal P(X)`
+  * $`\{x\}`
+  * $`\bigcup_{x \in t} f(x)`
+  * a set of possible values
+  * relations
+*
+  * finite subsets of $`X`
+  * $`\{x\}`
+  * $`\bigcup_{x \in t} f(x)`
+  * a finite set of possible values
+  * finitely branching relations
+*
+  * $`X \sqcup \{\bot\}`
+  * $`x`
+  * $`f(t)`, and $`f^*(\bot) = \bot`
+  * a value that may be missing
+  * partial maps
+*
+  * filters on $`X`
+  * $`\{A : x \in A\}`
+  * $`\{B : \{x : B \in f(x)\} \in t\}`
+  * a generalized subset
+  * —
+*
+  * distributions on a countable $`X`
+  * $`\delta_x`
+  * $`b \mapsto \sum_x t(\{x\})\, f(x)(\{b\})`
+  * a random value
+  * Markov kernels
+:::
+::::
+
+For subsets, $`Tf(A) = \bigcup_{x \in A} \{f(x)\} = f(A)` is the image.
+
+# Monads in Lean
+
+In simplified form (the real class extends `Applicative` and `Bind`):
+
+```
+class Monad (m : Type u → Type v) where
+  pure : α → m α
+  bind : m α → (α → m β) → m β
+```
+
+`m` is $`T`, `pure` is $`\eta`, and `bind t f`, written `t >>= f`, is $`f^*(t)`. `f <$> t` is $`Tf(t)`. The laws are the class {name}`LawfulMonad`. `Option α` is $`\alpha \sqcup \{\bot\}`, with `none` for $`\bot`:
+
+```live -panel -stretch
+def half (n : ℕ) : Option ℕ :=
+  if n % 2 = 0 then some (n / 2) else none
+
+example : (pure 12 >>= half >>= half) = some 3 := rfl
+example : (pure 6 >>= half >>= half) = none := rfl
+```
+
+# `do`-notation
+
+In a `do`-block, `let x ← t` followed by `k x` is `t >>= fun x => k x`, and `return e` is `pure e`.
+
+```live -panel -stretch
+example : (do
+    let x ← half 12
+    let y ← half x
+    return x + y) = some 9 := rfl
+
+example (a : ℕ) (f : ℕ → Option ℕ) :
+    (pure a >>= f) = f a := pure_bind a f
+example (t : Option ℕ) : t >>= pure = t := bind_pure t
+```
+
+:::class "key"
+A `do`-block reads like a program; for a random value it reads like the description of an experiment.
+:::
+
+# The examples in Mathlib
 
 ::::class "small"
 :::table +colHeaders +rowSeps
@@ -56,6 +167,11 @@ Distributions form a monad: `dirac` is `pure`, `P.map f` is `map`, `P.bind κ` i
   * `pure a`
   * `map f`
   * `bind s f`
+*
+  * `Option α`
+  * `some a`
+  * `Option.map f`
+  * `Option.bind s f`
 *
   * `Set α`
   * `{a}`
@@ -79,7 +195,7 @@ Distributions form a monad: `dirac` is `pure`, `P.map f` is `map`, `P.bind κ` i
 :::
 ::::
 
-None of the four is a `Monad` instance.
+`Option` is a `Monad` instance; the other four are not.
 
 :::class "key"
 `Measure` cannot be one: `Measure α` needs `[MeasurableSpace α]`, `Monad m` asks for `m : Type → Type`.
@@ -133,6 +249,16 @@ example (f : ℕ → ℕ) (F G : Filter ℕ) :
 
 `Filter.monad` is not an instance. `Filter` has a global `<*>`, given by `Filter.seq`; a global `Monad Filter` would bring a second `<*>`, derived from `bind`, and the two differ: a diamond.
 
+# Distributions on a countable set
+
+Let $`\Omega` be countable. A *probability mass function* is a map $`p : \Omega \to [0, 1]` with $`\sum_{\omega \in \Omega} p(\omega) = 1`. It gives a probability measure on all subsets of $`\Omega`:
+
+$$`P(A) = \sum_{\omega \in A} p(\omega), \qquad A \subseteq \Omega.`
+
+Conversely $`p(\omega) = P(\{\omega\})`. The σ-algebra is the power set, and σ-additivity is the rearrangement of a series with nonnegative terms.
+
+Examples: a fair die, $`p(\omega) = 1/6` on $`\{1, \dots, 6\}`; the geometric distribution, $`p(n) = 2^{-(n+1)}` on $`\mathbb N`.
+
 # The discrete σ-algebra
 
 A measure needs a σ-algebra. On `Bool`, `ℕ`, `ℤ`, `Fin n` it is the σ-algebra of all subsets: `DiscreteMeasurableSpace α`.
@@ -147,7 +273,7 @@ example (f : ℕ → ℝ) : Measurable f := .of_discrete
 Every hypothesis `Measurable f` that a Mathlib lemma asks for is `.of_discrete`.
 :::
 
-# Distributions
+# Distributions in Lean
 
 A distribution is a plain `Measure` with `[IsProbabilityMeasure P]`, that is `P Set.univ = 1`. Its masses are `P {a} : ℝ≥0∞`.
 
@@ -182,6 +308,18 @@ example (P : Measure ℕ) (g : ℕ → ℝ≥0∞) :
 :::class "key"
 Every measure is the sum of its point masses; an integral is a sum.
 :::
+
+# Point masses and image measures
+
+The *Dirac measure* at $`a \in \Omega` is the sure outcome $`a`:
+
+$$`\delta_a(A) = 1 \text{ if } a \in A, \qquad \delta_a(A) = 0 \text{ otherwise}.`
+
+For $`f : \Omega \to \Omega'` the *image measure* of $`P` is
+
+$$`(P \circ f^{-1})(B) = P(f^{-1}(B)), \qquad (P \circ f^{-1})(\{b\}) = \sum_{f(\omega) = b} P(\{\omega\}).`
+
+If $`\omega` is drawn from $`P`, then $`f(\omega)` has distribution $`P \circ f^{-1}`. Example: two fair dice, $`f(i, j) = i + j`; the image measure gives $`7` the mass $`6/36`.
 
 # `dirac`: a sure outcome
 
@@ -226,6 +364,18 @@ example (P : Measure ℕ) (f g : ℕ → ℕ) :
 ```
 
 `Measure.map_apply` and `Measure.map_map` ask for measurable functions and sets; on a countable type both hold by `.of_discrete` and `measurableSet_singleton`.
+
+# Two-stage experiments
+
+A *Markov kernel* $`\kappa` from $`\Omega` to $`\Omega'` gives a distribution $`\kappa(a)` on $`\Omega'` for each $`a \in \Omega`. Draw $`a` from $`P`, then $`b` from $`\kappa(a)`. The distribution of $`b` is
+
+$$`\kappa^*(P)(\{b\}) = \sum_{a \in \Omega} P(\{a\})\, \kappa(a)(\{b\}),`
+
+a mixture of the $`\kappa(a)` with weights $`P(\{a\})`. Example: pick one of two coins with probability $`1/2` each; coin $`i` shows heads with probability $`p_i`. Heads has probability $`(p_1 + p_2)/2`.
+
+:::class "key"
+With $`\eta = \delta` and this extension, distributions form a monad. The left unit law $`\kappa^*(\delta_a) = \kappa(a)`: the sum has one term.
+:::
 
 # `bind`: an experiment in two steps
 
@@ -421,6 +571,14 @@ The `do_draw`-block reads as the description of the experiment.
 The monad laws say how blocks are rewritten.
 :::
 
+# Bernoulli and binomial distributions
+
+For $`p \in [0, 1]` the *Bernoulli distribution* on $`\{0, 1\}` is $`\mathrm{Ber}(p) = p\, \delta_1 + (1 - p)\, \delta_0`. The *binomial distribution* counts the successes in $`n` independent trials:
+
+$$`\mathrm{Bin}(n, p)(\{k\}) = \binom{n}{k} p^k (1 - p)^{n - k}, \qquad k = 0, \dots, n.`
+
+It is a two-stage experiment: $`\mathrm{Bin}(0, p) = \delta_0`, and $`\mathrm{Bin}(n + 1, p)` is the distribution of $`X + Y` with $`X \sim \mathrm{Ber}(p)` and $`Y \sim \mathrm{Bin}(n, p)` independent.
+
 # Bernoulli
 
 A Bernoulli trial with success probability `p`: two point masses. (The game takes `p : I`, so that `1 - p` needs no hypothesis.)
@@ -493,6 +651,7 @@ The same few type formers carry all of part 2.
 
 # Summary
 
+- A monad has a unit and an extension (`pure` and `bind`) with three laws; `map` follows.
 - `Set`, `Finset`, `Filter` and `Measure` have `pure`, `map`, `bind`; none is a `Monad` instance.
 - A distribution on a countable type is a `Measure` with `IsProbabilityMeasure`; the masses `P {a}` determine it.
 - `dirac`, `map`, `bind` satisfy the monad laws; on a countable type all measurability hypotheses are `.of_discrete`.

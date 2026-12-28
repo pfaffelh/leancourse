@@ -3763,3 +3763,26 @@ gleichen Namens im Deck 1-3, mit Con-Leche in der Schlusszeile.
   per `liftCompleteLattice`. Untergruppen und Untermoduln nehmen `completeLatticeOfInf` bzw. eine
   direkte Instanz; per Galois-Einfuegung gebaut sind u.a. Subalgebren (`Algebra.gi`), σ-Algebren,
   Zwischenkoerper, Topologien (Koeinfuegung), konvexe Kegel.
+
+## 2026-12-28 -- Decks 2-3 bis 2-7 getrennt, Mathematik vor Lean
+
+- **Deck 2-3 geteilt** (Wunsch des Autors: ein Deck pro Kapitel ab 2.3):
+  `Slides/2-3-SetsAndTypes.lean` (namespace `SlidesSets`, URL
+  `slides/2-3-sets-and-types/`) und neu `Slides/2-4-OrdersLattices.lean`
+  (namespace `SlidesOrders`, URL `slides/2-4-orders-lattices/`). Die URL
+  `slides/2-3-sets-orders/` gibt es nicht mehr (war nie auf `main`).
+  SlidesMain, Organization, Vorspann von 2.3 und 2.4, `plan.md` nachgezogen.
+- **Ab 2.4 erst Mathematik, dann Lean**: jeder zentrale Begriff hat eine Folie
+  mit der mathematischen Definition (KaTeX, ohne Lean), danach die Lean-Folie(n)
+  mit Beispiel. Decks 2-4 (37 Folien), 2-5 (27), 2-6 (39), 2-7 (35).
+  2-5 hat neu Ideale, Quotientenringe und den chinesischen Restsatz (Aussage),
+  2-7 beginnt mit Monaden (Kleisli-Tripel, Gesetze, Beispieltabelle, `Monad`,
+  `do`, `Option`). Lean-Folien benutzen die Namen und Regellisten der Spiele
+  (ag Welten 1-11, fg Welten 1-8). Die Kapitel haben diese Mathe-Teile nicht.
+- **Display-Mathe** `$$`...`` geht in VersoSlides. **Leerzeichen in `\text{…}`
+  verschwanden**: `SlidesMain.lean` setzt fuer Inline-Code
+  `word-spacing: -0.25em`, und KaTeX rendert in das `<code class="math">`.
+  Jetzt `.reveal code.math { word-spacing: normal !important; }`.
+- Messskript prueft jetzt auch die Breite von Display-Formeln (Breite der
+  `.base`-Elemente gegen 960 px; `.katex` selbst ist immer blockbreit).
+  Slide-Breite ist 960 px, nicht 1280.

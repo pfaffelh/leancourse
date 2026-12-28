@@ -66,7 +66,7 @@ Seit dem 22.12.2026 (Wunsch des Autors: W11 war zu dünn, W13 zu
 dick): Grundlagen (2.2) und Zahlen (2.1) teilen sich ein Deck
 (`2-1-NumbersFoundations`); die Grundlagen laufen mit `2.2-a`, `2.2-b`
 über die Pause. Ab 11.01. eine Vorlesung Mengen und Ordnungen mit
-Galois-Verbindungen als Höhepunkt (Deck `2-3-SetsOrders`), dann
+Galois-Verbindungen als Höhepunkt (Deck `2-4-OrdersLattices`), dann
 Algebra kurz und Filter (Decks `2-5-Algebra`, `2-6-Filters`), Filter
 bekommen zwei Termine. W14 ist Puffer und Projekte. `A-a` und `A-b`
 laufen in W11 (ihre drei Mengenaufgaben B4, B9, D3 nach der

@@ -9,18 +9,16 @@ open VersoLive
 set_option pp.rawOnError true
 
 /-
-Deck for the chapters "Sets and types" and "Orders, Lattices, and
-Complete Lattices" of part 2 (Mathematics), read in one lecture. It
-follows both chapters section by section: sets versus types, sets as
-predicates and their operations, indexed unions, set equality, image and
-preimage, injective and surjective maps, finite sets and sums, the
-subtype of a set; then partial orders, the power set, lattices, complete
-lattices, monotone maps, Knaster–Tarski, Galois connections.
+Deck for the chapter "Orders, Lattices, and Complete Lattices" of part 2
+(Mathematics). It follows the chapter section by section: partial
+orders, the power set, lattices, complete lattices, monotone maps,
+Knaster–Tarski, Galois connections. Each notion is first stated
+mathematically, then in Lean.
 -/
 
-namespace SlidesSets
+namespace SlidesOrders
 
-#doc (Slides) "Sets and orders" =>
+#doc (Slides) "Orders and lattices" =>
 
 ```css
 .reveal section p { font-size: 0.8em; line-height: 1.32; margin: 0.42em 0; }
@@ -43,327 +41,13 @@ namespace SlidesSets
 .reveal section p.hasse-arrow.head, .reveal section .head p { font-size: 1.4em; line-height: 0.8; }
 ```
 
-# Sets and orders
+# Orders and lattices
 
-Mathematics — chapters 3 and 4
-
-:::class "key"
-A set is not a new type: it is a predicate on a type. The subsets of a type form a complete lattice, and Galois connections relate such lattices.
-:::
-
-# Sets versus types
-
-In set theory `∈` is the primitive, and an object lies in many sets. In type theory every term `a : α` has exactly one type.
-
-:::table +colHeaders +rowSeps
-*
-  * notion
-  * written
-  * its terms
-*
-  * type
-  * `α`
-  * `a : α`, with exactly one type
-*
-  * set
-  * `s : Set α`
-  * terms of `α` that satisfy a predicate
-*
-  * subtype
-  * `{ x : α // p x }`
-  * a new type: pairs of a value and a proof of `p`
-:::
+Mathematics — chapter 4
 
 :::class "key"
-A set is not a new type. `s : Set α` selects terms of `α`, and its elements keep their type `α`.
+The subsets of a type form a complete lattice. Monotone maps on a complete lattice have fixed points, and Galois connections relate two orders.
 :::
-
-# Sets are predicates
-
-```live -panel -stretch
-example : Set ℕ = (ℕ → Prop) := rfl
-
-def Evens : Set ℕ := { n | n % 2 = 0 }
-
-example : (4 ∈ Evens) ↔ (4 % 2 = 0) := Iff.rfl
-example : 4 ∈ Evens := by
-  show 4 % 2 = 0
-  decide
-example : 3 ∉ Evens := by
-  show ¬ (3 % 2 = 0)
-  decide
-```
-
-:::class "key"
-`Set α` is `α → Prop`, and `a ∈ s` is `s a`.
-:::
-
-# Operations are connectives
-
-:::table +colHeaders +rowSeps
-*
-  * statement
-  * unfolds to
-  * typed as
-*
-  * `s ⊆ t`
-  * `∀ a, a ∈ s → a ∈ t`
-  * `\subseteq`
-*
-  * `a ∈ s ∩ t`
-  * `a ∈ s ∧ a ∈ t`
-  * `\cap`
-*
-  * `a ∈ s ∪ t`
-  * `a ∈ s ∨ a ∈ t`
-  * `\cup`
-*
-  * `a ∈ sᶜ`
-  * `¬ a ∈ s`
-  * `\compl`
-*
-  * `a ∈ ∅`
-  * `False`
-  * `\empty`
-*
-  * `a ∈ Set.univ`
-  * `True`
-  * `Set.univ`
-*
-  * `a ∈ { x | p x }`
-  * `p a`
-  * literal braces
-:::
-
-:::class "key"
-The operations are defined pointwise on the predicates. Each line is `Iff.rfl`.
-:::
-
-# Indexed unions and intersections
-
-For a family `s : ι → Set α`:
-
-```live -panel -stretch
-example {ι α : Type*} (s : ι → Set α) (a : α) :
-    (a ∈ ⋃ i, s i) ↔ ∃ i, a ∈ s i := Set.mem_iUnion
-example {ι α : Type*} (s : ι → Set α) (a : α) :
-    (a ∈ ⋂ i, s i) ↔ ∀ i, a ∈ s i := Set.mem_iInter
-example {α : Type*} (S : Set (Set α)) (a : α) :
-    (a ∈ ⋃₀ S) ↔ ∃ t ∈ S, a ∈ t := Set.mem_sUnion
-```
-
-`⋃ i ∈ a, s i` ranges over a set `a : Set ι`. `⋃` and `⋂` are supremum and infimum for the order `⊆` (chapter 2.4).
-
-:::class "key"
-Membership in an indexed union is an `∃`, in an indexed intersection a `∀`.
-:::
-
-# Set equality
-
-```live -panel -stretch
-example {α : Type*} (s t : Set α)
-    (h : ∀ x, x ∈ s ↔ x ∈ t) : s = t :=
-  funext fun x => propext (h x)
-
-example : { n : ℕ | n % 2 = 0 } = { n | 2 ∣ n } := by
-  ext n
-  simp only [Set.mem_ofPred_eq]
-  constructor <;> intro h <;> omega
-
-example : (⋃ n : ℕ, {n}) = Set.univ := by
-  ext a; simp
-```
-
-Proof of {name}`Set.ext`: {name}`funext` gives `s x = t x`, {name}`propext` turns `↔` into `=`.
-
-:::class "key"
-Two sets are equal when they have the same members. `ext` turns `s = t` into `a ∈ s ↔ a ∈ t`.
-:::
-
-# Image and preimage
-
-```live -panel -stretch
-example (f : ℕ → ℕ) (s : Set ℕ) (y : ℕ) :
-    y ∈ f '' s ↔ ∃ x, x ∈ s ∧ f x = y := Iff.rfl
-example (f : ℕ → ℕ) (t : Set ℕ) (x : ℕ) :
-    x ∈ f ⁻¹' t ↔ f x ∈ t := Iff.rfl
-```
-
-A hypothesis `h : y ∈ f '' s` is a triple: `obtain ⟨x, hx, rfl⟩ := h` gives `x`, a proof of `x ∈ s`, and replaces `y` by `f x`. To prove `y ∈ f '' s`, name the point: `⟨x, hx, rfl⟩` or `use x`.
-
-A hypothesis `x ∈ f ⁻¹' t` needs no unpacking. The image of the whole type is `Set.range f`.
-
-:::class "key"
-Membership in the image is an `∃`; membership in the preimage is `f x ∈ t`.
-:::
-
-# Image, preimage, inclusion
-
-```live -panel -stretch
-example (f : ℕ → ℕ) (s t : Set ℕ) :
-    f '' s ⊆ t ↔ s ⊆ f ⁻¹' t := by
-  constructor
-  · intro h x hx
-    exact h ⟨x, hx, rfl⟩
-  · rintro h y ⟨x, hx, rfl⟩
-    exact h hx
-example (f : ℕ → ℕ) (t₁ t₂ : Set ℕ) :
-    f ⁻¹' (t₁ ∩ t₂) = f ⁻¹' t₁ ∩ f ⁻¹' t₂ := rfl
-example (f : ℕ → ℕ) (s₁ s₂ : Set ℕ) :
-    f '' (s₁ ∩ s₂) ⊆ f '' s₁ ∩ f '' s₂ :=
-  Set.image_inter_subset f s₁ s₂
-```
-
-:::class "key"
-The preimage commutes with all set operations, by `rfl`. The image commutes with `∪`, and with `∩` only up to `⊆`.
-:::
-
-# Injective and surjective
-
-```live -panel -stretch
-example (f : ℕ → ℕ) : Function.Injective f ↔
-    ∀ a b, f a = f b → a = b := Iff.rfl
-example (f : ℕ → ℕ) : Function.Surjective f ↔
-    ∀ b, ∃ a, f a = b := Iff.rfl
-example : Function.Injective (fun n : ℕ => n + 1) := by
-  intro a b h
-  simpa using h
-example : ¬ Function.Surjective (fun n : ℕ => n + 1) := by
-  intro h
-  obtain ⟨a, ha⟩ := h 0
-  simp at ha
-```
-
-The two points in `Injective` are implicit: `hf h : a = b` for `h : f a = f b`. So `g ∘ f` is injective by `fun _ _ h => hf (hg h)`.
-
-:::class "key"
-Both are definitions with quantifiers; `intro` unfolds them.
-:::
-
-# Bijections and equivalences
-
-```live -panel -stretch
-example (f : ℕ → ℕ) : Function.Bijective f ↔
-    Function.Injective f ∧ Function.Surjective f := Iff.rfl
-example (f : ℕ → ℕ) :
-    Function.Surjective f ↔ Set.range f = Set.univ :=
-  Set.range_eq_univ.symm
-```
-
-`α ≃ β`: a map, its inverse, and proofs that they are inverse. `Equiv.ofBijective` chooses the inverse with `Classical.choice`:
-
-```live +error -panel -stretch
-def idEquiv : ℕ ≃ ℕ :=
-  Equiv.ofBijective id Function.bijective_id
-```
-
-```live -panel -stretch
-noncomputable def idEquiv' : ℕ ≃ ℕ :=
-  Equiv.ofBijective id Function.bijective_id
-```
-
-:::class "key"
-Bijectivity is a property of `f`; the inverse is data.
-:::
-
-# Finite sets
-
-A `Set α` may be infinite. `Finset α` is a finite set given as data:
-
-```
-structure Finset (α : Type*) where
-  val : Multiset α        -- a list up to permutation
-  nodup : val.Nodup
-```
-
-```live -panel -stretch
-example : Finset.range 4 = {0, 1, 2, 3} := by decide
-example : ({1, 2, 3} : Finset ℕ).card = 3 := by decide
-example : ∑ i ∈ Finset.range 4, i = 6 := by decide
-example : ∏ i ∈ Finset.Icc 1 4, i = 24 := by decide
-```
-
-`Finset.range n` = `{0, …, n - 1}`, `Finset.Icc a b` = `{a, …, b}`.
-
-`s.image f` removes duplicates among the values, so it needs `DecidableEq β`.
-
-:::class "key"
-A `Finset` is data, so `decide` computes with it.
-:::
-
-# Sums by induction
-
-`∑ i ∈ s, f i` is typed `\sum`, `∏` is `\prod`. The sum over `Finset.range n` runs over `0, …, n - 1`.
-
-```live -panel -stretch
-example (n : ℕ) :
-    ∑ i ∈ Finset.range n, (2 * i + 1) = n ^ 2 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Finset.sum_range_succ, ih]
-    ring
-```
-
-:::class "key"
-Induction on `n`; `Finset.sum_range_succ` splits off the last term.
-:::
-
-# Counting
-
-`Fintype α`: a class whose instance lists all elements of `α`, as the finset `Finset.univ`.
-
-:::table +colHeaders +rowSeps
-*
-  * count
-  * of
-  * infinite case
-*
-  * `s.card`, also `#s` after `open Finset`
-  * `s : Finset α`
-  * does not occur
-*
-  * `Fintype.card α`
-  * `α` with `[Fintype α]`
-  * does not occur
-*
-  * `Nat.card α`
-  * any type `α`
-  * `0`
-*
-  * `s.ncard`
-  * `s : Set α`
-  * `0`
-*
-  * `s.encard`
-  * `s : Set α`, value in `ℕ∞`
-  * `⊤`
-:::
-
-:::class "key"
-The `0` for an infinite set is a junk value; theorems about `ncard` assume `s.Finite`.
-:::
-
-# From a set back to a type
-
-A function defined only on `s`, or a sum over its elements, needs a type. The coercion `↥s` is the subtype `{ x // x ∈ s }`.
-
-```live -panel -stretch
-example : ↥Evens = { x : ℕ // x ∈ Evens } := rfl
-example : ↥Evens := ⟨4, by show 4 % 2 = 0; decide⟩
-example (x : ↥Evens) : (x : ℕ) % 2 = 0 := x.2
-```
-
-:::class "key"
-A term of `↥s` pairs a value in `α` with a proof that it lies in `s`.
-:::
-
-# Summary: sets
-
-- `Set α` is `α → Prop`: the operations are connectives, membership is `Iff.rfl`, equality is `ext`.
-- `y ∈ f '' s` is an `∃`, `x ∈ f ⁻¹' t` is `f x ∈ t`, and `f '' s ⊆ t ↔ s ⊆ f ⁻¹' t`.
-- `Injective` and `Surjective` are formulas; the inverse `α ≃ β` is data, chosen noncomputably.
-- `Finset α` is data: `decide`, sums, induction with `Finset.sum_range_succ`. `↥s` turns a set into a type.
 
 # Notation for orders
 
@@ -404,30 +88,19 @@ Names read the conclusion left to right, hypotheses after `of`: `le_sup_left` (`
 
 # Partial orders
 
-:::table +colHeaders +rowSeps
-*
-  * class
-  * adds
-  * lemma
-*
-  * `Preorder α`
-  * reflexive, transitive
-  * `le_refl`, `le_trans`
-*
-  * `PartialOrder α`
-  * antisymmetric
-  * `le_antisymm`
-*
-  * `LinearOrder α`
-  * total: `a ≤ b ∨ b ≤ a`
-  * `le_total`
-:::
+A *preorder* on a set $`P` is a relation $`\le` that is
 
-`ℕ`, `ℤ`, `ℚ`, `ℝ` carry linear orders. `<` is a separate field with `a < b ↔ a ≤ b ∧ ¬ b ≤ a`; in a partial order: `a ≤ b ∧ a ≠ b`.
+- reflexive: $`a \le a`,
+- transitive: $`a \le b` and $`b \le c` imply $`a \le c`.
 
-:::class "key"
-`PartialOrder` extends `Preorder` (chapter 1.7): every partial order is a preorder.
-:::
+A *partial order* is also antisymmetric: $`a \le b` and $`b \le a` imply $`a = b`. It is *linear* if $`a \le b` or $`b \le a` for all $`a, b \in P`.
+
+- $`(\mathbb{N}, \le)` and $`(\mathbb{R}, \le)` are linear orders.
+- $`(\mathcal{P}(X), \subseteq)` is a partial order, not linear if $`X` has two elements.
+- $`(\mathbb{N}, \mid)` is a partial order, not linear: $`2 \nmid 3` and $`3 \nmid 2`.
+- $`a \preceq b :\Leftrightarrow |a| \le |b|` on $`\mathbb{Z}` is a preorder, not antisymmetric.
+
+The strict order is $`a < b :\Leftrightarrow a \le b \text{ and } a \ne b`.
 
 # Drawing an order
 
@@ -493,6 +166,35 @@ A → B: B is stronger, every B is an A.
 
 # Partial orders in Lean
 
+:::table +colHeaders +rowSeps
+*
+  * class
+  * adds
+  * lemma
+*
+  * `Preorder α`
+  * reflexive, transitive
+  * `le_refl : a ≤ a`, `le_trans : a ≤ b → b ≤ c → a ≤ c`
+*
+  * `PartialOrder α`
+  * antisymmetric
+  * `le_antisymm : a ≤ b → b ≤ a → a = b`
+*
+  * `LinearOrder α`
+  * total
+  * `le_total : a ≤ b ∨ b ≤ a`
+:::
+
+`ℕ`, `ℤ`, `ℚ`, `ℝ` carry linear orders. `<` is a separate field with `a < b ↔ a ≤ b ∧ ¬ b ≤ a`; in a partial order this is `a ≤ b ∧ a ≠ b`.
+
+In the game: world *Orders* gives exactly {name}`le_refl`, {name}`le_trans`, {name}`le_antisymm` as rules.
+
+:::class "key"
+`PartialOrder` extends `Preorder` (chapter 1.7): every partial order is a preorder.
+:::
+
+# Using the order axioms
+
 ```live -panel -stretch
 #check (inferInstance : LinearOrder ℕ)
 
@@ -507,6 +209,8 @@ example (a b : ℕ) (hab : a ≤ b) (hba : b ≤ a) :
 example (a b : ℕ) (h : a < b) : a ≤ b := le_of_lt h
 example (a b : ℕ) (h : a < b) : a ≠ b := ne_of_lt h
 ```
+
+In Lean `≤` on `ℕ` is the usual order. Divisibility has its own lemmas, e.g. {name}`Nat.dvd_antisymm` : `a ∣ b → b ∣ a → a = b`.
 
 # The power set as a partial order
 
@@ -526,7 +230,34 @@ example (A B : Set ℕ) : (A ≤ B) = (A ⊆ B) := rfl
 
 # Lattices
 
-A *lattice* is a partial order in which any two elements have a least upper bound `a ⊔ b` (join) and a greatest lower bound `a ⊓ b` (meet). Class: `Lattice α`.
+Let $`(P, \le)` be a partial order and $`a, b \in P`. The *supremum* (join) $`a \sqcup b` is the least upper bound of $`a` and $`b`, the *infimum* (meet) $`a \sqcap b` the greatest lower bound:
+
+$$`a \sqcup b \le c \iff a \le c \wedge b \le c, \qquad c \le a \sqcap b \iff c \le a \wedge c \le b.`
+
+A *lattice* is a partial order in which any two elements have a supremum and an infimum.
+
+:::table +colHeaders +rowSeps
+*
+  * order
+  * $`a \sqcup b`
+  * $`a \sqcap b`
+*
+  * $`(\mathbb{N}, \le)`
+  * $`\max(a, b)`
+  * $`\min(a, b)`
+*
+  * $`(\mathcal{P}(X), \subseteq)`
+  * $`a \cup b`
+  * $`a \cap b`
+*
+  * $`(\mathbb{N}, \mid)`
+  * $`\operatorname{lcm}(a, b)`
+  * $`\gcd(a, b)`
+:::
+
+# Lattices in Lean
+
+Class `Lattice α`. Six rules describe `⊔` and `⊓`:
 
 :::table +colHeaders +rowSeps
 *
@@ -540,85 +271,129 @@ A *lattice* is a partial order in which any two elements have a least upper boun
   * `inf_le_right : a ⊓ b ≤ b`
 *
   * `sup_le : a ≤ c → b ≤ c → a ⊔ b ≤ c`
-  * `le_inf : c ≤ a → c ≤ b → c ≤ a ⊓ b`
+  * `le_inf : a ≤ b → a ≤ c → a ≤ b ⊓ c`
 :::
+
+In the game: world *Lattices* gives exactly these six rules.
 
 :::class "key"
 In `Set α`, the join is `∪` and the meet is `∩`.
 :::
 
-# Lattices in Lean
+# Proofs in a lattice
 
 ```live -panel -stretch
+example (A B : Set ℕ) : A ⊔ B = A ∪ B := rfl
+
 example (A B : Set ℕ) : A ⊆ A ∪ B :=
   Set.subset_union_left
-
-example (A B C : Set ℕ) (hA : C ⊆ A) (hB : C ⊆ B) :
-    C ⊆ A ∩ B :=
-  Set.subset_inter hA hB
 
 example {α : Type*} [Lattice α] (a b c : α)
     (ha : a ≤ c) (hb : b ≤ c) : a ⊔ b ≤ c :=
   sup_le ha hb
 
-example {α : Type*} [Lattice α] (a b : α) :
-    a ⊓ b ≤ a :=
-  inf_le_left
+example {α : Type*} (s t : Set α) :
+    s ∩ (s ∪ t) = s :=
+  le_antisymm inf_le_left (le_inf le_rfl le_sup_left)
 ```
+
+The last proof uses only the lattice rules, so it works in every lattice: $`a \sqcap (a \sqcup b) = a` (absorption).
 
 # Complete lattices
 
-A *complete lattice* is a partial order in which every subset has a supremum `sSup s` and an infimum `sInf s`. Class: `CompleteLattice α`. Then `⊤ = sSup Set.univ` and `⊥ = sInf Set.univ`.
+A partial order $`(L, \le)` is a *complete lattice* if every subset $`S \subseteq L` has a supremum $`\sup S` and an infimum $`\inf S`:
+
+$$`\begin{gathered} \sup S \le c \iff s \le c \text{ for all } s \in S, \\ c \le \inf S \iff c \le s \text{ for all } s \in S. \end{gathered}`
+
+Then $`L` has a least element $`\bot = \sup \emptyset` and a greatest element $`\top = \sup L`.
+
+- $`(\mathcal{P}(X), \subseteq)` with $`\sup S = \bigcup S` and $`\inf S = \bigcap S`.
+- $`[0, 1]` and $`\mathbb{N} \cup \{\infty\}` with $`\le`.
+- Not complete: $`(\mathbb{N}, \le)`, since $`\mathbb{N}` has no upper bound, and $`(\mathbb{Q}, \le)`, since $`\{x : x^2 < 2\}` has no supremum in $`\mathbb{Q}`.
+
+# Complete lattices in Lean
+
+Class `CompleteLattice α`, with `sSup s` and `sInf s` for `s : Set α`.
+
+::::class "small"
+:::table +colHeaders +rowSeps
+*
+  * supremum
+  * infimum
+*
+  * `le_sSup : a ∈ s → a ≤ sSup s`
+  * `sInf_le : a ∈ s → sInf s ≤ a`
+*
+  * `sSup_le : (∀ b ∈ s, b ≤ a) → sSup s ≤ a`
+  * `le_sInf : (∀ b ∈ s, a ≤ b) → a ≤ sInf s`
+*
+  * `bot_le : ⊥ ≤ a`
+  * `le_top : a ≤ ⊤`
+:::
+::::
 
 ```live -panel -stretch
-#check (inferInstance : CompleteLattice (Set ℕ))
-
 example (S : Set (Set ℕ)) : sSup S = ⋃₀ S := rfl
-
-example {α : Type*} [CompleteLattice α] (s : Set α)
-    (a : α) (ha : a ∈ s) : a ≤ sSup s :=
-  le_sSup ha
+example (S : Set (Set ℕ)) : sInf S = ⋂₀ S := rfl
 ```
 
-`sSup_le : (∀ a ∈ s, a ≤ b) → sSup s ≤ b` is the other half.
+In the game: world *Complete Lattices*, with these six rules.
 
-# Monotone and antitone functions
+# Monotone maps
 
-For `f : α → β` between preorders:
+Let $`P`, $`Q` be preorders. A map $`f : P \to Q` is
 
-- `Monotone f`: `a ≤ b → f a ≤ f b`
-- `Antitone f`: `a ≤ b → f b ≤ f a`
-- `StrictMono f`: `a < b → f a < f b`
+- *monotone* if $`a \le b` implies $`f(a) \le f(b)`,
+- *antitone* if $`a \le b` implies $`f(b) \le f(a)`.
+
+Examples:
+
+- $`n \mapsto 2n` on $`\mathbb{N}`; every constant map.
+- For $`f : X \to Y`, the preimage $`T \mapsto f^{-1}(T)` on $`\mathcal{P}(Y)` and the image $`S \mapsto f(S)` on $`\mathcal{P}(X)`.
+- The complement $`S \mapsto X \setminus S` on $`\mathcal{P}(X)` is antitone.
+
+A composition of two monotone maps is monotone, and so is a composition of two antitone maps.
+
+# Monotone maps in Lean
+
+`Monotone f` unfolds to `∀ ⦃a b⦄, a ≤ b → f a ≤ f b`, so a proof starts with `intro a b h`. Also {name}`Antitone` and {name}`StrictMono` (`a < b → f a < f b`).
 
 ```live -panel -stretch
 example : Monotone (fun n : ℕ ↦ n + 1) :=
   fun _ _ h ↦ Nat.add_le_add_right h 1
 
-example {α β : Type*} [Preorder α] [Preorder β]
-    (c : β) : Monotone (fun _ : α ↦ c) :=
-  fun _ _ _ ↦ le_refl c
+example {X Y : Type*} (f : X → Y) :
+    Monotone (Set.preimage f) := by
+  intro s t h
+  exact Set.preimage_mono h
 ```
+
+In the game: world *Orders*, from the level *The identity is monotone* on.
 
 # The Knaster–Tarski theorem
 
-*Theorem (Knaster–Tarski).* Let `α` be a complete lattice and `f : α → α` monotone. Then
+Let $`f : L \to L`. A *fixed point* of $`f` is an $`a` with $`f(a) = a`, a *prefixed point* an $`a` with $`f(a) \le a`.
 
-1. `f` has a least fixed point, `sInf {x | f x ≤ x}`;
-2. `f` has a greatest fixed point, `sSup {x | x ≤ f x}`;
-3. the fixed points of `f` form a complete lattice in the induced order.
+*Theorem (Knaster–Tarski).* Let $`L` be a complete lattice and $`f : L \to L` monotone. Then
+
+1. $`\operatorname{lfp} f = \inf \{a : f(a) \le a\}` is the least fixed point of $`f`;
+2. $`\operatorname{gfp} f = \sup \{a : a \le f(a)\}` is the greatest fixed point of $`f`;
+3. the fixed points of $`f` form a complete lattice in the induced order.
+
+Knaster 1928 for $`\mathcal{P}(X)`, Tarski 1955 for complete lattices.
 
 :::class "key"
-The theorem needs only completeness of `α` and monotonicity of `f`.
+The theorem needs only completeness of $`L` and monotonicity of $`f`.
 :::
 
 # Proof of part 1
 
-Let `S = {x | f x ≤ x}` (the _prefixed points_) and `a = sInf S`.
+Let $`S = \{x : f(x) \le x\}` (the prefixed points) and $`a = \inf S`.
 
-- Step 1: for `x ∈ S`, `a ≤ x`, so `f a ≤ f x ≤ x`. Hence `f a` is a lower bound of `S`, so `f a ≤ a`, and `a ∈ S`.
-- Step 2: by monotonicity `f (f a) ≤ f a`, so `f a ∈ S`, hence `a ≤ f a`.
-- Step 3: antisymmetry gives `f a = a`.
-- Step 4: every fixed point `y = f y` lies in `S`, so `a ≤ y`.
+- Step 1: for $`x \in S`, $`a \le x`, so $`f(a) \le f(x) \le x`. Hence $`f(a)` is a lower bound of $`S`, so $`f(a) \le a`, and $`a \in S`.
+- Step 2: by monotonicity $`f(f(a)) \le f(a)`, so $`f(a) \in S`, hence $`a \le f(a)`.
+- Step 3: antisymmetry gives $`f(a) = a`.
+- Step 4: every fixed point $`y = f(y)` lies in $`S`, so $`a \le y`.
 
 Part 2 is the dual statement.
 
@@ -640,8 +415,18 @@ Part 2 is the dual statement.
 *
   * `lfp_le : f a ≤ a → lfp f ≤ a`
   * `le_gfp : a ≤ f a → a ≤ gfp f`
+*
+  * `le_lfp : (∀ b, f b ≤ b → a ≤ b) → a ≤ lfp f`
+  * `gfp_le : (∀ b ≤ f b, b ≤ a) → gfp f ≤ a`
 :::
 ::::
+
+```live -panel -stretch
+example {α : Type*} [CompleteLattice α] (f : α →o α) :
+    OrderHom.lfp f = sInf {a | f a ≤ a} := rfl
+```
+
+In the game this is the rule `lfp_def` (world *Complete Lattices*).
 
 :::class "key"
 `lfp_le` is the proof principle: to bound the least fixed point, find a prefixed point.
@@ -666,13 +451,33 @@ Uses: semantics of recursive definitions; Schröder–Bernstein (an operator on 
 
 # Galois connections
 
-Preorders `α`, `β`; maps `l : α → β`, `u : β → α` with `l a ≤ b ↔ a ≤ u b`:
+Let $`(A, \le)` and $`(B, \le)` be preorders. Maps $`l : A \to B` and $`u : B \to A` form a *Galois connection*, written $`l \dashv u`, if
+
+$$`l(a) \le b \iff a \le u(b) \qquad \text{for all } a \in A, \; b \in B.`
+
+$`l` is the *lower adjoint*, $`u` the *upper adjoint*.
+
+- $`f : X \to Y`: $`f(S) \subseteq T \iff S \subseteq f^{-1}(T)`, so image $`\dashv` preimage.
+- $`k \ge 1` on $`\mathbb{N}`: $`n k \le m \iff n \le \lfloor m / k \rfloor`.
+- $`\mathbb{R}` and $`\mathbb{Z}`: $`\lceil x \rceil \le n \iff x \le n`.
+- $`G` a group, $`\langle S \rangle` the subgroup generated by $`S`: $`\langle S \rangle \le H \iff S \subseteq H`.
+
+# Galois connections in Lean
+
+{name}`GaloisConnection` is a proposition, not a structure; {name}`Iff.rfl` unfolds it. In the game this is the rule `gc_def` (world *Galois Connections*).
 
 ```live -panel -stretch
+example {α β : Type*} [Preorder α] [Preorder β]
+    (l : α → β) (u : β → α) : GaloisConnection l u ↔
+      ∀ a b, l a ≤ b ↔ a ≤ u b :=
+  Iff.rfl
+
 example {α β : Type*} (f : α → β) :
     GaloisConnection (Set.image f) (Set.preimage f) :=
   fun _ _ => Set.image_subset_iff
 ```
+
+# Examples of Galois connections
 
 ::::class "small"
 :::table +colHeaders +rowSeps
@@ -939,9 +744,19 @@ Example of 2: `(g ∘ f) ''` and `(g ∘ f) ⁻¹'`.
 
 # Galois insertions
 
-*Definition.* `l ⊣ u` with `l (u b) = b` for all `b` is a _Galois insertion_ ({name}`GaloisInsertion`).
+A Galois connection $`l \dashv u` between $`A` and $`B` is a *Galois insertion* if
 
-*Theorem 7.* For partial orders: `l (u b) = b` for all `b` iff `u` is injective.
+$$`l(u(b)) = b \qquad \text{for all } b \in B.`
+
+Then $`u` is injective, and $`u` identifies $`B` with the *closed* elements of $`A`, those with $`a = u(l(a))`.
+
+- Subgroups of $`G` inside $`\mathcal{P}(G)`: $`\langle H \rangle = H` for every subgroup $`H`.
+- $`f : X \to Y` surjective: $`f(f^{-1}(T)) = T`, so image $`\dashv` preimage is an insertion.
+- $`\lceil n \rceil = n` for $`n \in \mathbb{Z}`, so $`\lceil \cdot \rceil \dashv (\mathbb{Z} \hookrightarrow \mathbb{R})` is an insertion.
+
+# Theorem 7: Galois insertions in Lean
+
+{name}`GaloisInsertion` has the fields `gc` and `le_l_u : b ≤ l (u b)`. *Theorem 7.* For partial orders, `l (u b) = b` for all `b` iff `u` is injective.
 
 ```live -panel -stretch
 theorem u_injective' {α β : Type*} [Preorder α]
@@ -955,8 +770,6 @@ theorem l_u_eq' {α β : Type*} [PartialOrder α]
     (b : β) : l (u b) = b :=
   hu (gc.u_l_u_eq_u b)
 ```
-
-`u` embeds `β` into `α` as the _closed_ elements, e.g. `closure ↑K = K`.
 
 # Theorem 8: lattices carry over
 

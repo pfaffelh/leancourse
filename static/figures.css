@@ -86,3 +86,13 @@ figure:has(img[src*="/logos/"]) > figcaption {
 /* Small square diagrams in the chapters, e.g. Cantor's pairing. */
 figure img[src*="cantor_pairing"] { max-width: 18rem; height: auto; }
 figure img[src*="bintree"] { max-width: 26rem; height: auto; }
+
+/* The three Hasse diagrams of chapter 2.4 in one row, same height. */
+figure:has(img[src*="hasse_"]) > p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.9rem 2rem;
+}
+figure img[src*="hasse_"] { height: 14rem; width: auto; max-width: 100%; }

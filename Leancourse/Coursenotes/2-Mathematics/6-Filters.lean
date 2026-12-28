@@ -126,6 +126,7 @@ Naming hints.
   with the inverse `⁻¹` of a group element); it is typed `\inv'` (or
   `\i\n\v '` in sequence).
 
+
 # Motivation: why filters?
 %%%
 tag := "filter-motivation"
@@ -134,13 +135,12 @@ tag := "filter-motivation"
 In a traditional analysis course one meets many similar-looking
 definitions:
 
-- A sequence `a : ℕ → ℝ` converges to `l` if for every `ε > 0` there
-  exists `N` such that for all `n ≥ N`, `|a n - l| < ε`.
-- A function `f : ℝ → ℝ` has limit `l` at `x₀` if for every `ε > 0`
-  there exists `δ > 0` such that for all `x` with `0 < |x - x₀| < δ`,
-  `|f x - l| < ε`.
-- A function `f : ℝ → ℝ` tends to `+∞` as `x → +∞` if for every `M`
-  there exists `N` such that for all `x ≥ N`, `f x ≥ M`.
+- A sequence $`(a_n)` of reals converges to $`l` if
+  $`\forall \varepsilon > 0 \; \exists N \; \forall n \ge N: |a_n - l| < \varepsilon`.
+- A function $`f : \mathbb R \to \mathbb R` has limit $`l` at $`x_0` if
+  $`\forall \varepsilon > 0 \; \exists \delta > 0 \; \forall x: 0 < |x - x_0| < \delta \Rightarrow |f(x) - l| < \varepsilon`.
+- A function $`f : \mathbb R \to \mathbb R` tends to $`\infty` as
+  $`x \to \infty` if $`\forall M \; \exists N \; \forall x \ge N: f(x) \ge M`.
 
 All of these have the shape: "for sufficiently large/close inputs, the
 output lies in a given set." Filters capture this pattern abstractly.
@@ -158,40 +158,62 @@ neighborhood of `∞` in a totally ordered set.  Isaac Newton wanted `dx`
 to be "a real number infinitesimally close to `0`"; filters are a modern
 way to recover such thoughts.
 
-The property we want a generalized subset `F` to have is that it is
-uniquely determined by the *actual* subsets which contain `F`.  If `F` is
-a generalized subset of `α`, what properties should the collection of
-actual subsets containing `F` have?
+We never say what a generalized subset `F` *is*. We only say which
+*actual* subsets contain it, and require that `F` is determined by
+them. The collection of actual subsets containing `F` should have three
+properties:
 
 1. If `S` contains `F` and `S ⊆ T`, then `T` contains `F`.
 2. If `S` and `T` both contain `F`, then so does `S ∩ T`.
 3. The whole type `Set.univ : Set α` contains `F`.
 
-These three axioms turn out to be enough: a filter is modelled precisely
-as a collection of subsets of `α` satisfying them.
+A filter is modelled as a collection of subsets of `α` with these three
+properties.
 
 # The formal definition
 %%%
 tag := "filter-definition"
 %%%
 
+*Definition (filter).* Let $`X` be a set. A _filter_ on $`X` is a
+collection $`\mathcal F` of subsets of $`X` with
+
+1. $`X \in \mathcal F`,
+2. if $`A \in \mathcal F` and $`A \subseteq B`, then $`B \in \mathcal F`,
+3. if $`A, B \in \mathcal F`, then $`A \cap B \in \mathcal F`.
+
+Read $`A \in \mathcal F` as "$`A` contains the generalized subset
+$`\mathcal F`".
+
+*Examples.* The sets containing a fixed point $`x_0`. The subsets of
+$`\mathbb N` that contain a tail $`\{N, N+1, \dots\}`. The subsets of
+$`\mathbb R` that contain an interval $`(x - \varepsilon, x + \varepsilon)`
+around a fixed $`x`. These are the principal filter, the filter at
+infinity and the neighbourhood filter of the sections below.
+
+*Remark (the empty set).* Many books also require
+$`\emptyset \notin \mathcal F`. We do not, and neither does Mathlib: the
+collection of all subsets of $`X` is a filter too. This is analogous to
+allowing a ring as an ideal of itself. The filter containing every set
+is called `⊥`. With `⊥` allowed, the meet `F ⊓ G` of two filters, whose
+sets are the intersections `a ∩ b` with `a ∈ F` and `b ∈ G`, is always a
+filter: `𝓟 s ⊓ 𝓟 sᶜ = ⊥`. Without it, every `⊓` would need a proof of
+properness.
+
 The Mathlib definition, rendered directly from the library:
 
 {docstring Filter}
 
-Some authors add a fourth axiom forbidding `∅ ∈ sets`. Mathlib does not:
-this is analogous to disallowing a ring as an ideal of itself. The
-filter containing every set, `⊥`, is a filter. With `⊥` allowed, the
-meet `F ⊓ G` of two filters, whose sets are the intersections `a ∩ b`
-with `a ∈ F` and `b ∈ G`, is always a filter: `𝓟 s ⊓ 𝓟 sᶜ = ⊥`.
-Without it, every `⊓` would need a proof of properness.
+Its three fields `univ_sets`, `sets_of_superset` and `inter_sets` are
+the three axioms. The [Filter Game](https://lean.mathematik.uni-freiburg.de/fg/),
+played in the lab of the second lecture, uses the same structure.
 
 If `F : Filter α` and `S : Set α`, the notation `S ∈ F` is sugar for
-`S ∈ F.sets`.  Read it as `F ⊆ S`. That expression does not type-check, because `F` is
-a filter and not a set.
+`S ∈ F.sets`.  Read it as `F ⊆ S`. That expression does not type-check,
+because `F` is a filter and not a set.
 
-The axioms are restated in the `Filter` namespace under friendlier
-names, rendered here directly from Mathlib:
+The axioms are restated in the `Filter` namespace under the names the
+Filter Game uses as its rules, rendered here directly from Mathlib:
 
 {docstring Filter.univ_mem}
 
@@ -199,35 +221,100 @@ names, rendered here directly from Mathlib:
 
 {docstring Filter.inter_mem}
 
+Most proofs about membership in a filter follow one pattern: intersect
+what you have, then enlarge.
+
+```lean
+example {α : Type*} (F : Filter α) {S T U : Set α}
+    (hS : S ∈ F) (hT : T ∈ F) (h : S ∩ T ⊆ U) :
+    U ∈ F :=
+  Filter.mem_of_superset (Filter.inter_mem hS hT) h
+```
+
 # The order on filters
 %%%
 tag := "filter-order"
 %%%
 
-Filters form a partial order by `≤`.  The definition is
+*Definition (order on filters).* For filters $`\mathcal F, \mathcal G`
+on $`X`,
+
+$$`\mathcal F \le \mathcal G \quad :\iff \quad \mathcal G \subseteq \mathcal F,`
+
+that is, every $`A \in \mathcal G` lies in $`\mathcal F`.
+
+The inclusion is reversed. This matches the generalized-subset picture:
+if $`\mathcal F` lies inside $`\mathcal G` as generalized subsets, then
+every actual set that contains $`\mathcal G` also contains
+$`\mathcal F`. Read $`\mathcal F \le \mathcal G` as "$`\mathcal F` is
+finer than $`\mathcal G`". A useful slogan:
+
+> The smaller the filter, the more sets it has.
+
+*Examples.*
+
+- The smallest filter $`\bot` consists of all subsets of $`X`. The
+  largest filter is $`\top = \{X\}`.
+- The supremum $`\mathcal F \sqcup \mathcal G` is the intersection
+  $`\mathcal F \cap \mathcal G` of the two collections: the sets that
+  lie in both.
+
+In Lean the definition reads
 
 ```
 F ≤ G ↔ G.sets ⊆ F.sets
 ```
 
-which looks reversed, but matches the "generalized subset" intuition: if
-`F` is contained in `G` as generalized subsets, then every actual subset
-containing `G` also contains `F`, so `G.sets ⊆ F.sets`.  A useful slogan:
-
-> The smaller the filter, the more sets it has.
-
-The API lemma is:
+and the API lemma, which turns `F ≤ G` into a statement about sets, is:
 
 {docstring Filter.le_def}
+
+The bottom, the top and the supremum are characterized by membership:
+
+```lean
+example {α : Type*} (S : Set α) :
+    S ∈ (⊥ : Filter α) := Filter.mem_bot
+
+example {α : Type*} (S : Set α) :
+    S ∈ (⊤ : Filter α) ↔ S = Set.univ :=
+  Filter.mem_top
+
+example {α : Type*} (F G : Filter α) (S : Set α) :
+    S ∈ F ⊔ G ↔ S ∈ F ∧ S ∈ G := Filter.mem_sup
+```
+
+Proofs about `≤` start with `rw [Filter.le_def]` and `intro S hS`; after
+that, one works with `∈`. Transitivity: a set in `H` is in `G`, hence
+in `F`.
+
+```lean
+example {α : Type*} {F G H : Filter α}
+    (h₁ : F ≤ G) (h₂ : G ≤ H) : F ≤ H := by
+  rw [Filter.le_def] at *
+  intro S hS
+  exact h₁ S (h₂ S hS)
+```
 
 # The principal filter
 %%%
 tag := "principal-filter"
 %%%
 
-The simplest filter is the *principal filter*, with notation `𝓟 s`.
-It is the filter whose sets are exactly the supersets of `s` — i.e.
-the generalized subset corresponding to the ordinary subset `s`.
+*Definition (principal filter).* For $`A \subseteq X`, the _principal
+filter_ of $`A` is
+
+$$`\mathcal P_A = \{ B \subseteq X : A \subseteq B \}.`
+
+It is the generalized subset given by the ordinary subset $`A`.
+Each of the following properties is a one-line check from the
+definitions:
+
+- $`\mathcal P_A \le \mathcal P_B \iff A \subseteq B`: on principal
+  filters, $`\le` is $`\subseteq`.
+- $`\mathcal F \le \mathcal P_A \iff A \in \mathcal F`.
+- $`\mathcal P_X = \top` and $`\mathcal P_\emptyset = \bot`.
+
+Mathlib writes `𝓟 s` (`Filter.principal s`, typed `\McP`).
 
 {docstring Filter.principal}
 
@@ -251,6 +338,14 @@ example {α : Type*} :
 example {α : Type*} (s t : Set α) :
     Filter.principal s ≤ Filter.principal t ↔ s ⊆ t :=
   Filter.principal_mono
+
+-- F ≤ 𝓟 s means s ∈ F
+example {α : Type*} (F : Filter α) (s : Set α) :
+    F ≤ 𝓟 s ↔ s ∈ F := Filter.le_principal_iff
+
+-- The principal filter of ∅ is ⊥
+example {α : Type*} : 𝓟 (∅ : Set α) = ⊥ :=
+  Filter.principal_empty
 ```
 
 # The atTop filter
@@ -258,10 +353,21 @@ example {α : Type*} (s t : Set α) :
 tag := "atTop-filter"
 %%%
 
-On any preorder, `Filter.atTop` is the filter of sets that contain all
-sufficiently large elements.  Morally, `atTop` is a "neighborhood of
-`∞`": it represents "arbitrarily large elements" even though no single
-largest element exists.
+*Definition (filter at infinity).* On $`\mathbb N`, the _filter at
+infinity_ consists of the sets that contain a tail:
+
+$$`\mathcal F_\infty = \{ A \subseteq \mathbb N : \exists N \; \forall n \ge N: \; n \in A \}.`
+
+The same definition works on every ordered set. On $`\mathbb R` it gives
+the sets that contain some interval $`[a, \infty)`.
+
+$`\mathcal F_\infty` is a neighbourhood of $`\infty`, although
+$`\infty` is not a natural number. It is not principal. Indeed, if
+$`\mathcal F_\infty = \mathcal P_A`, then $`A` lies in every tail, so
+$`A = \emptyset`; but $`\emptyset \notin \mathcal F_\infty`.
+
+Mathlib's `Filter.atTop` is defined on every preorder. The Filter Game
+calls its collection of sets `atTopˢ`.
 
 {docstring Filter.atTop}
 
@@ -282,23 +388,39 @@ example :
 tag := "cofinite-filter"
 %%%
 
-Another instructive example: on any type `α`, the *cofinite filter*
-consists of sets whose complement is finite.
+*Definition (cofinite filter).* On a set $`X`, the _cofinite filter_ is
+
+$$`\mathcal C = \{ A \subseteq X : X \setminus A \text{ is finite} \}.`
+
+It represents "all but finitely many points". It is a filter, since
+$`X \setminus (A \cap B) = (X \setminus A) \cup (X \setminus B)` is
+finite when both complements are.
+
+*Examples.*
+
+- On $`\mathbb N`, $`\mathcal C = \mathcal F_\infty`. A set with finite
+  complement contains a tail, and a tail has finite complement.
+- On $`\mathbb Z`, a set in $`\mathcal C` contains both tails
+  $`(-\infty, -a]` and $`[a, \infty)` for some $`a`.
+- The even numbers lie neither in $`\mathcal C` nor in
+  $`\mathcal F_\infty`.
 
 {docstring Filter.cofinite}
 
 ```lean
+-- holds by definition
 example (α : Type*) (s : Set α) :
     s ∈ (Filter.cofinite : Filter α) ↔ sᶜ.Finite :=
   Iff.rfl
-```
 
-This filter is a generalized subset of `α` representing "almost every
-element".  On `ℕ` it *coincides* with `atTop` (the lemma
-`Nat.cofinite_eq_atTop`): a set omits only finitely many naturals
-exactly when it contains every sufficiently large one.  On other types
-the two differ, and comparing filters like these is a good way to train
-the "generalized subset" intuition.
+-- the API lemma
+example (α : Type*) (s : Set α) :
+    s ∈ (Filter.cofinite : Filter α) ↔ sᶜ.Finite :=
+  Filter.mem_cofinite
+
+example : (Filter.cofinite : Filter ℕ) = Filter.atTop :=
+  Nat.cofinite_eq_atTop
+```
 
 On `ℤ`, the filter `atBot` contains the sets that contain a tail
 `(-∞, a]`, and a cofinite set contains both tails:
@@ -309,36 +431,71 @@ example : (Filter.cofinite : Filter ℤ) =
   Int.cofinite_eq
 ```
 
+In the Filter Game you prove `cofinite ≤ atTop` on `ℕ` by hand, from
+the definitions. Comparing filters like these is a good way to train
+the generalized-subset intuition.
+
 # The neighbourhood filter `𝓝 x`
 %%%
 tag := "filter-nhds"
 %%%
 
-On `ℝ`, and in every topological space, a point `x` has the
-*neighbourhood filter* `𝓝 x` (Lean name `nhds x`). A set `s` belongs to
-`𝓝 x` if `s` contains an open set around `x`. On `ℝ` this means that
-`s` contains an interval `(x - ε, x + ε)`:
+*Definition (neighbourhood filter).* For $`x \in \mathbb R`, the
+_neighbourhood filter_ of $`x` is
+
+$$`\mathcal N(x) = \{ A \subseteq \mathbb R : \exists \varepsilon > 0: \; (x - \varepsilon, x + \varepsilon) \subseteq A \}.`
+
+In a metric space one takes balls instead of intervals; in a
+topological space, open sets containing $`x`. The _punctured_
+neighbourhood filter leaves out the point itself:
+
+$$`\dot{\mathcal N}(x) = \{ A \subseteq \mathbb R : \exists \varepsilon > 0: \; (x - \varepsilon, x + \varepsilon) \setminus \{x\} \subseteq A \}.`
+
+$`\mathcal N(x)` is the generalized subset "points infinitesimally
+close to $`x`". It is not principal: the intersection of all its sets
+is $`\{x\}`, but $`\{x\} \notin \mathcal N(x)`.
+
+Mathlib writes `𝓝 x` (Lean name `nhds x`, typed `\nhds`) and `𝓝[≠] x`
+for the punctured version. On `ℝ`, a set `s` belongs to `𝓝 x` if `s`
+contains an interval `(x - ε, x + ε)`:
 
 ```lean
 example (x : ℝ) (s : Set ℝ) :
     s ∈ 𝓝 x ↔
       ∃ ε > 0, Set.Ioo (x - ε) (x + ε) ⊆ s := by
   simp [Metric.mem_nhds_iff, Real.ball_eq_Ioo]
+
+example (x₀ : ℝ) : 𝓝[≠] x₀ = 𝓝 x₀ ⊓ 𝓟 {x₀}ᶜ := rfl
 ```
 
-`𝓝 x` is the generalized subset "points infinitesimally close to
-`x`". Neighbourhood filters in general topological spaces are not
-part of this course.
+Here `⊓` is the infimum of filters: `𝓝[≠] x₀` is near `x₀` and in the
+complement of `{x₀}`. Neighbourhood filters in general topological
+spaces are not part of this course.
 
 # Filter.map: the pushforward
 %%%
 tag := "filter-map"
 %%%
 
-Given `F : Filter α` and `m : α → β`, there is a natural way to build a
-filter on `β`: a set `s : Set β` is in the pushforward if its preimage
-is in `F`.  This is the filter-theoretic counterpart of the image of a
-subset.
+*Definition (image filter).* For $`f : X \to Y` and a filter
+$`\mathcal F` on $`X`, the _image filter_ is
+
+$$`f_* \mathcal F = \{ B \subseteq Y : f^{-1}(B) \in \mathcal F \}.`
+
+It is a filter, since $`f^{-1}(Y) = X` and $`f^{-1}` preserves
+$`\subseteq` and $`\cap`. It is the filter-theoretic counterpart of the
+image of a subset.
+
+*Examples.*
+
+- $`f_* \mathcal P_A = \mathcal P_{f(A)}`: the set $`B` contains
+  $`f(A)` if and only if $`f^{-1}(B)` contains $`A`.
+- For a sequence $`a : \mathbb N \to \mathbb R`, a set $`B` lies in
+  $`a_* \mathcal F_\infty` if and only if $`a_n \in B` for all large
+  $`n`.
+
+In Lean the image filter is `Filter.map f F`. The Filter Game (world
+*Map and Limit*) builds it by hand.
 
 {docstring Filter.map}
 
@@ -346,6 +503,10 @@ subset.
 example {α β : Type*} (m : α → β) (F : Filter α)
     (s : Set β) :
     s ∈ Filter.map m F ↔ m ⁻¹' s ∈ F := Iff.rfl
+
+example {α β : Type*} (f : α → β) (S : Set α) :
+    Filter.map f (𝓟 S) = 𝓟 (f '' S) :=
+  Filter.map_principal
 ```
 
 There is also a pullback. For `m : α → β` and `G : Filter β`, the
@@ -353,6 +514,13 @@ filter `comap m G` is generated by the preimages `m ⁻¹' t` with
 `t ∈ G`; it is the counterpart of the preimage of a set:
 
 {docstring Filter.comap}
+
+```lean
+example {α β : Type*} (m : α → β) (G : Filter β)
+    (s : Set α) :
+    s ∈ Filter.comap m G ↔ ∃ t ∈ G, m ⁻¹' t ⊆ s :=
+  Filter.mem_comap
+```
 
 `map m F ≤ G ↔ F ≤ comap m G`, as `m '' s ⊆ t ↔ s ⊆ m ⁻¹' t` for sets
 (chapter {ref "image-preimage"}[2.3]). A pair of maps with this property
@@ -367,7 +535,38 @@ is a *Galois connection* (`GaloisConnection`, lemma
 tag := "filter-tendsto"
 %%%
 
-The general definition of a limit:
+*Definition (limit along filters).* Let $`f : X \to Y`, let
+$`\mathcal F` be a filter on $`X` and $`\mathcal G` a filter on $`Y`.
+Then $`f` _tends to_ $`\mathcal G` _along_ $`\mathcal F` if
+
+$$`f_* \mathcal F \le \mathcal G, \quad \text{that is,} \quad f^{-1}(B) \in \mathcal F \text{ for all } B \in \mathcal G.`
+
+The classical limits are the cases in the following table.
+
+:::table +header
+* + Statement
+  + $`\mathcal F`
+  + $`\mathcal G`
+* + $`a_n \to l`
+  + $`\mathcal F_\infty` on $`\mathbb N`
+  + $`\mathcal N(l)`
+* + $`\lim_{x \to x_0} f(x) = l`
+  + $`\dot{\mathcal N}(x_0)`
+  + $`\mathcal N(l)`
+* + $`f` continuous at $`x_0`
+  + $`\mathcal N(x_0)`
+  + $`\mathcal N(f(x_0))`
+* + $`f(x) \to \infty` as $`x \to \infty`
+  + at $`\infty` on $`\mathbb R`
+  + at $`\infty` on $`\mathbb R`
+:::
+
+Indeed, for $`a_n \to l` take $`B = (l - \varepsilon, l + \varepsilon)`:
+the condition says $`|a_n - l| < \varepsilon` for all large $`n`. Every
+$`B \in \mathcal N(l)` contains such an interval, so the condition for
+all $`B \in \mathcal N(l)` is the $`\varepsilon`-$`N` definition.
+
+The Lean definition:
 
 {docstring Filter.Tendsto}
 
@@ -375,7 +574,34 @@ Unpacking: `Tendsto f l₁ l₂` says that for every `s ∈ l₂`, the preimage
 `f ⁻¹' s` is in `l₁`.  In the generalized-subset picture, it says that
 `f` sends the generalized subset `l₁` into the generalized subset `l₂`.
 
-This single definition unifies all classical limits:
+```lean
+example {α β : Type*} (f : α → β) (F : Filter α)
+    (G : Filter β) :
+    Filter.Tendsto f F G ↔ Filter.map f F ≤ G :=
+  Iff.rfl
+
+example {α β : Type*} (f : α → β) (F : Filter α)
+    (G : Filter β) :
+    Filter.Tendsto f F G ↔ ∀ S ∈ G, f ⁻¹' S ∈ F :=
+  Filter.tendsto_def
+```
+
+For a `Tendsto` statement between concrete filters, rewrite with the
+characterization of both filters, then do the arithmetic. The lemma
+`Filter.tendsto_atTop_atTop` unfolds `atTop` on both sides: for every
+bound `b` there is an `i` with `b ≤ f n` for all `n ≥ i`. Example:
+`n + k` tends to infinity.
+
+```lean
+example (k : ℕ) :
+    Filter.Tendsto (fun n : ℕ => n + k)
+      Filter.atTop Filter.atTop := by
+  rw [Filter.tendsto_atTop_atTop]
+  intro b
+  exact ⟨b, fun n hn => by omega⟩
+```
+
+In Lean, the table above becomes:
 
 :::table +header
 * + Classical statement
@@ -388,18 +614,17 @@ This single definition unifies all classical limits:
   + `Tendsto f atTop (𝓝 l)`
 * + `f(x) → ∞` as `x → ∞`
   + `Tendsto f atTop atTop`
+* + `f` continuous at `x₀`
+  + `Tendsto f (𝓝 x₀) (𝓝 (f x₀))`
 :::
 
 Change the two filters, keep the definition.
 
 The classical limit of `f` at `x₀` ignores the value at `x₀` itself.
-The filter for it is `𝓝[≠] x₀ = 𝓝 x₀ ⊓ 𝓟 {x₀}ᶜ`: near `x₀`, without
-`x₀`. With `𝓝 x₀` in place of `𝓝[≠] x₀`, the statement would include
-`x = x₀` and force `l = f x₀`; that is continuity at `x₀`.
-
-```lean
-example (x₀ : ℝ) : 𝓝[≠] x₀ = 𝓝 x₀ ⊓ 𝓟 {x₀}ᶜ := rfl
-```
+The filter for it is `𝓝[≠] x₀ = 𝓝 x₀ ⊓ 𝓟 {x₀}ᶜ`
+({ref "filter-nhds"}[above]). With `𝓝 x₀` in place of `𝓝[≠] x₀`, the
+statement would include `x = x₀` and force `l = f x₀`; that is
+continuity at `x₀`.
 
 On `ℝ`, the filter statements unfold to the ε-N and ε-δ definitions.
 The lemma `Metric.tendsto_atTop` says
@@ -423,11 +648,40 @@ example (f : ℝ → ℝ) (x₀ l : ℝ) :
   simp [Real.dist_eq]
 ```
 
+# Continuity
+%%%
+tag := "filter-continuity"
+%%%
+
+A function $`f` is continuous at $`x_0` if $`f` tends to
+$`\mathcal N(f(x_0))` along $`\mathcal N(x_0)`: the last row of the
+tables above. In Lean, `ContinuousAt f x` is *defined* as
+`Tendsto f (𝓝 x) (𝓝 (f x))`, so the first statement below holds by
+`Iff.rfl`. The ε-δ form is a lemma, `Metric.continuousAt_iff`. A
+function is continuous if it is continuous at every point.
+
+```lean
+example (f : ℝ → ℝ) (x : ℝ) :
+    ContinuousAt f x ↔ Filter.Tendsto f (𝓝 x) (𝓝 (f x)) :=
+  Iff.rfl
+
+example (f : ℝ → ℝ) (x : ℝ) :
+    ContinuousAt f x ↔ ∀ ε > 0, ∃ δ > 0,
+      ∀ y, dist y x < δ → dist (f y) (f x) < ε :=
+  Metric.continuousAt_iff
+
+example (f : ℝ → ℝ) :
+    Continuous f ↔ ∀ x, ContinuousAt f x :=
+  continuous_iff_continuousAt
+```
+
+The Filter Game (world *Continuity*) calls the second statement
+`continuousAt_iff_eps_delta`.
+
 Composition: if `a → l` and `f` is continuous at `l`, then
-`f ∘ a → f l`. Continuity at `x` *is* `Tendsto f (𝓝 x) (𝓝 (f x))`
-(definition `ContinuousAt`); for a
-function continuous everywhere, the lemma `Continuous.tendsto` gives it
-at every point.
+`f ∘ a → f l`. This is one lemma, `Filter.Tendsto.comp`. For a function
+continuous everywhere, the lemma `Continuous.tendsto` gives
+`Tendsto f (𝓝 x) (𝓝 (f x))` at every point.
 
 {docstring Filter.Tendsto.comp}
 
@@ -444,20 +698,41 @@ example {a : ℕ → ℝ} {l : ℝ}
 tag := "eventually-frequently"
 %%%
 
-Filters let us speak precisely about something being true "eventually".
-`Filter.Eventually p F`, with notation `∀ᶠ x in F, p x`, is defined as
-`{x | p x} ∈ F`.  Read it as: "`p` holds for generalized-almost-all `x`
-with respect to `F`."
+*Definition (eventually, frequently).* Let $`\mathcal F` be a filter on
+$`X` and $`P` a property of the points of $`X`. Then $`P` holds
 
-- For `F = atTop` on `ℕ`, `∀ᶠ n in atTop, p n` means "for all sufficiently large `n`, `p n`".
-- For `F = nhds x₀`, `∀ᶠ x in nhds x₀, p x` means "`p` holds on a neighborhood of `x₀`".
-- For `F = cofinite`, it means "`p` holds off a finite set".
+- _eventually_ along $`\mathcal F` if $`\{x : P(x)\} \in \mathcal F`,
+- _frequently_ along $`\mathcal F` if
+  $`\{x : \neg P(x)\} \notin \mathcal F`, that is, if $`\neg P` does not
+  hold eventually.
 
-The dual `Filter.Frequently p F` (notation `∃ᶠ x in F, p x`) is the
-negation of `Eventually (¬ p)` and means "`p` holds on an `F`-non-negligible
-set".
+:::table +header
+* + Filter
+  + Eventually
+  + Frequently
+* + $`\mathcal F_\infty` on $`\mathbb N`
+  + for all $`n \ge N`, for some $`N`
+  + for infinitely many $`n`
+* + $`\mathcal N(x)`
+  + on some $`(x - \varepsilon, x + \varepsilon)`
+  + somewhere in every $`(x - \varepsilon, x + \varepsilon)`
+* + $`\mathcal C`
+  + for all but finitely many $`x`
+  + for infinitely many $`x`
+:::
+
+"$`n` is even" holds frequently along $`\mathcal F_\infty`, but not
+eventually.
+
+In Lean, `Filter.Eventually p F`, with notation `∀ᶠ x in F, p x`, is
+defined as `{x | p x} ∈ F` (lemma `Filter.eventually_iff`). Along
+`atTop`, `∀ᶠ` says "from some `N` on" without writing the `N`.
 
 ```lean
+example {α : Type*} (p : α → Prop) (F : Filter α) :
+    (∀ᶠ x in F, p x) ↔ {x | p x} ∈ F :=
+  Filter.eventually_iff
+
 -- Eventually for atTop unfolds to an existential
 example {p : ℕ → Prop} :
     (∀ᶠ n in Filter.atTop, p n) ↔
@@ -473,6 +748,22 @@ example {α : Type*} {F : Filter α} {p q : α → Prop}
 -- Tendsto preserves Eventually
 #check @Filter.Tendsto.eventually
 ```
+
+The dual `Filter.Frequently p F` (notation `∃ᶠ x in F, p x`) is
+`¬ ∀ᶠ x in F, ¬ p x`. Along `atTop` on `ℕ` it means "infinitely often".
+
+```lean
+example {α : Type*} (p : α → Prop) (F : Filter α) :
+    (¬ ∀ᶠ x in F, p x) ↔ ∃ᶠ x in F, ¬ p x :=
+  Filter.not_eventually
+
+example {p : ℕ → Prop} :
+    (∃ᶠ n in Filter.atTop, p n) ↔ ∀ N, ∃ n ≥ N, p n :=
+  Filter.frequently_atTop
+```
+
+The Filter Game (world *Eventually*) shows that the even numbers are not
+in `atTop` and that "`n` is even" holds frequently along `atTop`.
 
 When you have several `∀ᶠ`-hypotheses and want to conclude another
 `∀ᶠ`-statement pointwise, the dedicated tactic
@@ -491,6 +782,53 @@ A remark on `≥`.  Lean generally prefers `≤` over `≥`, and most lemmas
 are stated with `≤`.  The binder `∀ n ≥ N, ...` is a special exception
 (because `∀ N ≤ n, ...` would bind `N` rather than `n`), but in bare
 inequalities prefer to write `1 < n` over `n > 1`.
+
+# Limits through the order
+%%%
+tag := "filter-tendsto-order"
+%%%
+
+In $`\mathbb R`, $`a_n \to l` if and only if for all
+$`l' < l < l''`, eventually $`l' < a_n < l''`. Indeed, every
+$`B \in \mathcal N(l)` contains such an interval $`(l', l'')`, and
+every such interval lies in $`\mathcal N(l)`. The lemma
+`tendsto_order` says this for any filter on the domain:
+
+```
+tendsto_order : Tendsto f F (𝓝 a) ↔
+  (∀ a' < a, ∀ᶠ x in F, a' < f x) ∧
+  (∀ a' > a, ∀ᶠ x in F, f x < a')
+```
+
+```lean
+example (u : ℕ → ℝ) (a b : ℝ)
+    (hu : Filter.Tendsto u Filter.atTop (𝓝 a))
+    (hab : a < b) :
+    ∀ᶠ n in Filter.atTop, u n < b :=
+  (tendsto_order.1 hu).2 b hab
+```
+
+With `tendsto_order`, limits become statements with `∀ᶠ`, without
+$`\varepsilon` and $`N`, and they are combined with `filter_upwards`.
+The Filter Game, worlds *Limits in ℝ* and *Limit Theorems*, proves the
+standard limit theorems this way. Their Mathlib names:
+
+:::table +header
+* + Statement
+  + Mathlib
+* + eventually equal sequences have the same limit
+  + `Filter.Tendsto.congr'`
+* + subsequences have the same limit
+  + `StrictMono.tendsto_atTop` with `Filter.Tendsto.comp`
+* + limit of a sum and of a product
+  + `Filter.Tendsto.add`, `Filter.Tendsto.mul`
+* + squeeze theorem
+  + `tendsto_of_tendsto_of_tendsto_of_le_of_le'`
+* + a limit is unique
+  + `tendsto_nhds_unique`
+* + bounded times null tends to zero
+  + `bdd_le_mul_tendsto_zero`
+:::
 
 # A worked example: `1 / (n + 1) → 0`
 %%%
@@ -523,18 +861,32 @@ example : Filter.Tendsto
 The structure of the proof mirrors the classical epsilon-N argument
 exactly: pick `N`, then show `n ≥ N → |1 / (n+1) - 0| < ε`. The
 filter language lets us *state* convergence in one line; the actual
-work is still the inequality manipulation.
+work is still the inequality manipulation. The Filter Game (world
+*Limit Theorems*) proves the same statement without ε, by composing
+limits.
 
 # Ultrafilters
 %%%
 tag := "ultrafilters"
 %%%
 
-A filter `F` is *proper* if `F ≠ ⊥`, that is, `∅ ∉ F`. An
-*ultrafilter* is a maximal proper filter; equivalently, for every set
-`s`, exactly one of `s` and `sᶜ` belongs to it. Ultrafilters are
-fundamental in logic (they correspond to consistent complete theories)
-and in topology (compactifications, nonstandard analysis).
+*Definition (ultrafilter).* A filter $`\mathcal F` is _proper_ if
+$`\emptyset \notin \mathcal F`. An _ultrafilter_ is a maximal proper
+filter. Equivalently, for every $`A \subseteq X`, exactly one of $`A`
+and $`X \setminus A` lies in $`\mathcal F`.
+
+- The _principal ultrafilter_ of $`x_0` is
+  $`\{A \subseteq X : x_0 \in A\}`.
+- Every proper filter extends to an ultrafilter (Zorn's lemma). On
+  $`\mathbb N`, an ultrafilter containing $`\mathcal C` is not
+  principal; such ultrafilters exist only by choice.
+- Ultrafilters are used in logic (they correspond to consistent
+  complete theories) and in topology (compactifications, nonstandard
+  analysis).
+
+In Lean, a filter `F` is proper if `F ≠ ⊥`, that is, `∅ ∉ F`.
+`Ultrafilter α` is a structure: a filter with proofs that it is proper
+and maximal.
 
 ```lean
 example {α : Type*} (U : Ultrafilter α) (s : Set α) :
@@ -547,8 +899,8 @@ example (s : Set ℕ) :
 ```
 
 `pure 3` is the principal ultrafilter: the sets containing `3`.
-Non-principal ultrafilters exist only by choice (`Ultrafilter.of`,
-which rests on Zorn's lemma).
+`Ultrafilter.of` gives an ultrafilter below a proper filter; it rests on
+Zorn's lemma.
 
 # Why filters are better for formalization
 %%%

@@ -24,18 +24,183 @@ A probability distribution on a countable type `α` is a measure `P : Measure α
 
 This is the setting of [The Probability Game](https://lean.mathematik.uni-freiburg.de/pg/), played in the lab of week 15. The chapter uses its names, including the notation `do_draw`. The [slides](slides/2-7-probability/) follow the chapter section by section.
 
+The chapter first defines monads, as a mathematical notion and as the Lean class `Monad`, and then treats distributions as a monad.
+
+# Monads
+%%%
+tag := "monad-definition"
+%%%
+
+A monad describes _generalized elements_ of a set: a set of possible values, a value that may be missing, a random value. It is given by three pieces of data.
+
+*Definition (Monad).* A _monad_ $`T` on sets consists of
+
+1. for every set $`X` a set $`TX`,
+2. for every set $`X` a map $`\eta_X : X \to TX`, the _unit_,
+3. for every map $`f : X \to TY` a map $`f^* : TX \to TY`, the _extension_ (or _bind_),
+
+such that for all $`f : X \to TY` and $`g : Y \to TZ`
+
+$$`f^* \circ \eta_X = f, \qquad \eta_X^* = \mathrm{id}_{TX}, \qquad g^* \circ f^* = (g^* \circ f)^*.`
+
+The three equations are the _left unit_, _right unit_ and _associativity_ laws. This form of the definition is also called a _Kleisli triple_.
+
+## Reading a monad
+%%%
+number := false
+tag := "reading-monad"
+%%%
+
+An element $`t \in TX` is a generalized element of $`X`. The unit $`\eta_X(x)` is the plain element $`x`, seen as a generalized one. For $`f : X \to TY`, the value $`f^*(t)` applies $`f` to each possible value of $`t` and collects the results. The left unit law says that applying $`f` to a plain element $`x` gives $`f(x)`. The right unit law says that replacing every value by itself changes nothing. Associativity says that two steps $`f` and then $`g` can be grouped either way.
+
+Two more operations follow from $`\eta` and $`(\cdot)^*`:
+
+- a map $`f : X \to Y` gives $`Tf = (\eta_Y \circ f)^* : TX \to TY`; this is the operation `map`;
+- $`\mu_X = (\mathrm{id}_{TX})^* : TTX \to TX` flattens a generalized element of generalized elements; this is the operation `join`.
+
+From the three laws one obtains
+
+$$`T\mathrm{id}_X = \mathrm{id}_{TX}, \qquad T(g \circ f) = Tg \circ Tf, \qquad f^* = \mu_Y \circ Tf.`
+
+The first two equations are the _functor laws_. The third shows that a monad can equally be given by $`T` on maps, $`\eta` and $`\mu`.
+
+Maps $`X \to TY` compose: for $`f : X \to TY` and $`g : Y \to TZ` put $`g \bullet f = g^* \circ f : X \to TZ`. The three laws say exactly that this composition is associative and has the units $`\eta_X` as identities.
+
+## Examples
+%%%
+number := false
+tag := "monad-examples"
+%%%
+
+:::table (align := left) +header
+* + $`TX`
+  + $`\eta_X(x)`
+  + $`f^*(t)`
+  + $`t` is
+  + maps $`X \to TY` are
+* + subsets $`\mathcal P(X)`
+  + $`\{x\}`
+  + $`\bigcup_{x \in t} f(x)`
+  + a set of possible values
+  + relations
+* + finite subsets of $`X`
+  + $`\{x\}`
+  + $`\bigcup_{x \in t} f(x)`
+  + a finite set of possible values
+  + finitely branching relations
+* + $`X \sqcup \{\bot\}`
+  + $`x`
+  + $`f(t)`, and $`f^*(\bot) = \bot`
+  + a value that may be missing
+  + partial maps
+* + filters on $`X`
+  + $`\{A : x \in A\}`
+  + $`\{B : \{x : B \in f(x)\} \in t\}`
+  + a generalized subset
+  + —
+* + distributions on a countable $`X`
+  + $`\delta_x`
+  + $`b \mapsto \sum_x t(\{x\})\, f(x)(\{b\})`
+  + a random value
+  + Markov kernels
+:::
+
+For subsets, $`Tf(A) = \bigcup_{x \in A} \{f(x)\} = f(A)` is the image of $`A`, and $`\mu` is the union of a family of sets. For $`X \sqcup \{\bot\}`, a map $`X \to Y \sqcup \{\bot\}` is a partial map, and $`g \bullet f` is the composition of partial maps: undefined as soon as one step is undefined. The last row is the subject of this chapter, from {ref "discrete-measures"}[Distributions on a countable type] on.
+
+# Monads in Lean
+%%%
+tag := "monads-in-lean"
+%%%
+
+In Lean a monad is a typeclass on a function `m : Type u → Type v`. In simplified form (the real class `Monad` extends `Applicative` and `Bind`, which supply further operations with default values):
+
+```
+class Monad (m : Type u → Type v) where
+  pure : α → m α
+  bind : m α → (α → m β) → m β
+```
+
+The dictionary to the definition above:
+
+:::table (align := left) +header
+* + mathematics
+  + Lean
+* + $`TX`
+  + `m α`
+* + $`\eta_X(x)`
+  + `pure x`
+* + $`f^*(t)`
+  + `bind t f`, written `t >>= f`
+* + $`Tf(t)`
+  + `f <$> t`, that is `Functor.map f t`
+* + the three laws
+  + the class `LawfulMonad m`
+:::
+
+`Monad` only contains the operations. The laws are a separate class `LawfulMonad`, a `Prop`, so that an instance of `Monad` does not have to come with proofs.
+
+The type `Option α` is $`\alpha \sqcup \{\bot\}`: its elements are `some a` and `none`, and `none` plays the role of $`\bot`. `Option` is a `Monad` instance. A partial map is a function to `Option`, and `>>=` chains partial maps:
+
+```lean
+def half (n : ℕ) : Option ℕ :=
+  if n % 2 = 0 then some (n / 2) else none
+
+example : (pure 12 >>= half >>= half) = some 3 := rfl
+example : (pure 6 >>= half >>= half) = none := rfl
+```
+
+Halving `6` once gives `3`, and halving `3` fails; from then on the result stays `none`.
+
+## `do`-notation
+%%%
+number := false
+tag := "do-notation"
+%%%
+
+A chain of `>>=` with nested `fun` is hard to read. Lean has `do`-notation for every monad:
+
+- `let x ← t` followed by the rest `k x` is `t >>= fun x => k x`;
+- `return e` is `pure e`.
+
+```lean
+example : (do
+    let x ← half 12
+    let y ← half x
+    return x + y) = some 9 := rfl
+
+example : (do
+    let x ← half 12
+    let y ← half x
+    return x + y) = (half 12 >>= fun x =>
+      half x >>= fun y => pure (x + y)) := rfl
+```
+
+A `do`-block reads like a program. For a random value it reads like the description of an experiment, as in {ref "do-draw"}[`do_draw`] below. The laws hold for `Option` and are available as general lemmas for every `LawfulMonad`:
+
+```lean
+example (a : ℕ) (f : ℕ → Option ℕ) :
+    (pure a >>= f) = f a := pure_bind a f
+
+example (t : Option ℕ) : t >>= pure = t :=
+  bind_pure t
+```
+
 # Monads in mathematics
 %%%
 tag := "monads"
 %%%
 
-The three operations `pure`, `map` and `bind` occur in mathematics, and so far they have appeared under other names:
+The examples of the {ref "monad-examples"}[table above] exist in Mathlib. Their operations `pure`, `map` and `bind` have appeared under other names:
 
 :::table (align := left) +header
 * + type
   + `pure a`
   + `map f`
   + `bind s f`
+* + `Option α`
+  + `some a`
+  + `Option.map f`
+  + `Option.bind s f`
 * + `Set α`
   + `{a}`
   + the image `f '' s`
@@ -54,7 +219,7 @@ The three operations `pure`, `map` and `bind` occur in mathematics, and so far t
   + `P.bind κ`: draw `a` from `P`, then draw from `κ a`
 :::
 
-None of the four is a `Monad` instance. `Set` and `Filter` have monad structures that are not instances, `Finset` is a monad only when every proposition is decidable, and `Measure` cannot be an instance at all: `Measure α` needs a σ-algebra `[MeasurableSpace α]`, while `Monad m` asks for a function `m : Type → Type`. The sections below say why for the first three.
+`Option` is a `Monad` instance; the other four are not. `Set` and `Filter` have monad structures that are not instances, `Finset` is a monad only when every proposition is decidable, and `Measure` cannot be an instance at all: `Measure α` needs a σ-algebra `[MeasurableSpace α]`, while `Monad m` asks for a function `m : Type → Type`. The sections below say why for `Set`, `Finset` and `Filter`.
 
 ## Sets
 %%%
@@ -62,13 +227,13 @@ number := false
 tag := "set-monad"
 %%%
 
-`Set` is a `Functor`, and `map` is the image:
+`Set` has a global `map` (an instance of `Functor`), and `f <$> s` is the image $`Tf(s) = f(s)`:
 
 ```lean
 example (f : ℕ → ℕ) (s : Set ℕ) : f <$> s = f '' s := rfl
 ```
 
-The monad structure exists as `Set.monad`, but it is not an instance: sets have no computational content, and a global `Monad Set` would make `do`-notation look like a program. It can be switched on locally:
+The monad structure exists as `Set.monad`, but it is not an instance: sets have no computational content, and a global `Monad Set` would make `do`-notation look like a program. It can be switched on locally, and then {ref "do-notation"}[`do`-notation] works for sets:
 
 ```lean
 section SetMonad
@@ -93,7 +258,7 @@ number := false
 tag := "finset-monad"
 %%%
 
-`Finset.image f s` and `Finset.biUnion s f` are `map` and `bind`, but both need `DecidableEq β`: a finite set has no duplicates, so the elements `f a` must be compared. For that reason `Finset` is a `Functor` and a `Monad` only when every proposition is decidable, that is, with the {ref "classical-tactic"}[`classical` tactic] (in a proof) or `open Classical in` (in a definition). In practice one writes `Finset.image` and `Finset.biUnion` directly:
+`Finset.image f s` and `Finset.biUnion s f` are `map` and `bind`, but both need `DecidableEq β`: a finite set has no duplicates, so the elements `f a` must be compared. For that reason the instance `Finset.instMonad` assumes `[(P : Prop) → Decidable P]`: `Finset` is a monad only when every proposition is decidable, that is, with the {ref "classical-tactic"}[`classical` tactic] (in a proof) or `open Classical in` (in a definition). In practice one writes `Finset.image` and `Finset.biUnion` directly:
 
 ```lean
 example : ({1, 2} : Finset ℕ).biUnion (fun n => {n, 10 * n})
@@ -107,16 +272,24 @@ number := false
 tag := "filter-monad"
 %%%
 
-For a {ref "filters"}[filter] `F : Filter α`, `Filter.map f F` is the pushforward: `t ∈ Filter.map f F ↔ f ⁻¹' t ∈ F`. `Filter` is a `Functor` with this `map`, and `pure a` is the principal filter `𝓟 {a}`, which contains exactly the sets containing `a`:
+For a {ref "filters"}[filter] `F : Filter α`, `Filter.map f F` is the pushforward: `t ∈ Filter.map f F ↔ f ⁻¹' t ∈ F`. This is the `map` of a global `Functor` instance, so `f <$> F` is `Filter.map f F`. `pure a` is the principal filter `𝓟 {a}`, which contains exactly the sets containing `a`:
 
 ```lean
 example (f : ℕ → ℕ) (F : Filter ℕ) :
     f <$> F = Filter.map f F := rfl
 ```
 
-The definition of a limit, `Tendsto f F G ↔ Filter.map f F ≤ G`, is a statement about this `map`.
+The definition of a limit, `Tendsto f F G ↔ Filter.map f F ≤ G`, is a statement about this `map`:
 
-`Filter.bind` exists too, and `Filter.monad` is a `Monad`, but it is not an instance. `Filter` has a global `<*>`, given by `Filter.seq`. A global `Monad Filter` would bring a second `<*>`, derived from `bind`, and the two differ: a diamond.
+```lean
+example (f : ℕ → ℕ) (F G : Filter ℕ) :
+    Filter.Tendsto f F G ↔ Filter.map f F ≤ G :=
+  Iff.rfl
+```
+
+`Filter.bind F f` is the extension of the {ref "monad-examples"}[table]: `s ∈ Filter.bind F f ↔ {a | s ∈ f a} ∈ F` (`Filter.mem_bind'`).
+
+`Filter.monad` is a `Monad`, but it is not an instance. `Filter` has a global `<*>`, given by `Filter.seq`. A global `Monad Filter` would bring a second `<*>`, derived from `bind`, and the two differ: a diamond.
 
 The rest of the chapter is about the fourth row of the table.
 
@@ -124,6 +297,21 @@ The rest of the chapter is about the fourth row of the table.
 %%%
 tag := "discrete-measures"
 %%%
+
+Let $`\Omega` be a countable set.
+
+*Definition (Probability mass function).* A _probability mass function_ on $`\Omega` is a map $`p : \Omega \to \mathbb R` with $`0 \le p(\omega) \le 1` for all $`\omega` and $`\sum_{\omega \in \Omega} p(\omega) = 1`.
+
+It gives a probability measure on the σ-algebra of all subsets of $`\Omega`:
+
+$$`P(A) = \sum_{\omega \in A} p(\omega), \qquad A \subseteq \Omega.`
+
+Conversely $`p(\omega) = P(\{\omega\})`, so a distribution on $`\Omega` and its mass function determine each other. σ-additivity of $`P` is the rearrangement of a series with nonnegative terms. Two examples:
+
+- a fair die: $`\Omega = \{1, \dots, 6\}` and $`p(\omega) = 1/6`;
+- the geometric distribution: $`\Omega = \mathbb N` and $`p(n) = 2^{-(n+1)}`, the number of tails before the first head when tossing a fair coin.
+
+In Lean the distribution is the primary object, a `Measure`, and the masses are its values at singletons.
 
 ## Notation and naming conventions
 %%%
@@ -216,7 +404,13 @@ The masses lie in `ℝ≥0∞`, as for every measure. Chapter {ref "numbers"}[2.
 tag := "dirac"
 %%%
 
-`dirac a` puts mass `1` on `a` and `0` elsewhere: an experiment whose outcome is `a`.
+*Definition (Dirac measure).* The _Dirac measure_ at $`a \in \Omega` is
+
+$$`\delta_a(A) = 1 \text{ if } a \in A, \qquad \delta_a(A) = 0 \text{ otherwise}.`
+
+It is the distribution of an experiment whose outcome is $`a` for sure. Its mass function is $`1` at $`a` and $`0` elsewhere.
+
+In Lean, `dirac a` puts mass `1` on `a` and `0` elsewhere.
 
 {docstring MeasureTheory.Measure.dirac}
 
@@ -233,7 +427,17 @@ example : dirac true {false} = 0 := by simp
 tag := "measure-map"
 %%%
 
-For `f : α → β`, the image `P.map f` gives `b` the mass that `P` gives to `f ⁻¹' {b}`. If `X : Ω → α` is a random variable on a space with distribution `P`, then `P.map X` is the distribution of `X`.
+*Definition (Image measure).* For a distribution $`P` on $`\Omega` and a map $`f : \Omega \to \Omega'` the _image measure_ is
+
+$$`(P \circ f^{-1})(B) = P(f^{-1}(B)), \qquad B \subseteq \Omega'.`
+
+Its masses are $`(P \circ f^{-1})(\{b\}) = \sum_{f(\omega) = b} P(\{\omega\})`. If $`\omega` is drawn from $`P`, then $`f(\omega)` has distribution $`P \circ f^{-1}`.
+
+Example (two dice): $`\Omega = \{1, \dots, 6\}^2` with $`P(\{(i, j)\}) = 1/36` and $`f(i, j) = i + j`. Six pairs have sum $`7`, so the image measure gives $`7` the mass $`6/36`.
+
+The image measure is $`Tf` of the distribution monad: by the formula for the extension in the {ref "monad-examples"}[table], $`(\eta \circ f)^*(P)(\{b\}) = \sum_\omega P(\{\omega\})\, \delta_{f(\omega)}(\{b\})`, the same sum.
+
+In Lean, for `f : α → β`, the image `P.map f` gives `b` the mass that `P` gives to `f ⁻¹' {b}`. If `X : Ω → α` is a random variable on a space with distribution `P`, then `P.map X` is the distribution of `X`.
 
 ```lean
 example (P : Measure Bool) (f : Bool → ℕ) (n : ℕ) :
@@ -264,9 +468,17 @@ example (P : Measure ℕ) (f g : ℕ → ℕ) :
 tag := "measure-bind"
 %%%
 
-A two-step experiment draws `a` from `P` and then draws from a distribution `κ a` that depends on `a`. The family `κ : α → Measure β` is a *Markov kernel*. The result is `P.bind κ`, and its mass at `b` sums over the first step:
+*Definition (Markov kernel, two-stage experiment).* A _Markov kernel_ $`\kappa` from $`\Omega` to $`\Omega'` assigns to each $`a \in \Omega` a distribution $`\kappa(a)` on $`\Omega'`. The _two-stage experiment_ draws $`a` from a distribution $`P` on $`\Omega` and then $`b` from $`\kappa(a)`. The distribution of $`b` is
 
-$$`(P.\mathrm{bind}\ \kappa)\{b\} = \sum_a P\{a\} \cdot \kappa\,a\,\{b\}.`
+$$`\kappa^*(P)(\{b\}) = \sum_{a \in \Omega} P(\{a\})\, \kappa(a)(\{b\}),`
+
+a mixture of the distributions $`\kappa(a)` with weights $`P(\{a\})`.
+
+Example (two coins): pick one of two coins with probability $`1/2` each; coin $`i` shows heads with probability $`p_i`. Then heads has probability $`(p_1 + p_2)/2`.
+
+With $`\eta = \delta` and this extension, distributions on countable sets form a monad. The left unit law $`\kappa^*(\delta_a) = \kappa(a)` holds because the sum has one term; the other two laws are rearrangements of sums with nonnegative terms.
+
+In Lean the family `κ : α → Measure β` is the kernel, and the two-stage experiment is `P.bind κ`. Its mass at `b` sums over the first step:
 
 ```lean
 theorem bind_singleton {α β : Type*}
@@ -437,7 +649,13 @@ In `do_draw` form the monad laws say how blocks are rewritten:
 tag := "bernoulli-binomial"
 %%%
 
-A Bernoulli trial with success probability `p` is the sum of two point masses. (The game takes `p : I`, a number of the unit interval, so that `1 - p` needs no hypothesis.)
+*Definition (Bernoulli and binomial distribution).* For $`p \in \mathbb R` with $`0 \le p \le 1`, the _Bernoulli distribution_ on $`\{0, 1\}` is $`\mathrm{Ber}(p) = p\, \delta_1 + (1 - p)\, \delta_0`. The _binomial distribution_ with parameters $`n` and $`p` is the distribution on $`\{0, \dots, n\}` with
+
+$$`\mathrm{Bin}(n, p)(\{k\}) = \binom{n}{k} p^k (1 - p)^{n - k}, \qquad k = 0, \dots, n.`
+
+It is the distribution of the number of successes in $`n` independent Bernoulli trials. As a two-stage experiment: $`\mathrm{Bin}(0, p) = \delta_0`, and $`\mathrm{Bin}(n + 1, p)` is the distribution of $`X + Y` with $`X \sim \mathrm{Ber}(p)` and $`Y \sim \mathrm{Bin}(n, p)` independent. The binomial formula is then a theorem, not a definition.
+
+In Lean a Bernoulli trial with success probability `p` is the sum of two point masses. (The game takes `p : I`, a number of the unit interval, so that `1 - p` needs no hypothesis.)
 
 ```lean
 noncomputable def Ber (p : ℝ≥0∞) : Measure Bool :=
@@ -452,7 +670,7 @@ example (p : ℝ≥0∞) (hp : p ≤ 1) :
   simp [Ber, add_tsub_cancel_of_le hp]
 ```
 
-The binomial distribution counts the successes in `n` independent trials. As a program: one trial, then the remaining `n` trials, and the sum.
+The binomial distribution is defined by the two-stage description: one trial, then the remaining `n` trials, and the sum.
 
 ```lean
 noncomputable def binomial (p : ℝ≥0∞) : ℕ → Measure ℕ

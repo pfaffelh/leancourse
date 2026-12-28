@@ -23,7 +23,7 @@ theorems and in topology. Mathlib encodes them as a
 hierarchy of typeclasses, and the aim here is to say which assumption each
 result actually needs.
 
-This chapter is read in one lecture with {ref "sets-and-types"}[chapter 2.3]; its [slides](slides/2-4-orders-lattices/) follow it section by section.
+This chapter is read in one lecture with {ref "sets-and-types"}[chapter 2.3]; its [slides](slides/2-4-orders-lattices/) follow it section by section. Each section first gives the mathematical definitions and examples, then the Lean version. The game [Orders and Algebra](https://lean.mathematik.uni-freiburg.de/ag/) practises the material in its worlds *Orders*, *Lattices*, *Complete Lattices* and *Galois Connections*; the chapter uses the game's names for the rules.
 
 # Notation and naming conventions
 %%%
@@ -97,18 +97,64 @@ Naming hints:
 tag := "partial-orders"
 %%%
 
-A *partial order* on a type `α` is a reflexive, transitive, and antisymmetric
-relation `≤`. In Mathlib this is captured by the typeclass `PartialOrder α`,
-which extends `Preorder α` (reflexive and transitive) with antisymmetry.
+*Definition* (preorder, partial order, linear order). A *preorder* on a
+set $`P` is a relation $`\le` that is
 
-Key lemmas:
-- `le_refl a : a ≤ a`
-- `le_trans : a ≤ b → b ≤ c → a ≤ c`
-- `le_antisymm : a ≤ b → b ≤ a → a = b`
+1. reflexive: $`a \le a` for all $`a \in P`;
+2. transitive: $`a \le b` and $`b \le c` imply $`a \le c`.
 
-A *linear order* (`LinearOrder α`) additionally satisfies totality: for every
-`a b : α`, either `a ≤ b` or `b ≤ a`. The natural numbers, integers, and
-reals all carry linear orders.
+A preorder is a *partial order* if it is also antisymmetric: $`a \le b`
+and $`b \le a` imply $`a = b`. A partial order is *linear* if
+$`a \le b` or $`b \le a` for all $`a, b \in P`.
+
+*Examples.*
+
+- $`(\mathbb{N}, \le)` and $`(\mathbb{R}, \le)` are linear orders.
+- $`(\mathcal{P}(X), \subseteq)` is a partial order. It is not linear if
+  $`X` contains two elements $`x \ne y`: neither of $`\{x\}` and
+  $`\{y\}` contains the other.
+- $`(\mathbb{N}, \mid)` is a partial order. It is not linear:
+  $`2 \nmid 3` and $`3 \nmid 2`.
+- $`a \preceq b :\Leftrightarrow |a| \le |b|` on $`\mathbb{Z}` is a
+  preorder. It is not antisymmetric: $`-1 \preceq 1` and
+  $`1 \preceq -1`.
+
+*Definition* (strict order). In a partial order,
+$`a < b :\Leftrightarrow a \le b \text{ and } a \ne b`.
+
+An order can be drawn as its *Hasse diagram*: an arrow $`a \to b` for
+each covering pair $`a \lessdot b`, that is, $`a < b` and there is no
+$`c` with $`a < c < b`. In a finite partial order, $`a \le b` holds iff
+a path of arrows leads from $`a` to $`b`. In a preorder, equivalent
+elements ($`a \preceq b` and $`b \preceq a`) are drawn in one box.
+
+:::figure "Hasse diagrams of a preorder, a partial order and a linear order. Left: |a| ≤ |b| on the integers from −2 to 2; equivalent elements share a box. Middle: inclusion on the subsets of 0, 1, 2, a cube; the blue arrows form a cycle, so the diagram is not a tree. Right: ≤ on ℕ, a chain. From left to right, each order satisfies one more law: antisymmetry, then totality."
+![Hasse diagram of the preorder |a| ≤ |b| on the integers from -2 to 2: boxes 0, then -1 and 1, then -2 and 2, with arrows upwards](/static/figures/hasse_preorder.png) ![Hasse diagram of the subsets of 0, 1, 2 under inclusion, drawn as a cube from the empty set to the full set](/static/figures/hasse_partial.png) ![Hasse diagram of the natural numbers, a chain 0, 1, 2, 3 with arrows upwards](/static/figures/hasse_linear.png)
+:::
+
+*In Lean.* The three notions are typeclasses, and each extends the
+previous one ({ref "algebraic-hierarchy"}[chapter 1.7]): every partial
+order is a preorder, every linear order a partial order.
+
+:::table +header
+* + Class
+  + Adds
+  + Lemma
+* + `Preorder α`
+  + reflexive, transitive
+  + `le_refl : a ≤ a`, `le_trans : a ≤ b → b ≤ c → a ≤ c`
+* + `PartialOrder α`
+  + antisymmetric
+  + `le_antisymm : a ≤ b → b ≤ a → a = b`
+* + `LinearOrder α`
+  + total
+  + `le_total : a ≤ b ∨ b ≤ a`
+:::
+
+The world *Orders* of the game has exactly `le_refl`, `le_trans` and
+`le_antisymm` as rules. The types `ℕ`, `ℤ`, `ℚ` and `ℝ` carry linear
+orders. On `ℕ`, Mathlib's `≤` is the usual order, not divisibility.
+Divisibility has its own lemmas, such as `Nat.dvd_antisymm`.
 
 ```lean
 -- Lean already knows that ℕ is linearly ordered:
@@ -118,12 +164,18 @@ reals all carry linear orders.
 #check (inferInstance : PartialOrder ℕ)
 
 -- A simple proof using transitivity
-example (a b c : ℕ) (hab : a ≤ b) (hbc : b ≤ c) : a ≤ c :=
+example (a b c : ℕ) (hab : a ≤ b) (hbc : b ≤ c) :
+    a ≤ c :=
   le_trans hab hbc
 
 -- Antisymmetry
-example (a b : ℕ) (hab : a ≤ b) (hba : b ≤ a) : a = b :=
+example (a b : ℕ) (hab : a ≤ b) (hba : b ≤ a) :
+    a = b :=
   le_antisymm hab hba
+
+-- Antisymmetry of divisibility
+example (a b : ℕ) (hab : a ∣ b) (hba : b ∣ a) : a = b :=
+  Nat.dvd_antisymm hab hba
 ```
 
 The strict order `<` is a separate field of `Preorder`, together with
@@ -148,7 +200,8 @@ inclusion `⊆`; `A ≤ B` and `A ⊆ B` are the same proposition. The order
 is not linear in general: `{0}` and `{1}` are incomparable.
 
 ```lean
-example (A B C : Set ℕ) (hAB : A ⊆ B) (hBC : B ⊆ C) : A ⊆ C :=
+example (A B C : Set ℕ) (hAB : A ⊆ B) (hBC : B ⊆ C) :
+    A ⊆ C :=
   Set.Subset.trans hAB hBC
 
 example (A B : Set ℕ) (hAB : A ⊆ B) (hBA : B ⊆ A) : A = B :=
@@ -162,32 +215,69 @@ example (A B : Set ℕ) : (A ≤ B) = (A ⊆ B) := rfl
 tag := "lattices"
 %%%
 
-A *lattice* is a partial order in which every pair of elements has a least
-upper bound (supremum, join) and a greatest lower bound (infimum, meet).
+*Definition* (supremum, infimum, lattice). Let $`(P, \le)` be a partial
+order and $`a, b \in P`. The *supremum* or *join* $`a \sqcup b` is the
+least upper bound of $`a` and $`b`, the *infimum* or *meet*
+$`a \sqcap b` their greatest lower bound. For all $`c \in P`:
 
-In Mathlib:
-- `⊔` (typed `\sup`) denotes the join (supremum of two elements).
-- `⊓` (typed `\inf`) denotes the meet (infimum of two elements).
-- The typeclass is `Lattice α`.
+$$`a \sqcup b \le c \iff a \le c \text{ and } b \le c, \qquad c \le a \sqcap b \iff c \le a \text{ and } c \le b.`
 
-Key API:
-- `le_sup_left : a ≤ a ⊔ b`
-- `le_sup_right : b ≤ a ⊔ b`
-- `sup_le : a ≤ c → b ≤ c → a ⊔ b ≤ c`
-- `inf_le_left : a ⊓ b ≤ a`
-- `inf_le_right : a ⊓ b ≤ b`
-- `le_inf : c ≤ a → c ≤ b → c ≤ a ⊓ b`
+A *lattice* is a partial order in which any two elements have a
+supremum and an infimum. By antisymmetry both are unique.
+
+*Examples.*
+
+:::table +header
+* + Order
+  + $`a \sqcup b`
+  + $`a \sqcap b`
+* + $`(\mathbb{N}, \le)`
+  + $`\max(a, b)`
+  + $`\min(a, b)`
+* + $`(\mathcal{P}(X), \subseteq)`
+  + $`a \cup b`
+  + $`a \cap b`
+* + $`(\mathbb{N}, \mid)`
+  + $`\operatorname{lcm}(a, b)`
+  + $`\gcd(a, b)`
+:::
+
+In the last row the two equivalences say: a number is a common multiple
+of $`a` and $`b` iff it is a multiple of $`\operatorname{lcm}(a, b)`,
+and a common divisor iff it divides $`\gcd(a, b)`.
+
+*In Lean.* The class is `Lattice α`, with `⊔` (typed `\sup`) and `⊓`
+(typed `\inf`). Six rules describe them; they are the two directions of
+the two equivalences above, and they are the rules of the world
+*Lattices* of the game.
+
+:::table +header
+* + Join
+  + Meet
+* + `le_sup_left : a ≤ a ⊔ b`
+  + `inf_le_left : a ⊓ b ≤ a`
+* + `le_sup_right : b ≤ a ⊔ b`
+  + `inf_le_right : a ⊓ b ≤ b`
+* + `sup_le : a ≤ c → b ≤ c → a ⊔ b ≤ c`
+  + `le_inf : a ≤ b → a ≤ c → a ≤ b ⊓ c`
+:::
+
+In `Set α` the join is `∪` and the meet is `∩`, by definition.
 
 ```lean
 -- Sets form a lattice with ∪ as ⊔ and ∩ as ⊓
+example (A B : Set ℕ) : A ⊔ B = A ∪ B := rfl
+
 example (A B : Set ℕ) : A ⊆ A ∪ B :=
   Set.subset_union_left
 
-example (A B C : Set ℕ) (hA : C ⊆ A) (hB : C ⊆ B) : C ⊆ A ∩ B :=
+example (A B C : Set ℕ) (hA : C ⊆ A) (hB : C ⊆ B) :
+    C ⊆ A ∩ B :=
   Set.subset_inter hA hB
 
 -- In a general lattice:
-example {α : Type*} [Lattice α] (a b c : α) (ha : a ≤ c) (hb : b ≤ c) :
+example {α : Type*} [Lattice α] (a b c : α)
+    (ha : a ≤ c) (hb : b ≤ c) :
     a ⊔ b ≤ c :=
   sup_le ha hb
 
@@ -195,32 +285,102 @@ example {α : Type*} [Lattice α] (a b : α) : a ⊓ b ≤ a :=
   inf_le_left
 ```
 
+## Proofs in a lattice
+%%%
+tag := "lattice-proofs"
+number := false
+%%%
+
+A proof that uses only the six rules holds in every lattice. As an
+example we prove the absorption law $`a \sqcap (a \sqcup b) = a`. By
+antisymmetry it suffices to show both inequalities. The inequality
+$`a \sqcap (a \sqcup b) \le a` is `inf_le_left`. For the other one,
+`le_inf` reduces $`a \le a \sqcap (a \sqcup b)` to $`a \le a` and
+$`a \le a \sqcup b`.
+
+```lean
+example {α : Type*} (s t : Set α) :
+    s ∩ (s ∪ t) = s :=
+  le_antisymm inf_le_left (le_inf le_rfl le_sup_left)
+
+example {α : Type*} [Lattice α] (a b : α) :
+    a ⊓ (a ⊔ b) = a :=
+  le_antisymm inf_le_left (le_inf le_rfl le_sup_left)
+```
+
+The two proofs are the same term, once in `Set α` and once in an
+arbitrary lattice.
+
 # Complete lattices
 %%%
 tag := "complete-lattices"
 %%%
 
-A *complete lattice* is a partial order in which every subset has a supremum
-and an infimum (not just pairs). In Mathlib the typeclass is
-`CompleteLattice α`.
+*Definition* (complete lattice). A partial order $`(L, \le)` is a
+*complete lattice* if every subset $`S \subseteq L` has a supremum
+$`\sup S` and an infimum $`\inf S`, that is, for all $`c \in L`:
 
-The operations are:
+$$`\sup S \le c \iff s \le c \text{ for all } s \in S, \qquad c \le \inf S \iff c \le s \text{ for all } s \in S.`
+
+Then $`L` has a least element $`\bot = \sup \emptyset` and a greatest
+element $`\top = \sup L`. Every complete lattice is a lattice, with
+$`a \sqcup b = \sup \{a, b\}` and $`a \sqcap b = \inf \{a, b\}`.
+
+*Examples.*
+
+- $`(\mathcal{P}(X), \subseteq)` with $`\sup S = \bigcup S` and
+  $`\inf S = \bigcap S`.
+- The unit interval $`[0, 1]` with $`\le`. Every subset is bounded, so
+  it has a supremum in $`\mathbb{R}`, which lies in $`[0, 1]`; the
+  empty set has supremum $`0` and infimum $`1`.
+- $`\mathbb{N} \cup \{\infty\}` with $`\le`. An unbounded set has
+  supremum $`\infty`.
+
+*Non-examples.* $`(\mathbb{N}, \le)` is a lattice but not complete:
+$`\mathbb{N}` itself has no upper bound. $`(\mathbb{Q}, \le)` is not
+complete: $`\{x : x^2 < 2\}` is bounded but has no supremum in
+$`\mathbb{Q}`.
+
+*In Lean.* The class is `CompleteLattice α`. The operations are:
 - `sSup S` : the supremum of a set `S : Set α`
 - `sInf S` : the infimum of a set `S : Set α`
 - `⊤` (`\top`) : the greatest element (= `sSup Set.univ`)
 - `⊥` (`\bot`) : the least element (= `sInf Set.univ`)
 - `iSup` and `iInf` for indexed suprema and infima.
 
+Six rules describe them. They are the rules of the world *Complete
+Lattices* of the game.
+
+:::table +header
+* + Supremum
+  + Infimum
+* + `le_sSup : a ∈ s → a ≤ sSup s`
+  + `sInf_le : a ∈ s → sInf s ≤ a`
+* + `sSup_le : (∀ b ∈ s, b ≤ a) → sSup s ≤ a`
+  + `le_sInf : (∀ b ∈ s, a ≤ b) → a ≤ sInf s`
+* + `bot_le : ⊥ ≤ a`
+  + `le_top : a ≤ ⊤`
+:::
+
 ```lean
 -- Set α is a complete lattice
 #check (inferInstance : CompleteLattice (Set ℕ))
 
--- sSup of a family of sets is their union
+-- So are ℕ ∪ {∞} and the unit interval
+#check (inferInstance : CompleteLattice ℕ∞)
+#check (inferInstance :
+  CompleteLattice (Set.Icc (0 : ℝ) 1))
+
+-- sSup of a family of sets is their union,
+-- sInf their intersection
 example (S : Set (Set ℕ)) : sSup S = ⋃₀ S :=
+  rfl
+example (S : Set (Set ℕ)) : sInf S = ⋂₀ S :=
   rfl
 
 -- Every element of the family is below the sSup
-example {α : Type*} [CompleteLattice α] (s : Set α) (a : α) (ha : a ∈ s) :
+example {α : Type*} [CompleteLattice α] (s : Set α)
+    (a : α) (ha : a ∈ s) :
     a ≤ sSup s :=
   le_sSup ha
 ```
@@ -230,9 +390,34 @@ example {α : Type*} [CompleteLattice α] (s : Set α) (a : α) (ha : a ∈ s) :
 tag := "monotone-antitone"
 %%%
 
-A function `f : α → β` between preorders is *monotone* if `a ≤ b → f a ≤ f b`,
-and *antitone* if `a ≤ b → f b ≤ f a`. Mathlib provides `Monotone f` and
-`Antitone f`.
+*Definition* (monotone, antitone). Let $`P` and $`Q` be preorders. A
+map $`f : P \to Q` is
+
+1. *monotone* if $`a \le b` implies $`f(a) \le f(b)`;
+2. *antitone* if $`a \le b` implies $`f(b) \le f(a)`.
+
+*Examples.*
+
+- $`n \mapsto 2n` on $`\mathbb{N}` is monotone. A constant map is
+  monotone and antitone.
+- For $`f : X \to Y`, the preimage $`T \mapsto f^{-1}(T)` on
+  $`\mathcal{P}(Y)` and the image $`S \mapsto f(S)` on
+  $`\mathcal{P}(X)` are monotone.
+- The complement $`S \mapsto X \setminus S` on $`\mathcal{P}(X)` is
+  antitone.
+
+*Remark* (compositions). If $`f` and $`g` are both monotone or both
+antitone, then $`g \circ f` is monotone. If one is monotone and the
+other antitone, $`g \circ f` is antitone. For example, if both are
+antitone and $`a \le b`, then $`f(b) \le f(a)`, hence
+$`g(f(a)) \le g(f(b))`.
+
+*In Lean.* `Monotone f` unfolds to `∀ ⦃a b⦄, a ≤ b → f a ≤ f b`, so a
+proof starts with `intro a b h`. Likewise there are `Antitone f` and
+`StrictMono f` (`a < b → f a < f b`). The rules for compositions are
+`Monotone.comp`, `Antitone.comp` and `Monotone.comp_antitone`. The
+world *Orders* of the game treats monotone maps from the level *The
+identity is monotone* on.
 
 ```lean
 example : Monotone (fun n : ℕ ↦ n + 1) :=
@@ -242,9 +427,21 @@ example : Monotone (fun n : ℕ ↦ n + 1) :=
 example {α β : Type*} [Preorder α] [Preorder β] (c : β) :
     Monotone (fun _ : α ↦ c) :=
   fun _ _ _ ↦ le_refl c
-```
 
-There is also `StrictMono f` for strictly increasing functions.
+example {X Y : Type*} (f : X → Y) :
+    Monotone (Set.preimage f) := by
+  intro s t h
+  exact Set.preimage_mono h
+
+example {X : Type*} : Antitone (fun s : Set X ↦ sᶜ) :=
+  fun _ _ h ↦ Set.compl_subset_compl.mpr h
+
+-- Two antitone maps compose to a monotone map
+example {X : Type*} :
+    Monotone (fun s : Set X ↦ sᶜᶜ) :=
+  Antitone.comp (fun _ _ h ↦ Set.compl_subset_compl.mpr h)
+    (fun _ _ h ↦ Set.compl_subset_compl.mpr h)
+```
 
 # The Knaster-Tarski fixed point theorem
 %%%
@@ -256,27 +453,66 @@ lattice of subsets of a set; Tarski stated it for all complete lattices
 in 1955. It is used in logic, denotational semantics and set theory
 (e.g. for the Schröder-Bernstein theorem).
 
-*Theorem* (Knaster-Tarski).  Let `α` be a complete lattice and let
-`f : α → α` be a monotone function. Then:
+*Definition* (fixed point, prefixed point). Let $`f : L \to L`. A
+*fixed point* of $`f` is an $`a \in L` with $`f(a) = a`, a *prefixed
+point* an $`a` with $`f(a) \le a`.
 
-1. `f` has a least fixed point, given by `sInf {x | f x ≤ x}`.
-2. `f` has a greatest fixed point, given by `sSup {x | x ≤ f x}`.
-3. Moreover, the set of fixed points of `f` is itself a complete
-   lattice under the induced order.
+*Theorem* (Knaster-Tarski). Let $`L` be a complete lattice and
+$`f : L \to L` monotone. Then:
 
-The proof of the first part is short and instructive.  Let
-`S = {x | f x ≤ x}` (the *prefixed points*) and set `a = sInf S`.
-Since `f` is monotone and `a ≤ x` for every `x ∈ S`, we get
-`f a ≤ f x ≤ x` for all `x ∈ S`, so `f a` is a lower bound of `S`,
-hence `f a ≤ a`.  Thus `a ∈ S`.  Applying `f` monotonically gives
-`f (f a) ≤ f a`, so `f a ∈ S`, hence `a ≤ f a`.  Antisymmetry yields
-`f a = a`, and any other fixed point `y = f y` belongs to `S`, so
-`a ≤ y`.
+1. $`\operatorname{lfp} f = \inf \{a : f(a) \le a\}` is the least fixed
+   point of $`f`;
+2. $`\operatorname{gfp} f = \sup \{a : a \le f(a)\}` is the greatest
+   fixed point of $`f`;
+3. the fixed points of $`f` form a complete lattice in the induced
+   order.
 
-In Mathlib this theorem is available through the `OrderHom` API. The
-least fixed point is `OrderHom.lfp` and the greatest is `OrderHom.gfp`:
+The theorem needs only completeness of $`L` and monotonicity of $`f`.
 
-The least fixed point and the key lemmas:
+*Proof of 1.* Let $`S = \{x : f(x) \le x\}` be the set of prefixed
+points and $`a = \inf S`.
+
+- Step 1 ($`a \in S`): for $`x \in S` we have $`a \le x`, so
+  $`f(a) \le f(x) \le x`. Hence $`f(a)` is a lower bound of $`S`, so
+  $`f(a) \le a`.
+- Step 2 ($`f(a) \in S`): by monotonicity, $`f(f(a)) \le f(a)`. Hence
+  $`a \le f(a)`.
+- Step 3: antisymmetry gives $`f(a) = a`.
+- Step 4 (least): every fixed point $`y = f(y)` lies in $`S`, so
+  $`a \le y`.
+
+Part 2 is the dual statement. We do not prove part 3.
+
+*In Lean.* The type `α →o α` consists of the monotone maps `α → α`
+(`OrderHom`): a function bundled with the proof that it is monotone.
+The least fixed point is `OrderHom.lfp` and the greatest is
+`OrderHom.gfp`.
+
+:::table +header
+* + Least fixed point
+  + Greatest fixed point
+* + `OrderHom.lfp f`
+  + `OrderHom.gfp f`
+* + `map_lfp : f (lfp f) = lfp f`
+  + `map_gfp : f (gfp f) = gfp f`
+* + `lfp_le : f a ≤ a → lfp f ≤ a`
+  + `le_gfp : a ≤ f a → a ≤ gfp f`
+* + `le_lfp : (∀ b, f b ≤ b → a ≤ b) → a ≤ lfp f`
+  + `gfp_le : (∀ b ≤ f b, b ≤ a) → gfp f ≤ a`
+:::
+
+The lemma `lfp_le` is the proof principle for least fixed points: to
+show `lfp f ≤ a`, it suffices that `a` is a prefixed point.
+`OrderHom.lfp f` is defined by the formula of part 1, so the following
+equation holds by `rfl`. In the game it is the rule `lfp_def` (world
+*Complete Lattices*).
+
+```lean
+example {α : Type*} [CompleteLattice α] (f : α →o α) :
+    OrderHom.lfp f = sInf {a | f a ≤ a} := rfl
+```
+
+The least fixed point and its main lemmas in Mathlib:
 
 {docstring OrderHom.lfp}
 
@@ -292,9 +528,7 @@ Dually, the greatest fixed point:
 
 {docstring OrderHom.le_gfp}
 
-Note that `α →o α` is the type of monotone self-maps of `α` (the arrow
-`→o` denotes an `OrderHom`).  The anonymous constructor
-`⟨f, h⟩` builds an element of `α →o α` from a function `f` and a
+The anonymous constructor `⟨f, h⟩` builds an element of `α →o α` from a function `f` and a
 proof `h` that it is monotone.  In the following example, `bot_le`
 says `⊥ ≤ a`, and in `Set X` the bottom element `⊥` is `∅`:
 
@@ -336,20 +570,53 @@ subgroup generated by a set and the set of elements of a subgroup
 ({ref "algebraic-hierarchy-mathlib"}[chapter 2.5]), and many more pairs
 in Mathlib. It has a name.
 
-*Definition* (Galois connection). Let `α` and `β` be preorders. Maps
-`l : α → β` and `u : β → α` form a *Galois connection* if
-`l a ≤ b ↔ a ≤ u b` for all `a : α` and `b : β`. We call `l` the
-*lower adjoint* and `u` the *upper adjoint*.
+*Definition* (Galois connection). Let $`(A, \le)` and $`(B, \le)` be
+preorders. Maps $`l : A \to B` and $`u : B \to A` form a *Galois
+connection*, written $`l \dashv u`, if
+
+$$`l(a) \le b \iff a \le u(b) \qquad \text{for all } a \in A,\, b \in B.`
+
+We call $`l` the *lower adjoint* and $`u` the *upper adjoint*.
+
+*Examples.*
+
+- For $`f : X \to Y`: $`f(S) \subseteq T \iff S \subseteq f^{-1}(T)`,
+  so image $`\dashv` preimage.
+- For $`k \ge 1` on $`\mathbb{N}`:
+  $`n k \le m \iff n \le \lfloor m / k \rfloor`, so multiplication by
+  $`k` $`\dashv` division by $`k` with rounding down.
+- Between $`\mathbb{R}` and $`\mathbb{Z}`:
+  $`\lceil x \rceil \le n \iff x \le n`, so the ceiling $`\dashv` the
+  inclusion $`\mathbb{Z} \hookrightarrow \mathbb{R}`.
+- For a group $`G`, with $`\langle S \rangle` the subgroup generated by
+  $`S \subseteq G`: $`\langle S \rangle \le H \iff S \subseteq H` for
+  every subgroup $`H`. So generating $`\dashv` taking the underlying
+  set.
+
+*In Lean.* `GaloisConnection l u` is a proposition, not a structure;
+`Iff.rfl` unfolds it. In the game this is the rule `gc_def` (world
+*Galois Connections*).
 
 {docstring GaloisConnection}
 
-The definition is a proposition, not a structure. For image and
-preimage it is `Set.image_subset_iff` at every pair of sets:
+```lean
+example {α β : Type*} [Preorder α] [Preorder β]
+    (l : α → β) (u : β → α) : GaloisConnection l u ↔
+      ∀ a b, l a ≤ b ↔ a ≤ u b :=
+  Iff.rfl
+```
+
+For image and preimage the connection is `Set.image_subset_iff` at
+every pair of sets. Truncated subtraction on `ℕ` is a lower adjoint of
+addition (more examples in the table at the end of this section):
 
 ```lean
 example {α β : Type*} (f : α → β) :
     GaloisConnection (Set.image f) (Set.preimage f) :=
   fun _ _ => Set.image_subset_iff
+
+example (k : ℕ) : GaloisConnection (· - k) (· + k) :=
+  fun _ _ => tsub_le_iff_right
 ```
 
 In a proof, the connection moves `f ''` to the other side of `⊆`,
@@ -376,6 +643,27 @@ the table at the end of this section. We write `l ⊣ u` for
 %%%
 number := false
 %%%
+
+:::table +header
+* + Theorem
+  + Statement
+* + 1
+  + `a ≤ u (l a)` and `l (u b) ≤ b`
+* + 2
+  + `l ⊣ u` iff `l`, `u` are monotone and 1 holds
+* + 3
+  + `u b` is the greatest `a` with `l a ≤ b`
+* + 4
+  + `l ∘ u ∘ l = l`; `u ∘ l` is a closure operator
+* + 5
+  + `l` preserves suprema, `u` infima
+* + 6
+  + duality and composition
+* + 7
+  + `l ∘ u = id` iff `u` is injective (Galois insertion)
+* + 8
+  + along a Galois insertion, a complete lattice carries over
+:::
 
 *Theorem 1* (unit and counit). If `l ⊣ u`, then `a ≤ u (l a)` and
 `l (u b) ≤ b`.
@@ -525,11 +813,28 @@ Example of 2: `(g ∘ f) ''` and `(g ∘ f) ⁻¹'`.
 number := false
 %%%
 
-*Definition* (Galois insertion). A Galois connection `l ⊣ u` with
-`l (u b) = b` for all `b` is a *Galois insertion*
-(`GaloisInsertion`). Then `u` embeds `β` into `α` as the *closed*
-elements, those with `u (l a) = a`; for subgroups,
-`closure ↑K = K`.
+*Definition* (Galois insertion). A Galois connection $`l \dashv u`
+between $`A` and $`B` is a *Galois insertion* if
+
+$$`l(u(b)) = b \qquad \text{for all } b \in B.`
+
+Then $`u` is injective (Theorem 7), and $`u` identifies $`B` with the
+*closed* elements of $`A`, those with $`u(l(a)) = a`.
+
+*Examples.*
+
+- Subgroups of $`G` inside $`\mathcal{P}(G)`: $`\langle H \rangle = H`
+  for every subgroup $`H`. The closed sets are the subgroups.
+- For surjective $`f : X \to Y`: $`f(f^{-1}(T)) = T`, so image
+  $`\dashv` preimage is an insertion.
+- $`\lceil n \rceil = n` for $`n \in \mathbb{Z}`, so
+  $`\lceil \cdot \rceil \dashv (\mathbb{Z} \hookrightarrow \mathbb{R})`
+  is an insertion.
+
+*In Lean.* `GaloisInsertion l u` is a structure with the fields `gc`
+and `le_l_u : ∀ b, b ≤ l (u b)`; two further fields, `choice` and
+`choice_eq`, only control definitional unfolding. For subgroups,
+`closure ↑K = K` (`Subgroup.closure_eq`).
 
 *Theorem 7* (insertions). Let `l ⊣ u` between partial orders. Then
 `l (u b) = b` for all `b` iff `u` is injective.
@@ -565,9 +870,8 @@ theorem isLUB_l_sSup {α β : Type*} [CompleteLattice α]
     exact gc.monotone_u (hc hb)
 ```
 
-Mathlib builds the lattices of subalgebras (`Algebra.gi`), of
-σ-algebras (`MeasurableSpace.giGenerateFrom`) and of intermediate
-fields (`IntermediateField.gi`) this way. In each, `l` takes the
+Mathlib builds the lattices of subalgebras (`Algebra.gi`) and of
+intermediate fields (`IntermediateField.gi`) this way. In each, `l` takes the
 generated substructure and `u` the underlying set; `⊓` is the
 intersection and `⊔` the substructure generated by the union.
 Subgroups and submodules have the same Galois insertion
@@ -617,14 +921,6 @@ directly from intersections.
   + `(· / k)` on `ℕ`, `0 < k`
   + `n * k ≤ m ↔ n ≤ m / k`
   + `Nat.le_div_iff_mul_le`
-* + `MeasurableSpace.comap f`
-  + `MeasurableSpace.map f`
-  + both sides say: `f` is measurable
-  + `MeasurableSpace.gc_comap_map`
-* + `MeasurableSpace.generateFrom`
-  + measurable sets
-  + `generateFrom s ≤ m ↔ s ⊆ {t | MeasurableSet t}`
-  + `MeasurableSpace.giGenerateFrom`
 :::
 
 Two rows explain things seen earlier. Truncated subtraction is the
@@ -639,6 +935,10 @@ name, reverses the order: a larger intermediate field has a smaller
 fixing group. Such an *antitone* Galois connection is
 `b ≤ l a ↔ a ≤ u b`. Mathlib has no separate notion for it; it is a
 Galois connection into the order dual `βᵒᵈ`.
+
+In category theory a Galois connection is an adjunction between two
+preorders, and Theorems 1 to 6 are special cases of facts about adjoint
+functors. We do not use categories.
 
 # Summary of key API
 %%%
@@ -656,6 +956,8 @@ Here is a quick reference for the most important order-theoretic lemmas:
   + `a ≤ b → b ≤ c → a ≤ c`
 * + `le_antisymm`
   + `a ≤ b → b ≤ a → a = b`
+* + `le_total`
+  + `a ≤ b ∨ b ≤ a`
 * + `le_sup_left`
   + `a ≤ a ⊔ b`
 * + `le_sup_right`
@@ -667,11 +969,21 @@ Here is a quick reference for the most important order-theoretic lemmas:
 * + `inf_le_right`
   + `a ⊓ b ≤ b`
 * + `le_inf`
-  + `c ≤ a → c ≤ b → c ≤ a ⊓ b`
+  + `a ≤ b → a ≤ c → a ≤ b ⊓ c`
 * + `le_sSup`
   + `a ∈ s → a ≤ sSup s`
 * + `sSup_le`
-  + `(∀ a ∈ s, a ≤ b) → sSup s ≤ b`
+  + `(∀ b ∈ s, b ≤ a) → sSup s ≤ a`
+* + `sInf_le`
+  + `a ∈ s → sInf s ≤ a`
+* + `le_sInf`
+  + `(∀ b ∈ s, a ≤ b) → a ≤ sInf s`
+* + `bot_le`, `le_top`
+  + `⊥ ≤ a`, `a ≤ ⊤`
+* + `OrderHom.lfp_le`
+  + `f a ≤ a → lfp f ≤ a`
+* + `GaloisConnection`
+  + `l a ≤ b ↔ a ≤ u b`
 :::
 
 The `omega` tactic is very useful for goals involving natural number and integer

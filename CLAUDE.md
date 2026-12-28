@@ -3786,3 +3786,18 @@ gleichen Namens im Deck 1-3, mit Con-Leche in der Schlusszeile.
 - Messskript prueft jetzt auch die Breite von Display-Formeln (Breite der
   `.base`-Elemente gegen 960 px; `.katex` selbst ist immer blockbreit).
   Slide-Breite ist 960 px, nicht 1280.
+- **Kapitel 2.4 bis 2.7 nachgezogen** (gleicher Tag): jeder Abschnitt beginnt
+  mit der mathematischen Definition (KaTeX, Beispiele), dann Lean; Reihenfolge
+  wie im Deck. Neu u.a.: 2.4 `lattice-proofs` und die drei Hasse-Diagramme als
+  `:::figure` (CSS in `static/figures.css`, Selektor `hasse_`); 2.5
+  `fields-def`, `zmod-ring`, `ordered-rings`, `subgroup-lattice`,
+  `zmod-six-quotient`, `chinese-remainder` (mit `ideal-sums`, `crt-lean`);
+  2.6 `filter-continuity`, `filter-tendsto-order`; 2.7 `monad-definition`,
+  `reading-monad`, `monad-examples`, `monads-in-lean`, `do-notation`.
+  "None of the four is a `Monad` instance" ist korrigiert (`Option` ist eine).
+- **Maßtheorie raus aus 2.4** (Wunsch des Autors): die Zeilen zu
+  `MeasurableSpace.comap`/`map` und `generateFrom`/`giGenerateFrom` in
+  Kapitel und Deck.
+- Screenshots einer Manual-Seite: `file://` und Anker auf der langen
+  Mathematik-Seite geben leere Bilder; Seite per `python3 -m http.server`
+  ausliefern und vor dem Screenshot alles vor dem Zielabschnitt entfernen.

@@ -98,44 +98,59 @@ example : 3 ∉ Evens := by
 
 # Operations are connectives
 
+::::class "small"
 :::table +colHeaders +rowSeps
 *
   * statement
   * unfolds to
   * typed as
+  * lemma
 *
   * `s ⊆ t`
   * `∀ a, a ∈ s → a ∈ t`
   * `\subseteq`
+  * {name}`Set.subset_def`
 *
   * `a ∈ s ∩ t`
   * `a ∈ s ∧ a ∈ t`
   * `\cap`
+  * {name}`Set.mem_inter_iff`
 *
   * `a ∈ s ∪ t`
   * `a ∈ s ∨ a ∈ t`
   * `\cup`
+  * {name}`Set.mem_union`
 *
   * `a ∈ sᶜ`
   * `¬ a ∈ s`
   * `\compl`
+  * {name}`Set.mem_compl_iff`
 *
   * `a ∈ ∅`
   * `False`
   * `\empty`
+  * {name}`Set.mem_empty_iff_false`
 *
   * `a ∈ Set.univ`
   * `True`
   * `Set.univ`
+  * {name}`Set.mem_univ`
 *
   * `a ∈ { x | p x }`
   * `p a`
   * literal braces
+  * {name}`Set.mem_ofPred_eq`
 :::
+::::
 
 :::class "key"
-The operations are defined pointwise on the predicates. Each line is `Iff.rfl`.
+The operations are defined pointwise on the predicates. Each line holds by `Iff.rfl`; in proofs, unfold with the lemma.
 :::
+
+```live -panel
+example (s t : Set ℕ) (a : ℕ) :
+    a ∈ s ∩ t ↔ a ∈ s ∧ a ∈ t := Set.mem_inter_iff a s t
+```
 
 # Indexed unions and intersections
 
@@ -187,13 +202,9 @@ example (f : ℕ → ℕ) (t : Set ℕ) (x : ℕ) :
     x ∈ f ⁻¹' t ↔ f x ∈ t := Iff.rfl
 ```
 
-A hypothesis `h : y ∈ f '' s` is a triple: `obtain ⟨x, hx, rfl⟩ := h` gives `x`, a proof of `x ∈ s`, and replaces `y` by `f x`. To prove `y ∈ f '' s`, name the point: `⟨x, hx, rfl⟩` or `use x`.
+`h : y ∈ f '' s` is a triple: `obtain ⟨x, hx, rfl⟩ := h`.
 
-A hypothesis `x ∈ f ⁻¹' t` needs no unpacking. The image of the whole type is `Set.range f`.
-
-:::class "key"
-Membership in the image is an `∃`; membership in the preimage is `f x ∈ t`.
-:::
+`h : x ∈ f ⁻¹' t` is the same as `h : f x ∈ t`.
 
 # Image, preimage, inclusion
 
@@ -220,9 +231,9 @@ The preimage commutes with all set operations, by `rfl`. The image commutes with
 
 ```live -panel -stretch
 example (f : ℕ → ℕ) : Function.Injective f ↔
-    ∀ a b, f a = f b → a = b := Iff.rfl
+    ∀ a b, f a = f b → a = b := by rw [Function.Injective]
 example (f : ℕ → ℕ) : Function.Surjective f ↔
-    ∀ b, ∃ a, f a = b := Iff.rfl
+    ∀ b, ∃ a, f a = b := by rw [Function.Surjective]
 example : Function.Injective (fun n : ℕ => n + 1) := by
   intro a b h
   simpa using h
@@ -235,34 +246,19 @@ example : ¬ Function.Surjective (fun n : ℕ => n + 1) := by
 The two points in `Injective` are implicit: `hf h : a = b` for `h : f a = f b`. So `g ∘ f` is injective by `fun _ _ h => hf (hg h)`.
 
 :::class "key"
-Both are definitions with quantifiers; `intro` unfolds them.
+Unfold with `rw [Function.Injective]`, or just `intro`.
 :::
 
-# Bijections and equivalences
+# Bijections
 
 ```live -panel -stretch
 example (f : ℕ → ℕ) : Function.Bijective f ↔
-    Function.Injective f ∧ Function.Surjective f := Iff.rfl
+    Function.Injective f ∧ Function.Surjective f := by
+  rw [Function.Bijective]
 example (f : ℕ → ℕ) :
     Function.Surjective f ↔ Set.range f = Set.univ :=
   Set.range_eq_univ.symm
 ```
-
-`α ≃ β`: a map, its inverse, and proofs that they are inverse. `Equiv.ofBijective` chooses the inverse with `Classical.choice`:
-
-```live +error -panel -stretch
-def idEquiv : ℕ ≃ ℕ :=
-  Equiv.ofBijective id Function.bijective_id
-```
-
-```live -panel -stretch
-noncomputable def idEquiv' : ℕ ≃ ℕ :=
-  Equiv.ofBijective id Function.bijective_id
-```
-
-:::class "key"
-Bijectivity is a property of `f`; the inverse is data.
-:::
 
 # Finite sets
 
@@ -309,8 +305,9 @@ Induction on `n`; `Finset.sum_range_succ` splits off the last term.
 
 # Counting
 
-`Fintype α`: a class whose instance lists all elements of `α`, as the finset `Finset.univ`.
+`Fintype α`: an instance lists all elements of `α` as `Finset.univ`.
 
+::::class "small"
 :::table +colHeaders +rowSeps
 *
   * count
@@ -337,10 +334,16 @@ Induction on `n`; `Finset.sum_range_succ` splits off the last term.
   * `s : Set α`, value in `ℕ∞`
   * `⊤`
 :::
+::::
 
 :::class "key"
 The `0` for an infinite set is a junk value; theorems about `ncard` assume `s.Finite`.
 :::
+
+```live -panel
+example : (Finset.range 5).card = 5 := by simp
+example : Nat.card ℕ = 0 := by simp
+```
 
 # From a set back to a type
 

@@ -42,7 +42,7 @@ open MeasureTheory.Measure (dirac)
 
 Mathematics — chapter 7
 
-A *monad* describes generalized elements: a set of possible values, a value that may be missing, a random value.
+A monad describes generalized elements: a set of possible values, a value that may be missing, a random value.
 
 :::class "key"
 Distributions on a countable set form a monad. Bernoulli and binomial distributions are short programs in it.
@@ -50,31 +50,49 @@ Distributions on a countable set form a monad. Bernoulli and binomial distributi
 
 # Monads
 
-A *monad* $`T` on sets consists of
+*Definition* (monad). A _monad_ $`T` on sets consists of
 
 - for every set $`X` a set $`TX`,
-- for every set $`X` a map $`\eta_X : X \to TX`, the *unit*,
-- for every map $`f : X \to TY` a map $`f^* : TX \to TY`, the *extension* (or *bind*),
+- for every set $`X` a map $`\eta_X : X \to TX`, the _unit_,
+- for every map $`f : X \to TY` a map $`f^* : TX \to TY`, the _extension_ (or _bind_),
 
-such that for all $`f : X \to TY` and $`g : Y \to TZ`
+with the _left unit_, _right unit_ and _associativity_ laws: for all $`f : X \to TY`, $`g : Y \to TZ`,
 
 $$`f^* \circ \eta_X = f, \qquad \eta_X^* = \mathrm{id}_{TX}, \qquad g^* \circ f^* = (g^* \circ f)^*.`
 
-The three laws are the *left unit*, *right unit* and *associativity* laws.
+*Remark.* In Lean, {name}`Monad` has `pure` for $`\eta`, `bind t f` for $`f^*(t)`. {name}`LawfulMonad` has the left unit `pure_bind` and `bind_assoc`; the right unit `bind_pure` follows from `bind_pure_comp` and `id_map`.
 
 # Reading a monad
 
-An element $`t \in TX` is a *generalized element* of $`X`. The unit $`\eta_X(x)` is the plain element $`x`. For $`f : X \to TY`, $`f^*(t)` applies $`f` to each possible value of $`t` and collects the results.
+*Remark.* An element $`t \in TX` is read as a _generalized element_ of $`X`: $`\eta_X(x)` is the plain element $`x`, and for $`f : X \to TY`, $`f^*(t)` applies $`f` to each possible value of $`t` and collects the results.
 
-A map $`f : X \to Y` gives $`Tf = (\eta_Y \circ f)^* : TX \to TY`, and $`\mu_X = (\mathrm{id}_{TX})^* : TTX \to TX` flattens. From the laws:
+*Definition* (map). For $`f : X \to Y` let $`Tf = (\eta_Y \circ f)^* : TX \to TY`.
 
-$$`T\mathrm{id}_X = \mathrm{id}_{TX}, \qquad T(g \circ f) = Tg \circ Tf, \qquad f^* = \mu_Y \circ Tf.`
+*Remark.* This is Lean's default `map f t = t >>= pure ∘ f`; the field `bind_pure_comp` of {name}`LawfulMonad` requires it.
+
+*Definition* (flattening). Let $`\mu_X = (\mathrm{id}_{TX})^* : TTX \to TX`.
+
+*Lemma.* For all $`f : X \to Y`, $`g : Y \to Z` and $`h : X \to TY`:
+
+$$`T\mathrm{id}_X = \mathrm{id}_{TX}, \qquad T(g \circ f) = Tg \circ Tf, \qquad h^* = \mu_Y \circ Th.`
+
+# Kleisli composition
+
+*Definition* (Kleisli composition). For $`f : X \to TY` and $`g : Y \to TZ` let $`g \bullet f = g^* \circ f : X \to TZ`.
+
+*Lemma.* For all $`f : X \to TY`, $`g : Y \to TZ` and $`h : Z \to TW`:
+
+$$`(h \bullet g) \bullet f = h \bullet (g \bullet f), \qquad \eta_Y \bullet f = f, \qquad f \bullet \eta_X = f.`
+
+*Proof.* Associativity, right unit and left unit law, in this order.
 
 :::class "key"
-Maps $`X \to TY` compose by $`g \bullet f = g^* \circ f`; the laws say this composition is associative with unit $`\eta`.
+Maps $`X \to TY` compose like maps, with $`\eta` as identity.
 :::
 
 # Examples of monads
+
+*Examples.*
 
 ::::class "small"
 :::table +colHeaders +rowSeps
@@ -117,7 +135,7 @@ Maps $`X \to TY` compose by $`g \bullet f = g^* \circ f`; the laws say this comp
 :::
 ::::
 
-For subsets, $`Tf(A) = \bigcup_{x \in A} \{f(x)\} = f(A)` is the image.
+*Remark.* For subsets, $`Tf(A) = \bigcup_{x \in A} \{f(x)\} = f(A)` is the image.
 
 # Monads in Lean
 
@@ -251,13 +269,23 @@ example (f : ℕ → ℕ) (F G : Filter ℕ) :
 
 # Distributions on a countable set
 
-Let $`\Omega` be countable. A *probability mass function* is a map $`p : \Omega \to [0, 1]` with $`\sum_{\omega \in \Omega} p(\omega) = 1`. It gives a probability measure on all subsets of $`\Omega`:
+*Definition* (probability mass function). A _probability mass function_ on a set $`\Omega` is a map $`p : \Omega \to [0, \infty]` with $`\sum_{\omega \in \Omega} p(\omega) = 1`.
+
+*Remark.* Then $`p(\omega) \le 1` for all $`\omega`, and $`\{\omega : p(\omega) > 0\}` is countable. The textbook form takes $`\Omega` countable and $`p : \Omega \to [0, 1]`.
+
+*Examples.* A fair die, $`p(\omega) = 1/6` on $`\{1, \dots, 6\}`; the geometric distribution, $`p(n) = 2^{-(n+1)}` on $`\mathbb N`.
+
+# Mass functions and measures
+
+*Proposition.* A probability mass function $`p` on $`\Omega` defines a probability measure on $`\mathcal P(\Omega)` by
 
 $$`P(A) = \sum_{\omega \in A} p(\omega), \qquad A \subseteq \Omega.`
 
-Conversely $`p(\omega) = P(\{\omega\})`. The σ-algebra is the power set, and σ-additivity is the rearrangement of a series with nonnegative terms.
+If $`\Omega` is countable, every probability measure $`P` on $`\mathcal P(\Omega)` arises in this way, from $`p(\omega) = P(\{\omega\})`.
 
-Examples: a fair die, $`p(\omega) = 1/6` on $`\{1, \dots, 6\}`; the geometric distribution, $`p(n) = 2^{-(n+1)}` on $`\mathbb N`.
+*Proof idea.* σ-additivity: rearrange a series with nonnegative terms.
+
+*Remark.* $`P = \sum_{\omega} p(\omega)\, \delta_\omega`, the _discrete measure_; in Lean see {name}`Measure.sum_smul_dirac`.
 
 # The discrete σ-algebra
 
@@ -311,15 +339,27 @@ Every measure is the sum of its point masses; an integral is a sum.
 
 # Point masses and image measures
 
-The *Dirac measure* at $`a \in \Omega` is the sure outcome $`a`:
+*Definition* (Dirac measure). The _Dirac measure_ at $`a \in \Omega` is
 
-$$`\delta_a(A) = 1 \text{ if } a \in A, \qquad \delta_a(A) = 0 \text{ otherwise}.`
+$$`\delta_a(A) = 1 \text{ if } a \in A, \qquad \delta_a(A) = 0 \text{ if } a \notin A, \qquad A \subseteq \Omega.`
 
-For $`f : \Omega \to \Omega'` the *image measure* of $`P` is
+*Remark.* $`\delta_a` is the sure outcome $`a`; mass function $`\omega \mapsto 1` if $`\omega = a`, $`0` otherwise.
 
-$$`(P \circ f^{-1})(B) = P(f^{-1}(B)), \qquad (P \circ f^{-1})(\{b\}) = \sum_{f(\omega) = b} P(\{\omega\}).`
+*Definition* (image measure). For a distribution $`P` on $`\Omega` and $`f : \Omega \to \Omega'` the _image measure_ is
 
-If $`\omega` is drawn from $`P`, then $`f(\omega)` has distribution $`P \circ f^{-1}`. Example: two fair dice, $`f(i, j) = i + j`; the image measure gives $`7` the mass $`6/36`.
+$$`(P \circ f^{-1})(B) = P(f^{-1}(B)), \qquad B \subseteq \Omega'.`
+
+*Remark.* If $`\omega` is drawn from $`P`, $`f(\omega)` has distribution $`P \circ f^{-1}`.
+
+# Image measures on a countable set
+
+*Lemma.* Let $`\Omega` be countable, $`P` a distribution on $`\Omega` and $`f : \Omega \to \Omega'`. Then for all $`b \in \Omega'`
+
+$$`(P \circ f^{-1})(\{b\}) = \sum_{\omega \in \Omega : f(\omega) = b} P(\{\omega\}).`
+
+*Proof.* $`f^{-1}(\{b\})` is the disjoint union of the $`\{\omega\}` with $`f(\omega) = b`, and $`P` is σ-additive.
+
+*Example.* Two fair dice, $`\Omega = \{1, \dots, 6\}^2`, $`f(i, j) = i + j`. The image measure gives $`7` the mass $`6/36`.
 
 # `dirac`: a sure outcome
 
@@ -365,21 +405,41 @@ example (P : Measure ℕ) (f g : ℕ → ℕ) :
 
 `Measure.map_apply` and `Measure.map_map` ask for measurable functions and sets; on a countable type both hold by `.of_discrete` and `measurableSet_singleton`.
 
+*Remark.* Mathlib's {name}`Measure.map`, written `P.map f`, is defined for every $`f`. For measurable $`f` it agrees with $`P \circ f^{-1}` on measurable sets; otherwise it can be a junk value. On a countable set with all subsets measurable, every $`f` is measurable.
+
+# Markov kernels
+
+*Definition* (Markov kernel). A _Markov kernel_ $`\kappa` from $`\Omega` to $`\Omega'` is a measurable map that assigns to each $`a \in \Omega` a distribution $`\kappa(a)` on $`\Omega'`.
+
+*Remark.* In Mathlib this is a {name}`ProbabilityTheory.Kernel` (a measurable map `Ω → Measure Ω'`) with {name}`ProbabilityTheory.IsMarkovKernel` (every `κ a` is a probability measure). On a countable $`\Omega` with all subsets measurable, every map is measurable; the Lean slides below use a plain `κ : α → Measure β`.
+
+*Example.* Pick one of two coins with probability $`1/2` each; coin $`i` shows heads with probability $`p_i`. The kernel $`\kappa(i) = p_i\, \delta_{\mathrm{heads}} + (1 - p_i)\, \delta_{\mathrm{tails}}` gives the result of a throw with coin $`i`.
+
 # Two-stage experiments
 
-A *Markov kernel* $`\kappa` from $`\Omega` to $`\Omega'` gives a distribution $`\kappa(a)` on $`\Omega'` for each $`a \in \Omega`. Draw $`a` from $`P`, then $`b` from $`\kappa(a)`. The distribution of $`b` is
+*Definition* (bind). Let $`\Omega` be countable, $`P` a distribution on $`\Omega` and $`\kappa` a Markov kernel from $`\Omega` to $`\Omega'`. The _bind_ $`\kappa^*(P)` is the distribution on $`\Omega'` with mass function
 
-$$`\kappa^*(P)(\{b\}) = \sum_{a \in \Omega} P(\{a\})\, \kappa(a)(\{b\}),`
+$$`\kappa^*(P)(\{b\}) = \sum_{a \in \Omega} P(\{a\})\, \kappa(a)(\{b\}), \qquad b \in \Omega'.`
 
-a mixture of the $`\kappa(a)` with weights $`P(\{a\})`. Example: pick one of two coins with probability $`1/2` each; coin $`i` shows heads with probability $`p_i`. Heads has probability $`(p_1 + p_2)/2`.
+*Remark.* Draw $`a` from $`P`, then $`b` from $`\kappa(a)`; $`\kappa^*(P)` is the distribution of $`b`, a mixture of the $`\kappa(a)` with weights $`P(\{a\})`. Mathlib's {name}`Measure.bind` is defined for all measures, as $`\kappa^*(P)(B) = \int \kappa(a)(B)\, P(da)`; on a countable set the integral is the sum above.
 
-:::class "key"
-With $`\eta = \delta` and this extension, distributions form a monad. The left unit law $`\kappa^*(\delta_a) = \kappa(a)`: the sum has one term.
-:::
+*Example.* For the two coins, heads has probability $`\tfrac12 p_1 + \tfrac12 p_2`.
+
+# Distributions form a monad
+
+*Proposition.* With $`\eta(a) = \delta_a` and the extension $`\kappa^*`, distributions on countable sets form a monad.
+
+*Proof idea.* Each law is an identity between sums.
+
+- Left unit, $`\kappa^*(\delta_a) = \kappa(a)`: the sum has one term.
+- Right unit, $`\delta^*(P) = P`: $`\sum_a P(\{a\})\, \delta_a(\{b\}) = P(\{b\})`.
+- Associativity: two nested sums with nonnegative terms may be interchanged.
+
+*Remark.* In Mathlib: {name}`Measure.dirac_bind`, {name}`Measure.bind_dirac`, {name}`Measure.bind_bind` (with measurability hypotheses, automatic on a countable type). The map is `P.bind (fun a => dirac (f a)) = P.map f` ({name}`Measure.bind_dirac_eq_map`), that is $`Tf = (\eta \circ f)^*`.
 
 # `bind`: an experiment in two steps
 
-Draw `a` from `P`, then from `κ a`; `κ : α → Measure β` is a *Markov kernel*. The mass at `b` sums over the first step:
+Draw `a` from `P`, then from `κ a`; `κ : α → Measure β` is a Markov kernel. The mass at `b` sums over the first step:
 
 ```live -panel -stretch
 theorem bind_singleton {α β : Type*}
@@ -573,11 +633,29 @@ The monad laws say how blocks are rewritten.
 
 # Bernoulli and binomial distributions
 
-For $`p \in [0, 1]` the *Bernoulli distribution* on $`\{0, 1\}` is $`\mathrm{Ber}(p) = p\, \delta_1 + (1 - p)\, \delta_0`. The *binomial distribution* counts the successes in $`n` independent trials:
+*Definition* (Bernoulli distribution). For points $`x, y` and $`p \in [0, 1]` the _Bernoulli distribution_ is $`\mathrm{Ber}(x, y, p) = p\, \delta_x + (1 - p)\, \delta_y`.
 
-$$`\mathrm{Bin}(n, p)(\{k\}) = \binom{n}{k} p^k (1 - p)^{n - k}, \qquad k = 0, \dots, n.`
+*Notation.* $`\mathrm{Ber}(p) = \mathrm{Ber}(1, 0, p)` on $`\{0, 1\}`.
 
-It is a two-stage experiment: $`\mathrm{Bin}(0, p) = \delta_0`, and $`\mathrm{Bin}(n + 1, p)` is the distribution of $`X + Y` with $`X \sim \mathrm{Ber}(p)` and $`Y \sim \mathrm{Bin}(n, p)` independent.
+*Definition* (binomial distribution). For $`n \in \mathbb N` and $`p \in [0, 1]`, let $`U` be a random subset of $`\{0, \dots, n - 1\}` that contains each element independently with probability $`p`. The _binomial distribution_ $`\mathrm{Bin}(n, p)` is the distribution of $`|U|`.
+
+# Binomial probabilities
+
+*Theorem* (binomial formula). For all $`n \in \mathbb N`, $`p \in [0, 1]` and $`k \in \{0, \dots, n\}`
+
+$$`\mathrm{Bin}(n, p)(\{k\}) = \binom{n}{k} p^k (1 - p)^{n - k}.`
+
+*Remark.* Mathlib: {name}`ProbabilityTheory.bernoulliMeasure`, {name}`ProbabilityTheory.binomial` (the image of {name}`ProbabilityTheory.setBernoulli` under the cardinality), {name}`ProbabilityTheory.binomial_singleton`. The textbook defines $`\mathrm{Bin}(n, p)` by the formula.
+
+# Binomial as a two-stage experiment
+
+*Proposition.* For $`p \in [0, 1]`: $`\mathrm{Bin}(0, p) = \delta_0`, and for all $`n \in \mathbb N`, $`\mathrm{Bin}(n + 1, p)` is the distribution of $`X + Y` with $`X \sim \mathrm{Ber}(p)` and $`Y \sim \mathrm{Bin}(n, p)` independent:
+
+$$`\begin{gathered} \mathrm{Bin}(n + 1, p) = \kappa^*(\mathrm{Ber}(p)), \\ \kappa(x) = \mathrm{Bin}(n, p) \circ (y \mapsto x + y)^{-1}. \end{gathered}`
+
+*Proof idea.* Compare the masses at $`k`; this is Pascal's rule $`\binom{n+1}{k} = \binom{n}{k-1} + \binom{n}{k}`.
+
+*Remark.* The Probability Game, and the next slides, define $`\mathrm{Bin}(n, p)` by this recursion.
 
 # Bernoulli
 
@@ -620,12 +698,14 @@ example (p : ℝ≥0∞) :
 
 The recursion is structural, so the defining equations hold by `rfl`.
 
+*Theorem* (binomial formula, for the program `binomial`). For all `p`, `k` and `m`:
+
 ```
 binomial p (k + m) {k}
   = p ^ k * (1 - p) ^ m * (k + m).choose k
 ```
 
-This is a theorem about the program `binomial`, proved by induction with the monad laws.
+*Proof idea.* Induction, with the monad laws.
 
 :::class "key"
 It is the goal of the world *Binomial* of the Probability Game. The game builds the hypergeometric distribution in the same way, as draws without replacement.
@@ -633,7 +713,7 @@ It is the goal of the world *Binomial* of the Probability Game. The game builds 
 
 # Beyond countable types
 
-On `ℝ` the σ-algebra is the Borel σ-algebra, not every function is measurable, and the hypotheses of the monad laws stay.
+*Remark.* On `ℝ` the σ-algebra is the Borel σ-algebra, not every function is measurable, and the hypotheses of the monad laws stay.
 
 A measurable family `κ` is a `ProbabilityTheory.Kernel`; Mathlib's probability theory (`Mathlib/Probability`) is written with measures and kernels.
 

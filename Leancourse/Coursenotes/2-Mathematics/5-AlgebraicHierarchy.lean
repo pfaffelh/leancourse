@@ -131,18 +131,20 @@ Naming hints.
 tag := "operations-to-monoids"
 %%%
 
-A *monoid* is a set $`M` with an operation $`\cdot` and an element
-$`e \in M` such that for all $`a, b, c \in M`
+*Definition* (monoid). A _monoid_ is a set $`M` with an operation
+$`\cdot` and an element $`e \in M` such that
 
-$$`(a \cdot b) \cdot c = a \cdot (b \cdot c), \qquad e \cdot a = a = a \cdot e.`
+$$`\forall a, b, c \in M:\quad (a \cdot b) \cdot c = a \cdot (b \cdot c), \qquad e \cdot a = a = a \cdot e.`
 
-It is *commutative* if $`a \cdot b = b \cdot a` for all $`a, b`.
-Examples: $`(\mathbb N, +, 0)`, $`(\mathbb Z, \cdot, 1)`, and the maps
-$`X \to X` under composition, with $`\mathrm{id}_X` as neutral
+*Definition* (commutative monoid). A monoid $`M` is _commutative_ if
+$`\forall a, b \in M:\; a \cdot b = b \cdot a`.
+
+*Examples.* $`(\mathbb N, +, 0)`, $`(\mathbb Z, \cdot, 1)`, and the
+maps $`X \to X` under composition, with $`\mathrm{id}_X` as neutral
 element. The last one is not commutative as soon as $`X` has two
 elements.
 
-At the bottom of Mathlib's hierarchy sit the basic operation typeclasses:
+*In Lean.* At the bottom of Mathlib's hierarchy sit the basic operation typeclasses:
 - `Mul α` provides a multiplication `*` on `α`.
 - `Add α` provides an addition `+` on `α`.
 - `One α` provides a distinguished element `1 : α`.
@@ -172,25 +174,39 @@ example (a : ℕ) : a + 0 = a :=
 tag := "groups"
 %%%
 
-A *group* is a set $`G` with an operation $`\cdot`, an element $`e` and
-a map $`a \mapsto a^{-1}` such that for all $`a, b, c \in G`
+*Definition* (group). A _group_ is a set $`G` with an operation
+$`\cdot`, an element $`e \in G` and a map $`a \mapsto a^{-1}` such that
 
-$$`(a b) c = a (b c), \qquad e a = a, \qquad a^{-1} a = e.`
+$$`\forall a, b, c \in G:\quad (a b) c = a (b c), \qquad e a = a, \qquad a e = a, \qquad a^{-1} a = e.`
 
-Only the left-hand versions are required. The right-hand versions
-$`a e = a` and $`a a^{-1} = e` follow from these three axioms; the
-game's world *Group Axioms* proves them from exactly these three
-rules. $`G` is *abelian* if $`ab = ba` for all $`a, b`.
+*Remark.* So a group is a monoid with a map $`a \mapsto a^{-1}` satisfying
+$`a^{-1} a = e`.
 
-Examples:
+*Lemma.* $`\forall a \in G:\; a a^{-1} = e`. Only the left inverse is
+an axiom.
+
+*Remark.* The axiom $`a e = a` follows from the other three. The
+game's world *Group Axioms* works with these three only and proves
+$`a e = a` and $`a a^{-1} = e` from them.
+
+*Definition* (abelian group). A group $`G` is _abelian_ if
+$`\forall a, b \in G:\; ab = ba`.
+
+*Definition* (unit). An element $`u` of a monoid $`M` is a _unit_ if
+$`\exists\, v \in M:\; u v = e \wedge v u = e`. The units form the set
+$`M^\times`.
+
+*Lemma.* $`M^\times` is a group under the multiplication of $`M`.
+
+*Examples.*
 - $`(\mathbb Z, +, 0)`, abelian.
-- The units $`R^\times` of a ring $`R`, that is, the elements with a
-  multiplicative inverse. For a field, $`K^\times = K \setminus \{0\}`,
+- The units $`R^\times` of a ring $`R` (units of the monoid
+  $`(R, \cdot, 1)`). For a field, $`K^\times = K \setminus \{0\}`,
   e.g. $`\mathbb Q^\times = \mathbb Q \setminus \{0\}`.
 - The permutations $`S_n` of $`\{1, \dots, n\}` under composition. For
   $`n \ge 3` it is not abelian.
 
-In Mathlib:
+*In Lean.*
 - `Group α` : multiplicative group (inverse written `a⁻¹`, typed `\inv` or `\-1`).
 - `AddGroup α` : additive group (inverse written `-a`).
 - `CommGroup α`, `AddCommGroup α` : commutative (abelian) versions.
@@ -203,7 +219,8 @@ works with a class `WeakGroup` that drops `mul_one` as well, so that
 its fields are exactly the three axioms above.
 
 The units of a monoid `M` form the type `Mˣ` (`Units M`). An element of
-`Mˣ` is an element of `M` together with its inverse, and the coercion
+`Mˣ` is a structure: an element `val` of `M`, an element `inv`, and the
+proofs `val * inv = 1` and `inv * val = 1`. The coercion
 `Mˣ → M` forgets the inverse. The permutations of a type `α` form the
 group `Equiv.Perm α`, with composition as multiplication:
 
@@ -253,28 +270,38 @@ the `add_` versions.
 tag := "rings-and-fields"
 %%%
 
-A *ring* is a set $`R` with $`+`, $`\cdot`, $`0`, $`1` such that
-$`(R, +, 0)` is an abelian group, $`(R, \cdot, 1)` is a monoid, and the
-distributive laws hold:
+*Definition* (ring). A _ring_ is a set $`R` with $`+`, $`\cdot`,
+$`0`, $`1` and a map $`a \mapsto -a` such that $`(R, +, 0)` is an
+abelian group, $`(R, \cdot, 1)` is a monoid, and
 
-$$`a (b + c) = ab + ac, \qquad (a + b) c = ac + bc.`
+$$`\begin{gathered} \forall a, b, c \in R:\quad a (b + c) = ab + ac, \qquad (a + b) c = ac + bc, \\ 0 \cdot a = 0 = a \cdot 0. \end{gathered}`
 
-It is *commutative* if $`ab = ba` for all $`a, b`. Examples:
-$`\mathbb Z`, $`\mathbb Z/n\mathbb Z`, the polynomials $`\mathbb R[x]`.
-The $`2 \times 2` matrices over $`\mathbb Z` form a ring that is not
-commutative. The rules $`0 \cdot a = 0` and $`(-a) b = -(ab)` are not
-axioms; they follow from them.
+*Definition* (commutative ring). A ring $`R` is _commutative_ if
+$`\forall a, b \in R:\; ab = ba`.
 
-In Mathlib:
+*Examples.* $`\mathbb Z`, $`\mathbb Z/n\mathbb Z`, the polynomials
+$`\mathbb R[x]`. The $`2 \times 2` matrices over $`\mathbb Z` form a
+ring that is not commutative.
+
+*Remark.* Textbooks omit $`0 \cdot a = 0 = a \cdot 0`: in a ring it
+follows from the other axioms. Mathlib keeps it as an axiom
+(`zero_mul`, `mul_zero`) because `Ring` extends `Semiring`, where there
+is no $`-a` and it does not follow.
+
+*Lemma.* $`\forall a, b \in R:\; (-a)\, b = -(ab) \;\wedge\; a\, (-b) = -(ab)`
+(`neg_mul`, `mul_neg`).
+
+*In Lean.*
 - `Ring α` : a (unital) ring.
 - `CommRing α` : a commutative ring.
 
 The axioms of `Ring` are the lemmas `add_assoc`, `add_comm`,
 `zero_add`, `neg_add_cancel`, `mul_assoc`, `one_mul`, `mul_one`,
-`mul_add` and `add_mul`; these are also the rules of the game's world
-*Rings*. Everything else, `mul_zero` or `neg_mul` for instance, is a
-lemma. The tactic `ring` proves identities that hold in all commutative
-(semi)rings.
+`mul_add`, `add_mul`, `zero_mul` and `mul_zero` (among a few more
+fields, such as `add_zero`). The game's world *Rings* takes the first
+nine as rules and proves `zero_mul` and `mul_zero` from them.
+`neg_mul`, for instance, is a lemma. The tactic `ring` proves
+identities that hold in all commutative (semi)rings.
 
 ```lean
 #check (inferInstance : CommRing ℤ)
@@ -300,18 +327,28 @@ tag := "fields-def"
 number := false
 %%%
 
-A *field* is a commutative ring $`K` with $`0 \ne 1` in which every
-nonzero element is invertible: for every $`a \ne 0` there is
-$`a^{-1} \in K` with $`a a^{-1} = 1`. Examples: $`\mathbb Q`,
-$`\mathbb R`, $`\mathbb C`, and $`\mathbb Z/p\mathbb Z` for a prime
-$`p`. A field has no zero divisors: $`ab = 0` implies $`a = 0` or
-$`b = 0`. So $`\mathbb Z/4\mathbb Z` is no field, since $`2 \cdot 2 = 0`
-there.
+*Definition* (field). A _field_ is a commutative ring $`K` with
+$`\exists\, x, y \in K:\; x \ne y` and a map $`a \mapsto a^{-1}` such
+that
 
-In Mathlib, `Field α` is a field in this sense. Here `⁻¹` is a total
-function, and by convention `0⁻¹ = 0`
-({ref "junk-values"}[junk values] in chapter 2.1). Division is
-multiplication by the inverse.
+$$`\forall a \in K:\quad a \ne 0 \;\Rightarrow\; a\, a^{-1} = 1, \qquad 0^{-1} = 0.`
+
+*Remark.* Textbooks ask for $`0 \ne 1` (equivalent to
+$`\exists\, x \ne y`) and an inverse for each $`a \ne 0`;
+$`0^{-1} = 0` is a convention that makes $`a \mapsto a^{-1}` total
+({ref "junk-values"}[junk values] in chapter 2.1).
+
+*Lemma.* A field has no zero divisors:
+$`\forall a, b \in K:\; ab = 0 \Rightarrow a = 0 \vee b = 0`.
+
+*Examples.* $`\mathbb Q`, $`\mathbb R`, $`\mathbb C`, and
+$`\mathbb Z/p\mathbb Z` for a prime $`p`.
+
+*Non-example.* $`\mathbb Z/4\mathbb Z`, since $`2 \cdot 2 = 0` there.
+
+*In Lean.* `Field α` is a field in this sense: its fields include
+`mul_inv_cancel` (for `a ≠ 0`), `inv_zero` and `exists_pair_ne`
+(from `Nontrivial`). Division is multiplication by the inverse.
 
 ```lean
 -- ℝ is a field, hence also a commutative ring
@@ -337,7 +374,10 @@ tag := "zmod-ring"
 number := false
 %%%
 
-`ZMod n`, the type ℤ/nℤ from {ref "pi-types"}[Dependent functions] in chapter 1.2, is a commutative ring for every `n`. So `CommRing (ZMod n)` is again a type that depends on `n`, and the instance is a function of `n`. A field it is only when `n` is prime. The field instance takes this fact as an instance argument `[Fact p.Prime]` ({ref "fact"}[Propositions as instances: `Fact`] in chapter 1.6), because instance search cannot prove primality on its own:
+*Proposition.* $`\mathbb Z/n\mathbb Z` is a field if and only if $`n`
+is prime.
+
+*In Lean.* `ZMod n`, the type ℤ/nℤ from {ref "pi-types"}[Dependent functions] in chapter 1.2, is a commutative ring for every `n`. So `CommRing (ZMod n)` is again a type that depends on `n`, and the instance is a function of `n`. The field instance takes this fact as an instance argument `[Fact p.Prime]` ({ref "fact"}[Propositions as instances: `Fact`] in chapter 1.6), because instance search cannot prove primality on its own:
 
 ```lean
 example (n : ℕ) : CommRing (ZMod n) := inferInstance
@@ -356,12 +396,25 @@ tag := "ordered-rings"
 number := false
 %%%
 
-Ordered variants are mixins. A *mixin* is a `Prop`-valued class that
-adds laws relating classes already present. The order comes from its
-own class, and the mixin says that it is compatible with the ring
-operations. `IsStrictOrderedRing α` contains `a ≤ b → a + c ≤ b + c`,
-`0 ≤ 1`, `0 ≠ 1` and `0 < c → a < b → c * a < c * b`; *strict* refers
-to the last law, with `<`.
+*Definition* (strictly ordered ring). A ring $`R` with a partial
+order $`\le` is _strictly ordered_ if $`0 \le 1`,
+$`\exists\, x, y \in R:\; x \ne y`, and
+
+$$`\begin{gathered} \forall a, b, c \in R:\quad a \le b \Rightarrow a + c \le b + c, \qquad a + b \le a + c \Rightarrow b \le c, \\ 0 < c \wedge a < b \;\Rightarrow\; c a < c b \;\wedge\; a c < b c. \end{gathered}`
+
+*Remark.* _Strict_ refers to the last law, with $`<`.
+
+*Definition* (ordered ring). A ring $`R` with a partial order $`\le`
+is _ordered_ if $`0 \le 1` and
+
+$$`\forall a, b, c \in R:\quad a \le b \Rightarrow a + c \le b + c, \qquad 0 \le c \wedge a \le b \;\Rightarrow\; c a \le c b \;\wedge\; a c \le b c.`
+
+*In Lean.* Ordered variants are mixins. A _mixin_ is a `Prop`-valued
+class that adds laws relating classes already present. The order comes
+from its own class, and the mixin says that it is compatible with the
+ring operations. `IsStrictOrderedRing α` has the conditions above as
+fields (`add_le_add_left`, `le_of_add_le_add_left`, `zero_le_one`,
+`exists_pair_ne`, `mul_lt_mul_of_pos_left`, `mul_lt_mul_of_pos_right`).
 - `[Ring α] [PartialOrder α] [IsOrderedRing α]` : an ordered ring.
 - `[Field α] [LinearOrder α] [IsStrictOrderedRing α]` : a linearly
   ordered field (like `ℝ` or `ℚ`).
@@ -382,22 +435,40 @@ ordered ring, and instance search combines them.
 tag := "morphisms"
 %%%
 
-A *group homomorphism* is a map $`f : G \to H` between groups with
+*Definition* (monoid homomorphism). A map $`f : M \to N` between
+monoids is a _monoid homomorphism_ if
 
-$$`f(ab) = f(a) f(b) \qquad \text{for all } a, b \in G.`
+$$`f(e) = e, \qquad \forall a, b \in M:\; f(ab) = f(a)\, f(b).`
 
-Then $`f(e) = e` and $`f(a^{-1}) = f(a)^{-1}` follow: from
-$`f(e) = f(e e) = f(e) f(e)` cancel $`f(e)`, and from
-$`f(a^{-1}) f(a) = f(a^{-1} a) = f(e) = e` the inverse is unique. A
-*monoid homomorphism* must preserve $`e` explicitly, since cancelling
-is not available. A *ring homomorphism* preserves $`+`, $`\cdot` and
-$`1`. The *kernel* of a group homomorphism $`f` is
+*Definition* (group homomorphism). A _group homomorphism_ is a monoid
+homomorphism between groups.
+
+*Lemma.* Let $`f : G \to H` be a map between groups with
+$`\forall a, b \in G:\; f(ab) = f(a) f(b)`. Then $`f(e) = e` and
+$`\forall a \in G:\; f(a^{-1}) = f(a)^{-1}`.
+
+*Proof.* From $`f(e) = f(e e) = f(e) f(e)` cancel $`f(e)`. From
+$`f(a^{-1}) f(a) = f(a^{-1} a) = f(e) = e` and uniqueness of inverses,
+$`f(a^{-1}) = f(a)^{-1}`.
+
+*Remark.* So between groups $`f(e) = e` is redundant, and textbooks
+define a group homomorphism by $`f(ab) = f(a) f(b)` alone. Between
+monoids it is not redundant, since cancelling is not available.
+
+*Definition* (ring homomorphism). A map $`f : R \to S` between rings
+is a _ring homomorphism_ if $`f(0) = 0`, $`f(1) = 1` and
+
+$$`\forall a, b \in R:\quad f(a + b) = f(a) + f(b), \qquad f(ab) = f(a)\, f(b).`
+
+*Definition* (kernel). The _kernel_ of a group homomorphism
+$`f : G \to H` is
 
 $$`\ker f = \{a \in G : f(a) = e\},`
 
-and for a ring homomorphism $`\ker f = \{a \in R : f(a) = 0\}`.
+and for a ring homomorphism $`f : R \to S` it is
+$`\ker f = \{a \in R : f(a) = 0\}`.
 
-Examples:
+*Examples.*
 - $`\exp : (\mathbb R, +) \to (\mathbb R_{>0}, \cdot)`, since
   $`e^{a+b} = e^a e^b`.
 - The sign $`S_n \to \{\pm 1\}` of a permutation; its kernel is the
@@ -405,16 +476,18 @@ Examples:
 - The reduction $`\mathbb Z \to \mathbb Z/n\mathbb Z`, a ring
   homomorphism with kernel $`n\mathbb Z`.
 
-Mathlib uses bundled morphisms: structures carrying both the function
+*In Lean.* Mathlib uses bundled morphisms: structures carrying both the function
 and the proofs of preservation, applied as functions through `DFunLike`
 ({ref "coercions-hierarchies"}[chapter 1.7]).
 
 - `MonoidHom` (notation `→*`) : maps preserving `*` and `1`.
 - `AddMonoidHom` (notation `→+`) : maps preserving `+` and `0`.
-- `RingHom` (notation `→+*`) : maps preserving both `+`, `*`, `0`, `1`.
+- `RingHom` (notation `→+*`) : maps preserving `+`, `*`, `0`, `1`.
 
-A group homomorphism in Mathlib is a `MonoidHom` between groups. The
-lemmas `map_mul`, `map_one`, `map_inv`, `map_add`, `map_zero` hold for
+A `MonoidHom` has the fields `map_one'` and `map_mul'`, a `RingHom`
+moreover `map_zero'` and `map_add'`. A group homomorphism in Mathlib is
+a `MonoidHom` between groups, as in the definition above; `map_inv` is
+a lemma. The lemmas `map_mul`, `map_one`, `map_inv`, `map_add`, `map_zero` hold for
 every bundled morphism type (classes `MulHomClass`,
 `MonoidHomClass`, `AddMonoidHomClass`), so the same name works for
 `→*`, `→+` and `→+*`:
@@ -464,21 +537,35 @@ in the next two sections.
 tag := "substructures"
 %%%
 
-A *subgroup* of a group $`G` is a subset $`H \subseteq G` with
+*Definition* (subgroup). A subset $`H \subseteq G` of a group $`G` is
+a _subgroup_ if
 
-$$`e \in H, \qquad a, b \in H \Rightarrow ab \in H, \qquad a \in H \Rightarrow a^{-1} \in H.`
+$$`e \in H, \qquad \forall a, b \in H:\; ab \in H, \qquad \forall a \in H:\; a^{-1} \in H.`
 
-Examples: $`n\mathbb Z \subseteq \mathbb Z`; $`\{e\}` and $`G`; the
+*Examples.* $`n\mathbb Z \subseteq \mathbb Z`; $`\{e\}` and $`G`; the
 kernel of a homomorphism; the even permutations $`A_n \subseteq S_n`.
 
-An intersection of subgroups is a subgroup. A union of two subgroups
-in general is not: $`2 \in 2\mathbb Z` and $`3 \in 3\mathbb Z`, but
-$`2 + 3 = 5 \notin 2\mathbb Z \cup 3\mathbb Z`. A subgroup $`N` is
-*normal* if $`g N g^{-1} = N` for all $`g \in G`. In an abelian group
-every subgroup is normal, and kernels are always normal: if
-$`f(a) = e`, then $`f(g a g^{-1}) = f(g) e f(g)^{-1} = e`.
+*Lemma.* An intersection of subgroups is a subgroup.
 
-Mathlib provides types for substructures of algebraic objects:
+*Non-example.* A union of two subgroups in general is not a subgroup:
+$`2 \in 2\mathbb Z` and $`3 \in 3\mathbb Z`, but
+$`2 + 3 = 5 \notin 2\mathbb Z \cup 3\mathbb Z`.
+
+*Definition* (normal subgroup). A subgroup $`N` of $`G` is _normal_ if
+
+$$`\forall n \in N,\; g \in G:\quad g\, n\, g^{-1} \in N.`
+
+*Remark.* Equivalently, $`\forall g \in G:\; g N g^{-1} = N`. In
+Mathlib this is the class `Subgroup.Normal` with the single field
+`conj_mem`.
+
+*Lemma.* In an abelian group every subgroup is normal. The kernel of a
+group homomorphism is a normal subgroup.
+
+*Proof.* In an abelian group $`g n g^{-1} = n`. For the kernel: if
+$`f(a) = e`, then $`f(g a g^{-1}) = f(g)\, e\, f(g)^{-1} = e`.
+
+*In Lean.* Mathlib provides types for substructures of algebraic objects:
 - `Subgroup G` : a subgroup of `G`.
 - `Subring R` : a subring of `R`.
 - `Ideal R` : an ideal of a (commutative) ring `R`.
@@ -540,38 +627,72 @@ number := false
 #check (inferInstance : CompleteLattice (AddSubgroup ℤ))
 ```
 
-In this lattice `⊥` is the trivial subgroup, `⊤` the whole group and
-`H ⊓ K` the intersection. The join `H ⊔ K` is the subgroup generated by
-`H ∪ K`, not the union (`Subgroup.closure_union`). Taking the generated
-subgroup and taking the underlying set form a Galois connection,
-`closure k ≤ K ↔ k ⊆ K` (`Subgroup.gi`, chapter
-{ref "galois-connections"}[2.4]). So the order API of chapter 2.4
-applies to subgroups, ideals and subrings.
+*Definition* (generated subgroup). For a subset $`k \subseteq G`, the
+_subgroup generated by_ $`k` is the intersection of all subgroups
+containing $`k`:
+
+$$`\langle k \rangle = \bigcap \{K : K \text{ subgroup of } G,\; k \subseteq K\}.`
+
+By the lemma on intersections it is a subgroup, the smallest one
+containing $`k`. In Mathlib it is `Subgroup.closure k`, defined as
+`sInf {K | k ⊆ K}`.
+
+*Proposition.* For a subset $`k` and a subgroup $`K` of $`G`:
+$`\langle k \rangle \subseteq K \;\Leftrightarrow\; k \subseteq K`.
+So taking the generated subgroup and taking the underlying set form a
+Galois connection (`Subgroup.gi`, chapter
+{ref "galois-connections"}[2.4]).
+
+*In Lean.* In the lattice `Subgroup G`, `⊥` is the trivial subgroup,
+`⊤` the whole group and `H ⊓ K` the intersection. The join `H ⊔ K` is
+the subgroup generated by `H ∪ K`, not the union
+(`Subgroup.closure_union`). So the order API of chapter 2.4 applies to
+subgroups, ideals and subrings.
 
 # Quotient structures
 %%%
 tag := "quotients"
 %%%
 
-An *ideal* of a commutative ring $`R` is an additive subgroup
-$`I \subseteq R` with $`r a \in I` for all $`r \in R` and $`a \in I`.
-Examples: $`(n) = n\mathbb Z \subseteq \mathbb Z`; $`\{0\}` and $`R`;
-the kernel of a ring homomorphism.
+*Definition* (ideal). A subset $`I \subseteq R` of a commutative ring
+$`R` is an _ideal_ if
 
-The *quotient ring* $`R/I` consists of the classes
+$$`0 \in I, \qquad \forall a, b \in I:\; a + b \in I, \qquad \forall r \in R,\; a \in I:\; r a \in I.`
+
+*Remark.* Then $`-a = (-1)\, a \in I`, so $`I` is an additive
+subgroup, as in the textbook definition. In Mathlib, `Ideal R` is
+`Submodule R R`: a submodule has exactly these three closure
+properties, with the scalar multiplication $`r \cdot a = r a`.
+
+*Examples.* $`(n) = n\mathbb Z \subseteq \mathbb Z`; $`\{0\}` and
+$`R`; the kernel of a ring homomorphism.
+
+*Definition* (quotient ring). Let $`I` be an ideal of $`R`. The
+relation $`a \sim b :\Leftrightarrow a - b \in I` is an equivalence
+relation. The _quotient ring_ $`R/I` is the set of its classes
 $`a + I = \{a + x : x \in I\}`, with
 
 $$`(a + I) + (b + I) = (a + b) + I, \qquad (a + I)(b + I) = ab + I.`
 
-Two classes are equal, $`a + I = b + I`, if and only if
-$`a - b \in I`; in particular $`a + I = 0 + I` if and only if
-$`a \in I`. The map $`a \mapsto a + I` is a surjective ring
-homomorphism $`R \to R/I` with kernel $`I`. Example:
-$`\mathbb Z/(n) = \mathbb Z/n\mathbb Z`. In the same way, for a normal
-subgroup $`N` of a group $`G`, the classes $`gN` form the quotient
-group $`G/N`; normality is what makes $`(gN)(hN) = ghN` well defined.
+*Lemma.* These operations are well defined, and $`R/I` is a
+commutative ring. For $`a, b \in R`:
 
-In Mathlib, `Ideal R` is the type of ideals of `R`, and `Ideal.span s`
+$$`\begin{gathered} a + I = b + I \;\Leftrightarrow\; a - b \in I, \\ \text{in particular} \quad a + I = 0 \;\Leftrightarrow\; a \in I. \end{gathered}`
+
+The map $`a \mapsto a + I` is a surjective ring homomorphism
+$`R \to R/I` with kernel $`I`.
+
+*Example.* $`\mathbb Z/(n) = \mathbb Z/n\mathbb Z`.
+
+*Definition* (quotient group). Let $`N` be a normal subgroup of $`G`.
+The _quotient group_ $`G/N` is the set of classes $`gN` of the
+equivalence relation $`a \sim b :\Leftrightarrow a^{-1} b \in N`, with
+$`(gN)(hN) = (gh)N`.
+
+*Lemma.* This multiplication is well defined, and $`G/N` is a group.
+Normality is what makes it well defined.
+
+*In Lean.* `Ideal R` is the type of ideals of `R`, and `Ideal.span s`
 is the ideal generated by a set `s`. Given an ideal `I`, the
 {ref "quotient-types"}[quotient] `R ⧸ I` is a ring; given a normal
 subgroup `N` of a group `G`, `G ⧸ N` is a group. Normality is an
@@ -624,7 +745,16 @@ tag := "zmod-six-quotient"
 number := false
 %%%
 
-`ZMod n` is not defined as a quotient (see {ref "zmod-quotient"}[The integers mod 2] for the construction of `ZMod 2` by hand), but it is one up to isomorphism. `≃+*` denotes a ring isomorphism, a bijective ring homomorphism, and `Ideal.span {6}` is the ideal `6ℤ`. The kernel of the reduction `ℤ →+* ZMod 6` is this ideal:
+*Definition* (ring isomorphism). A bijection $`f : R \to S` between
+rings is a _ring isomorphism_ if
+$`\forall a, b \in R:\; f(a + b) = f(a) + f(b) \wedge f(ab) = f(a)\, f(b)`.
+
+*Remark.* Then $`f(0) = 0` and $`f(1) = 1` follow, so a ring
+isomorphism is the same as a bijective ring homomorphism. In Mathlib,
+`R ≃+* S` (`RingEquiv`) is a bijection `R ≃ S` with the fields
+`map_mul'` and `map_add'`.
+
+*In Lean.* `ZMod n` is not defined as a quotient (see {ref "zmod-quotient"}[The integers mod 2] for the construction of `ZMod 2` by hand), but it is one up to a ring isomorphism. `Ideal.span {6}` is the ideal `6ℤ`. The kernel of the reduction `ℤ →+* ZMod 6` is this ideal:
 
 ```lean
 #check (Int.quotientSpanNatEquivZMod 6 :
@@ -640,23 +770,32 @@ example : RingHom.ker (Int.castRingHom (ZMod 6))
 tag := "chinese-remainder"
 %%%
 
-Ideals $`I, J` of a commutative ring $`R` are *coprime* if
-$`I + J = R`, where $`I + J = \{a + b : a \in I, b \in J\}`. This
-holds if and only if $`a + b = 1` for some $`a \in I`, $`b \in J`. In
-$`\mathbb Z`, $`(m) + (n) = \mathbb Z` if and only if
-$`\gcd(m, n) = 1`.
+*Definition* (sum of ideals). For ideals $`I, J` of a commutative
+ring $`R`, $`I + J = \{a + b : a \in I,\; b \in J\}`.
 
-*Theorem* (Chinese remainder theorem). If $`I + J = R`, then
+*Lemma.* $`I + J` is an ideal, the smallest one containing
+$`I \cup J`.
 
-$$`R/(I \cap J) \cong R/I \times R/J, \qquad a + I \cap J \mapsto (a + I, a + J)`
+*Definition* (coprime ideals). Ideals $`I, J` of $`R` are _coprime_ if
+$`I + J = R`, that is, $`\exists\, a \in I,\; b \in J:\; a + b = 1`.
 
-is an isomorphism of rings.
+*Example.* In $`\mathbb Z`:
+$`(m) + (n) = \mathbb Z \;\Leftrightarrow\; \gcd(m, n) = 1`.
 
-Surjectivity says that the system $`z \equiv x \bmod I`,
-$`z \equiv y \bmod J` has a solution; injectivity says that it is
-unique modulo $`I \cap J`. Example:
+*Theorem* (Chinese remainder theorem). If $`I + J = R`, then the
+following map is a ring isomorphism:
+
+$$`R/(I \cap J) \;\cong\; R/I \times R/J, \qquad a + I \cap J \;\mapsto\; (a + I,\; a + J).`
+
+*Remark.* Surjectivity says that for all $`x, y \in R` the system
+$`z \equiv x \bmod I`, $`z \equiv y \bmod J` has a solution;
+injectivity says that it is unique modulo $`I \cap J`.
+
+*Example.*
 $`\mathbb Z/15\mathbb Z \cong \mathbb Z/3\mathbb Z \times \mathbb Z/5\mathbb Z`,
-and $`7 \mapsto (1, 2)`. The game's world *The Chinese Remainder
+and $`7 \mapsto (1, 2)`.
+
+The game's world *The Chinese Remainder
 Theorem* proves existence and uniqueness of the solution.
 
 ## Sums and intersections of ideals in Lean
@@ -699,9 +838,10 @@ ZMod.chineseRemainder (h : m.Coprime n) :
   ZMod (m * n) ≃+* ZMod m × ZMod n
 ```
 
-The hypothesis `IsCoprime I J` says that `a + b = 1` for some
-`a ∈ I` and `b ∈ J`; `Ideal.isCoprime_iff_sup_eq` turns it into
-`I ⊔ J = ⊤`. The isomorphism for `ZMod` computes:
+The hypothesis `IsCoprime I J` is Mathlib's general notion for
+elements `x, y` of a commutative semiring, `∃ a b, a * x + b * y = 1`,
+applied to the semiring of ideals of `R`; `Ideal.isCoprime_iff_sup_eq`
+turns it into `I ⊔ J = ⊤`. The isomorphism for `ZMod` computes:
 
 ```lean
 example {R : Type*} [CommRing R] (I J : Ideal R) :

@@ -3801,3 +3801,30 @@ gleichen Namens im Deck 1-3, mit Con-Leche in der Schlusszeile.
 - Screenshots einer Manual-Seite: `file://` und Anker auf der langen
   Mathematik-Seite geben leere Bilder; Seite per `python3 -m http.server`
   ausliefern und vor dem Screenshot alles vor dem Zielabschnitt entfernen.
+
+## 2026-12-29 -- Definition/Lemma/Example-Etiketten, Definitionen wie in Mathlib
+
+- **Wunsch des Autors:** auf den Mathe-Folien (Decks 2-4 bis 2-7) und in den
+  Kapiteln 2.4 bis 2.7 hat jede Aussage ein Etikett: `*Definition* (name).`
+  (definierter Begriff kursiv `_x_`, Bedingung als Formel mit Quantoren, ein
+  Begriff pro Definition), `*Theorem*`/`*Proposition*`/`*Lemma*`,
+  `*Proof.*`/`*Proof idea.*`, `*Example(s).*`, `*Remark.*`, `*Notation.*`.
+- **Definitionen folgen Mathlib** (per `#print` geprueft), die Lehrbuchform
+  steht als Remark. Korrigiert u.a.: `Group` hat vier Axiome (auch `mul_one`;
+  die `WeakGroup` des Spiels drei), `zero_mul`/`mul_zero` sind Axiome (das
+  Spiel beweist sie aus neun Regeln), Normalteiler ueber `conj_mem`,
+  Ringhomomorphismen erhalten auch `0`, strikte Ordnung auf Praeordnungen
+  `a ≤ b ∧ ¬ b ≤ a`, Verband mit `⊔`/`⊓` und sechs Axiomen, `atTop` als
+  Infimum (Endstuecke sind das Lemma `mem_atTop_sets`), Ultrafilter ueber
+  `NeBot`/`le_of_le`, Galois-Einfuegung als `∀ b, b ≤ l (u b)`.
+- **Ausnahme `𝓝 x`:** auf ℝ per ε definiert (Topologie wird nicht gelesen),
+  Mathlibs Infimum ueber offene Mengen nur als Remark.
+- **Keine `PMF` in 2.7:** Verteilungen sind `Measure`s, die Zaehldichte gibt
+  das diskrete Mass `∑ p(ω) δ_ω` (`Measure.sum_smul_dirac`, im Spiel
+  `Discrete`); Monadengesetze `Measure.dirac_bind`, `bind_dirac`, `bind_bind`.
+- Lean-Folien zeigen Mathlibs genaue Definition (ungepruefter Block), wo der
+  Rumpf fuer die Beweise zaehlt: `GaloisConnection` (mit `gc a b`), in 2-6
+  Filterordnung, `atTop`, `nhds`, `map`, `Tendsto`, `Eventually`,
+  `Frequently`, `Ultrafilter`; im Kapitel 2.6 dazu `comap`, `ContinuousAt`.
+- Decks jetzt 42 / 32 / 49 / 42 Folien, alle ≤ 700 px. Neue CSS-Klasse
+  `tight` in Deck 2-4. Kapitel 2.6 hat den Unterabschnitt `filter-infima`.

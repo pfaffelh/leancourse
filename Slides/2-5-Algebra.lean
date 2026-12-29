@@ -82,13 +82,13 @@ Every notion exists twice, multiplicative and additive; additive lemmas start wi
 
 # Monoids
 
-A *monoid* is a set $`M` with an operation $`\cdot` and an element $`e \in M` such that for all $`a, b, c \in M`
+*Definition* (monoid). A _monoid_ is a set $`M` with an operation $`\cdot` and an element $`e \in M` such that
 
-$$`(a \cdot b) \cdot c = a \cdot (b \cdot c), \qquad e \cdot a = a = a \cdot e.`
+$$`\forall a, b, c \in M:\quad (a \cdot b) \cdot c = a \cdot (b \cdot c), \qquad e \cdot a = a = a \cdot e.`
 
-It is *commutative* if $`a \cdot b = b \cdot a` for all $`a, b`.
+*Definition* (commutative monoid). A monoid $`M` is _commutative_ if $`\forall a, b \in M:\; a \cdot b = b \cdot a`.
 
-Examples: $`(\mathbb N, +, 0)`, $`(\mathbb Z, \cdot, 1)`, the maps $`X \to X` under composition with $`\mathrm{id}_X`.
+*Examples.* $`(\mathbb N, +, 0)`, $`(\mathbb Z, \cdot, 1)`, the maps $`X \to X` under composition with $`\mathrm{id}_X`.
 
 # Monoids in Lean
 
@@ -121,16 +121,20 @@ example (a b c : ℕ) : a + b + c = a + (b + c) :=
 
 # Groups
 
-A *group* is a set $`G` with an operation $`\cdot`, an element $`e` and a map $`a \mapsto a^{-1}` such that for all $`a, b, c \in G`
+*Definition* (group). A _group_ is a set $`G` with an operation $`\cdot`, an element $`e \in G` and a map $`a \mapsto a^{-1}` such that
 
-$$`(a b) c = a (b c), \qquad e\, a = a, \qquad a^{-1} a = e.`
+$$`\forall a, b, c \in G:\; (a b) c = a (b c), \quad e\, a = a, \quad a\, e = a, \quad a^{-1} a = e.`
 
-Only the left side is required: $`a e = a` and $`a a^{-1} = e` follow from these three axioms. $`G` is *abelian* if $`ab = ba` for all $`a, b`.
+*Lemma.* $`\forall a \in G:\; a a^{-1} = e`. Only the left inverse is an axiom.
 
-Examples: $`(\mathbb Z, +, 0)`; the units $`R^\times` of a ring, e.g. $`\mathbb Q^\times = \mathbb Q \setminus \{0\}`; the permutations $`S_n` of $`\{1, \dots, n\}` under composition, not abelian for $`n \ge 3`.
+*Remark.* The game's own class `WeakGroup` (not Mathlib's `Group`) also drops $`a e = a`; it follows from the other three axioms.
+
+*Definition* (abelian group). A group $`G` is _abelian_ if $`\forall a, b \in G:\; ab = ba`.
+
+*Examples.* $`(\mathbb Z, +, 0)`; the units $`R^\times` of a ring, e.g. $`\mathbb Q^\times = \mathbb Q \setminus \{0\}`; the permutations $`S_n` of $`\{1, \dots, n\}` under composition, not abelian for $`n \ge 3`.
 
 :::notes
-The game's world Group Axioms starts from exactly these three axioms (class `WeakGroup`) and proves the right-hand versions.
+The definition is Mathlib's `Group`: `mul_assoc`, `one_mul`, `mul_one`, `inv_mul_cancel`. The game's world Group Axioms starts from three of them, without `mul_one` (class `WeakGroup`), and proves both right-hand versions.
 :::
 
 # Groups in Lean
@@ -169,17 +173,23 @@ A lemma proved for `[Group G]` applies to every group in Mathlib.
 
 # Rings
 
-A *ring* is a set $`R` with $`+`, $`\cdot`, $`0`, $`1` such that $`(R, +, 0)` is an abelian group, $`(R, \cdot, 1)` is a monoid, and
+*Definition* (ring). A _ring_ is a set $`R` with $`+`, $`\cdot`, $`0`, $`1`, $`a \mapsto -a` such that $`(R, +, 0)` is an abelian group, $`(R, \cdot, 1)` is a monoid, and
 
-$$`a (b + c) = ab + ac, \qquad (a + b) c = ac + bc.`
+$$`\begin{gathered} \forall a, b, c \in R:\quad a (b + c) = ab + ac, \qquad (a + b) c = ac + bc, \\ 0 \cdot a = 0 = a \cdot 0. \end{gathered}`
 
-It is *commutative* if $`ab = ba`. Examples: $`\mathbb Z`, $`\mathbb Z/n\mathbb Z`, $`\mathbb R[x]`; the $`2 \times 2` matrices over $`\mathbb Z` form a ring that is not commutative.
+*Definition* (commutative ring). A ring $`R` is _commutative_ if $`\forall a, b \in R:\; ab = ba`.
 
-$`0 \cdot a = 0` and $`(-a)\, b = -(ab)` are not axioms; they follow from them.
+*Examples.* $`\mathbb Z`, $`\mathbb Z/n\mathbb Z`, $`\mathbb R[x]`; the $`2 \times 2` matrices over $`\mathbb Z` form a ring that is not commutative.
+
+# Zero and negation in a ring
+
+*Remark.* Textbooks omit $`0 \cdot a = 0 = a \cdot 0`: in a ring it follows from the other axioms. Mathlib keeps it as an axiom ({name}`zero_mul`, {name}`mul_zero`) because `Ring` extends `Semiring`, where there is no $`-a` and it does not follow.
+
+*Lemma.* $`\forall a, b \in R:\; (-a)\, b = -(ab) \;\wedge\; a\, (-b) = -(ab)`. These are theorems ({name}`neg_mul`, {name}`mul_neg`).
 
 # Rings in Lean
 
-`Ring R`, `CommRing R`. The axioms are the lemmas {name}`add_assoc`, {name}`add_comm`, {name}`zero_add`, {name}`neg_add_cancel`, {name}`mul_assoc`, {name}`one_mul`, {name}`mul_one`, {name}`mul_add`, {name}`add_mul`.
+`Ring R`, `CommRing R`. The axioms are the lemmas {name}`add_assoc`, {name}`add_comm`, {name}`zero_add`, {name}`neg_add_cancel`, {name}`mul_assoc`, {name}`one_mul`, {name}`mul_one`, {name}`mul_add`, {name}`add_mul`, {name}`zero_mul`, {name}`mul_zero`.
 
 ```live -panel -stretch
 #check (inferInstance : CommRing ℤ)
@@ -194,13 +204,15 @@ example {R : Type*} [CommRing R] (a b : R) :
 
 # Fields
 
-A *field* is a commutative ring $`K` with $`0 \ne 1` in which every nonzero element is invertible:
+*Definition* (field). A _field_ is a commutative ring $`K` with $`\exists\, x, y \in K:\; x \ne y` and a map $`a \mapsto a^{-1}` such that
 
-$$`a \ne 0 \;\Rightarrow\; a\, a^{-1} = 1 \text{ for some } a^{-1} \in K.`
+$$`\forall a \in K:\quad a \ne 0 \;\Rightarrow\; a\, a^{-1} = 1, \qquad 0^{-1} = 0.`
 
-Examples: $`\mathbb Q`, $`\mathbb R`, $`\mathbb C`, and $`\mathbb Z/p\mathbb Z` for a prime $`p`.
+*Remark.* Textbooks ask for $`0 \ne 1` (equivalent to $`\exists\, x \ne y`) and an inverse for each $`a \ne 0`; $`0^{-1} = 0` is a convention that makes $`a \mapsto a^{-1}` total.
 
-A field has no zero divisors: $`ab = 0` implies $`a = 0` or $`b = 0`. So $`\mathbb Z/4\mathbb Z` is no field, since $`2 \cdot 2 = 0` there.
+*Lemma.* A field has no zero divisors: $`\forall a, b \in K:\; ab = 0 \Rightarrow a = 0 \vee b = 0`.
+
+*Examples.* $`\mathbb Q`, $`\mathbb R`, $`\mathbb C`, and $`\mathbb Z/p\mathbb Z` for a prime $`p`. Not a field: $`\mathbb Z/4\mathbb Z`, since $`2 \cdot 2 = 0` there.
 
 # Fields in Lean
 
@@ -218,7 +230,9 @@ example (a b : ℝ) : a / b = a * b⁻¹ :=
 
 # The integers mod n
 
-`ZMod n` is a commutative ring for every `n`, a field only for prime `n`. Instance search cannot prove primality, so the field instance asks for `[Fact p.Prime]` (chapter 1.6).
+*Proposition.* $`\mathbb Z/n\mathbb Z` is a field if and only if $`n` is prime.
+
+In Lean, `ZMod n` is a commutative ring for every `n`. Instance search cannot prove primality, so the field instance asks for `[Fact p.Prime]` (chapter 1.6).
 
 ```live -panel -stretch
 example (n : ℕ) : CommRing (ZMod n) := inferInstance
@@ -235,7 +249,11 @@ The instance is a function of `n`: `CommRing (ZMod n)` is a type that depends on
 
 # Ordered rings
 
-The order is a separate class. `IsStrictOrderedRing ℝ`, a `Prop`-valued class: `a ≤ b → a + c ≤ b + c`, `0 ≤ 1`, `0 ≠ 1`, `0 < c → a < b → c * a < c * b`.
+*Definition* (strictly ordered ring). A ring with a partial order $`\le` is _strictly ordered_ if $`0 \le 1`, $`\exists\, x \ne y`, and for all $`a, b, c`: $`a \le b \Rightarrow a + c \le b + c`; $`a + b \le a + c \Rightarrow b \le c`; $`0 < c \wedge a < b \Rightarrow c a < c b \wedge a c < b c`.
+
+# Ordered rings in Lean
+
+In Lean the order is a separate class. `IsStrictOrderedRing ℝ` is a `Prop`-valued class with these conditions as fields.
 
 ```live -panel -stretch
 #check (inferInstance : LinearOrder ℝ)
@@ -251,13 +269,21 @@ example (a b c : ℝ) (h : a ≤ b) : a + c ≤ b + c := by
 
 # Homomorphisms
 
-A *group homomorphism* is a map $`f : G \to H` with
+*Definition* (monoid homomorphism). A map $`f : M \to N` between monoids is a _monoid homomorphism_ if
 
-$$`f(ab) = f(a)\, f(b) \qquad \text{for all } a, b \in G.`
+$$`f(e) = e, \qquad \forall a, b \in M:\; f(ab) = f(a)\, f(b).`
 
-Then $`f(e) = e` and $`f(a^{-1}) = f(a)^{-1}` follow. A *ring homomorphism* preserves $`+`, $`\cdot` and $`1`. The *kernel* of $`f` is $`\ker f = \{a \in G : f(a) = e\}`.
+*Definition* (group homomorphism). A _group homomorphism_ is a monoid homomorphism between groups.
 
-Examples: $`\exp : (\mathbb R, +) \to (\mathbb R_{>0}, \cdot)`; the sign $`S_n \to \{\pm 1\}`; the reduction $`\mathbb Z \to \mathbb Z/n\mathbb Z`, a ring homomorphism with kernel $`n\mathbb Z`.
+*Lemma.* For a group homomorphism, $`\forall a \in G:\; f(a^{-1}) = f(a)^{-1}`. Moreover $`f(e) = e` already follows from $`f(ab) = f(a) f(b)`, which is the textbook definition.
+
+*Definition* (ring homomorphism). A map $`f : R \to S` between rings is a _ring homomorphism_ if $`f(0) = 0`, $`f(1) = 1` and $`\forall a, b \in R:\; f(a + b) = f(a) + f(b) \wedge f(ab) = f(a) f(b)`.
+
+# Kernels
+
+*Definition* (kernel). The _kernel_ of a group homomorphism $`f : G \to H` is $`\ker f = \{a \in G : f(a) = e\}`; for a ring homomorphism it is $`\{a : f(a) = 0\}`.
+
+*Examples.* $`\exp : (\mathbb R, +) \to (\mathbb R_{>0}, \cdot)`; the sign $`S_n \to \{\pm 1\}`; the reduction $`\mathbb Z \to \mathbb Z/n\mathbb Z`, a ring homomorphism with kernel $`n\mathbb Z`.
 
 # Homomorphisms in Lean
 
@@ -277,13 +303,25 @@ example (f : ℤ →+* ℚ) : f 0 = 0 := map_zero f
 
 # Subgroups
 
-A *subgroup* of a group $`G` is a subset $`H \subseteq G` with
+*Definition* (subgroup). A subset $`H \subseteq G` of a group $`G` is a _subgroup_ if
 
-$$`e \in H, \qquad a, b \in H \Rightarrow ab \in H, \qquad a \in H \Rightarrow a^{-1} \in H.`
+$$`e \in H, \qquad \forall a, b \in H:\; ab \in H, \qquad \forall a \in H:\; a^{-1} \in H.`
 
-Examples: $`n\mathbb Z \subseteq \mathbb Z`; $`\{e\}` and $`G`; the kernel of a homomorphism; the even permutations $`A_n \subseteq S_n`.
+*Examples.* $`n\mathbb Z \subseteq \mathbb Z`; $`\{e\}` and $`G`; the kernel of a homomorphism; the even permutations $`A_n \subseteq S_n`.
 
-An intersection of subgroups is a subgroup, a union in general not: $`2, 3 \in 2\mathbb Z \cup 3\mathbb Z`, but $`5 \notin 2\mathbb Z \cup 3\mathbb Z`. $`N` is *normal* if $`g N g^{-1} = N` for all $`g \in G`; kernels are normal.
+*Lemma.* An intersection of subgroups is a subgroup.
+
+*Non-example.* A union in general is not: $`2, 3 \in 2\mathbb Z \cup 3\mathbb Z`, but $`5 \notin 2\mathbb Z \cup 3\mathbb Z`.
+
+# Normal subgroups
+
+*Definition* (normal subgroup). A subgroup $`N` of $`G` is _normal_ if
+
+$$`\forall n \in N,\; g \in G:\quad g\, n\, g^{-1} \in N.`
+
+*Remark.* Equivalently, $`\forall g \in G:\; g N g^{-1} = N`.
+
+*Lemma.* The kernel of a group homomorphism is a normal subgroup.
 
 # Subgroups in Lean
 
@@ -320,13 +358,27 @@ The order API applies to subgroups, ideals and subrings.
 
 # Ideals and quotient rings
 
-An *ideal* of a commutative ring $`R` is an additive subgroup $`I \subseteq R` with $`r a \in I` for all $`r \in R`, $`a \in I`. Examples: $`(n) = n\mathbb Z \subseteq \mathbb Z`; the kernel of a ring homomorphism.
+*Definition* (ideal). A subset $`I \subseteq R` of a commutative ring $`R` is an _ideal_ if
 
-The *quotient ring* $`R/I` consists of the classes $`a + I`, with
+$$`0 \in I, \qquad \forall a, b \in I:\; a + b \in I, \qquad \forall r \in R,\; a \in I:\; r a \in I.`
+
+*Remark.* Then $`-a = (-1)\, a \in I`, so $`I` is an additive subgroup, as in the textbook definition. In Mathlib, `Ideal R` is `Submodule R R`.
+
+*Examples.* $`(n) = n\mathbb Z \subseteq \mathbb Z`; the kernel of a ring homomorphism.
+
+*Definition* (quotient ring). $`a \sim b :\Leftrightarrow a - b \in I` is an equivalence relation. The _quotient ring_ $`R/I` is the set of its classes $`a + I`, with
 
 $$`(a + I) + (b + I) = (a + b) + I, \qquad (a + I)(b + I) = ab + I.`
 
-$`a + I = b + I` iff $`a - b \in I`; in particular $`a + I = 0` iff $`a \in I`. Example: $`\mathbb Z/(n) = \mathbb Z/n\mathbb Z`. For a normal subgroup $`N` of $`G`, the classes $`gN` form the quotient group $`G/N`.
+# Computing in a quotient
+
+*Lemma.* These operations are well defined, and $`R/I` is a commutative ring. For $`a, b \in R`:
+
+$$`\begin{gathered} a + I = b + I \;\Leftrightarrow\; a - b \in I, \\ \text{in particular} \quad a + I = 0 \;\Leftrightarrow\; a \in I. \end{gathered}`
+
+*Example.* $`\mathbb Z/(n) = \mathbb Z/n\mathbb Z`.
+
+*Definition* (quotient group). For a normal subgroup $`N` of $`G`, the _quotient group_ $`G/N` is the set of classes $`gN` of $`a \sim b :\Leftrightarrow a^{-1} b \in N`, with $`(gN)(hN) = (gh)N`.
 
 # Quotient structures in Lean
 
@@ -356,13 +408,17 @@ example {R : Type*} [CommRing R] (I : Ideal R) (a : R) :
 
 # The Chinese remainder theorem
 
-Ideals $`I, J` of $`R` are *coprime* if $`I + J = R`, that is, $`a + b = 1` for some $`a \in I`, $`b \in J`. In $`\mathbb Z`: $`(m) + (n) = \mathbb Z` iff $`\gcd(m, n) = 1`.
+*Definition* (coprime ideals). Ideals $`I, J` of $`R` are _coprime_ if $`I + J = R`, that is, $`\exists\, a \in I,\; b \in J:\; a + b = 1`.
 
-*Theorem.* If $`I + J = R`, then
+*Example.* In $`\mathbb Z`: $`(m) + (n) = \mathbb Z \;\Leftrightarrow\; \gcd(m, n) = 1`.
+
+*Theorem* (Chinese remainder theorem). If $`I + J = R`, then the following map is a ring isomorphism:
 
 $$`R/(I \cap J) \;\cong\; R/I \times R/J, \qquad a + I \cap J \;\mapsto\; (a + I,\; a + J).`
 
-Surjective: a solution of $`z \equiv x \bmod I`, $`z \equiv y \bmod J` exists. Injective: it is unique modulo $`I \cap J`. Example: $`\mathbb Z/15\mathbb Z \cong \mathbb Z/3\mathbb Z \times \mathbb Z/5\mathbb Z`.
+*Remark.* Surjective: for all $`x, y \in R` a solution of $`z \equiv x \bmod I`, $`z \equiv y \bmod J` exists. Injective: it is unique modulo $`I \cap J`.
+
+*Example.* $`\mathbb Z/15\mathbb Z \cong \mathbb Z/3\mathbb Z \times \mathbb Z/5\mathbb Z`.
 
 # Sums and intersections of ideals in Lean
 
@@ -433,7 +489,7 @@ example (x : ℝ) (hx : x ≠ 0) :
 # Summary
 
 - Monoids, groups, rings and fields are classes; each exists twice, multiplicative and additive.
-- Mathlib's axioms are few; the rest are lemmas (`mul_inv_cancel`, `mul_zero`).
+- Mathlib's axioms are few; the rest are lemmas (`mul_inv_cancel`, `neg_mul`).
 - Morphisms, subgroups and ideals are bundled structures; `ext` proves them equal.
 - Substructures form complete lattices: for ideals, `I ⊔ J` is the sum and `I ⊓ J` the intersection.
 - Quotients `G ⧸ N` and `R ⧸ I` carry the structure by instance; the Chinese remainder theorem is `Ideal.quotientInfEquivQuotientProd`.

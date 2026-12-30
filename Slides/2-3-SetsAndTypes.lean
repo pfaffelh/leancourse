@@ -152,54 +152,85 @@ example (s t : Set ℕ) (a : ℕ) :
     a ∈ s ∩ t ↔ a ∈ s ∧ a ∈ t := Set.mem_inter_iff a s t
 ```
 
-# Indexed unions and intersections
+# Three kinds of union
 
-For a family `s : ι → Set α`:
+Mathlib has three unions. They differ in how the sets are given.
+
+::::class "small"
+:::table +colHeaders +rowSeps
+* + union
+  + of
+  + `a ∈ …` means
+  + lemma
+* + `⋃ i, s i`
+  + a family `s : ι → Set α`
+  + `∃ i, a ∈ s i`
+  + {name}`Set.mem_iUnion`
+* + `⋃₀ S`
+  + a set of sets `S : Set (Set α)`
+  + `∃ t ∈ S, a ∈ t`
+  + {name}`Set.mem_sUnion`
+* + `⋃ i ∈ I, s i`
+  + a family `s` and a set `I : Set ι`
+  + `∃ i ∈ I, a ∈ s i`
+  + {name}`Set.mem_iUnion₂`
+:::
+::::
+
+The names are {name}`Set.iUnion` and {name}`Set.sUnion`. The third is no new definition: `⋃ i ∈ I, s i` is `⋃ i, ⋃ (h : i ∈ I), s i`, two `iUnion`s. Its lemmas carry `biUnion` or `iUnion₂` in the name.
+
+Intersections come in the same three kinds, `⋂ i, s i`, `⋂₀ S`, `⋂ i ∈ I, s i`, with `∀` in place of `∃`.
+
+:::class "key"
+Membership in a union is an `∃`, in an intersection a `∀`.
+:::
+
+# Unions in Lean
 
 ```live -panel -stretch
 example {ι α : Type*} (s : ι → Set α) (a : α) :
-    (a ∈ ⋃ i, s i) ↔ ∃ i, a ∈ s i := Set.mem_iUnion
-example {ι α : Type*} (s : ι → Set α) (a : α) :
-    (a ∈ ⋂ i, s i) ↔ ∀ i, a ∈ s i := Set.mem_iInter
+    a ∈ ⋃ i, s i ↔ ∃ i, a ∈ s i := Set.mem_iUnion
 example {α : Type*} (S : Set (Set α)) (a : α) :
-    (a ∈ ⋃₀ S) ↔ ∃ t ∈ S, a ∈ t := Set.mem_sUnion
+    a ∈ ⋃₀ S ↔ ∃ t ∈ S, a ∈ t := Set.mem_sUnion
+example {ι α : Type*} (s : ι → Set α) (I : Set ι) (a : α) :
+    a ∈ ⋃ i ∈ I, s i ↔ ∃ i ∈ I, a ∈ s i := by simp
+example {α : Type*} (S : Set (Set α)) :
+    ⋃₀ S = ⋃ t ∈ S, t := Set.sUnion_eq_biUnion
+example {ι α : Type*} (s : ι → Set α) :
+    ⋃₀ Set.range s = ⋃ i, s i := Set.sUnion_range s
 ```
 
-`⋃ i ∈ a, s i` ranges over a set `a : Set ι`. `⋃` and `⋂` are supremum and infimum for the order `⊆` (chapter 2.4).
-
-:::class "key"
-Membership in an indexed union is an `∃`, in an indexed intersection a `∀`.
-:::
+`⋃` and `⋂` are supremum and infimum for the order `⊆` (chapter 2.4): `⋃₀ S = sSup S` and `⋃ i, s i = iSup s` hold by `rfl`.
 
 # Set equality
 
 ```live -panel -stretch
 example {α : Type*} (s t : Set α)
-    (h : ∀ x, x ∈ s ↔ x ∈ t) : s = t :=
-  funext fun x => propext (h x)
+    (h : ∀ x, x ∈ s ↔ x ∈ t) : s = t := by
+  ext x
+  exact h x
 
 example : { n : ℕ | n % 2 = 0 } = { n | 2 ∣ n } := by
   ext n
   simp only [Set.mem_ofPred_eq]
-  constructor <;> intro h <;> omega
+  omega
 
 example : (⋃ n : ℕ, {n}) = Set.univ := by
   ext a; simp
 ```
 
-Proof of {name}`Set.ext`: {name}`funext` gives `s x = t x`, {name}`propext` turns `↔` into `=`.
-
 :::class "key"
-Two sets are equal when they have the same members. `ext` turns `s = t` into `a ∈ s ↔ a ∈ t`.
+Same members, same set: `ext` turns `s = t` into `x ∈ s ↔ x ∈ t`.
 :::
 
 # Image and preimage
 
 ```live -panel -stretch
 example (f : ℕ → ℕ) (s : Set ℕ) (y : ℕ) :
-    y ∈ f '' s ↔ ∃ x, x ∈ s ∧ f x = y := Iff.rfl
+    y ∈ f '' s ↔ ∃ x, x ∈ s ∧ f x = y := Set.mem_image f s y
+
 example (f : ℕ → ℕ) (t : Set ℕ) (x : ℕ) :
-    x ∈ f ⁻¹' t ↔ f x ∈ t := Iff.rfl
+    x ∈ f ⁻¹' t ↔ f x ∈ t := Set.mem_preimage
 ```
 
 `h : y ∈ f '' s` is a triple: `obtain ⟨x, hx, rfl⟩ := h`.

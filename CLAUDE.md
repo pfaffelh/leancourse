@@ -3828,3 +3828,20 @@ gleichen Namens im Deck 1-3, mit Con-Leche in der Schlusszeile.
   `Frequently`, `Ultrafilter`; im Kapitel 2.6 dazu `comap`, `ContinuousAt`.
 - Decks jetzt 42 / 32 / 49 / 42 Folien, alle ≤ 700 px. Neue CSS-Klasse
   `tight` in Deck 2-4. Kapitel 2.6 hat den Unterabschnitt `filter-infima`.
+
+## 2026-12-30 -- Mathe-Folien im Beamer-Layout (Deck 2-4)
+
+- **Wunsch des Autors:** reine Mathe-Folien wie seine Beamer-Vortraege
+  (`~/bwSyncShare/Vorträge/20270111_scaling`): linksbuendig, kleine
+  Ueberschrift mit Linie, Saetze/Definitionen/Lemmata in einem Kasten mit
+  blauer Titelleiste (`#34499a`), Beweise ohne Kasten mit □ am Ende.
+  Lean-Folien bleiben zentriert. Bisher nur Deck 2-4; 2-5 bis 2-7 folgen.
+- **Technik:** `:::class` legt die Klasse auf *jeden* Block einzeln, es
+  gibt kein Wrapper-`div`. Fuer einen Kasten um Satz und Liste:
+  `:::::class "thm"` (bzw. `"proof"`) um ein `::::vstack` -- das gibt
+  `div.r-vstack.thm`. Das Etikett ist ganz fett,
+  `*Theorem 1 (unit and counit).*`, damit der Klammertitel in der
+  Titelleiste steht (CSS: erstes `strong` als Block).
+- Das CSS im Kopf des Decks greift auf `section:has(.thm, .math)`.
+  Folien ohne Kasten (nur Beispiele) bekommen `:::class "math"` um den
+  ersten Absatz als Markierung.

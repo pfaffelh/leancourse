@@ -22,6 +22,17 @@ namespace SlidesOrders
 #doc (Slides) "Orders and lattices" =>
 
 ```css
+.reveal section:has(.thm, .math) h2 { text-align: left; font-size: 1.05em; border-bottom: 2px solid #34499a; padding-bottom: 0.15em; margin-bottom: 0.4em; }
+.reveal section:has(.thm, .math) p { text-align: left; font-size: 0.68em; margin: 0.3em 0; line-height: 1.25; }
+.reveal section:has(.thm, .math) ol, .reveal section:has(.thm, .math) ul { display: block; margin: 0.1em 0 0.1em 1.6em; }
+.reveal section:has(.thm, .math) li { font-size: 0.68em; margin: 0.05em 0; line-height: 1.25; }
+.reveal section:has(.thm, .math) li p { font-size: 1em; margin: 0; }
+.reveal .r-vstack.thm, .reveal .r-vstack.proof { align-items: stretch; justify-content: flex-start; }
+.reveal .r-vstack.thm { background: #eef0f7; border-radius: 6px; box-shadow: 2px 3px 6px rgba(0,0,0,0.25); padding: 0 0.6em 0.15em; margin: 0.2em 0 0.35em; overflow: hidden; }
+.reveal .r-vstack.thm > p:first-child { margin-top: 0; }
+.reveal .r-vstack.thm > p:first-child > strong:first-child { display: block; background: #34499a; color: #fff; font-weight: normal; margin: 0 -0.88em 0.2em; padding: 0.06em 0.88em; }
+.reveal section:has(.thm, .math) .katex-display { margin: 0.2em 0; }
+.reveal .r-vstack.proof::after { content: "\25A1"; align-self: flex-end; font-size: 0.8em; margin-top: -1.3em; }
 .reveal section p { font-size: 0.8em; line-height: 1.32; margin: 0.42em 0; }
 .reveal section p.key, .reveal section .key p { color: #1b91ff; }
 .reveal section p.tight, .reveal section .tight p { margin: 0.2em 0; line-height: 1.2; }
@@ -34,6 +45,8 @@ namespace SlidesOrders
 .reveal section table td { padding: 0.18em 0.9em; }
 .reveal section li { font-size: 0.8em; }
 .reveal section .small table, .reveal section table.small { font-size: 0.5em; }
+.reveal section table.mid { font-size: 0.6em; }
+.reveal section table.mid td { padding: 0.08em 0.7em; }
 .reveal section .small table code, .reveal section table.small code { font-size: 0.95em; }
 .reveal section .small td, .reveal section table.small td { padding: 0.1em 0.6em; }
 .reveal .r-hstack { align-items: flex-start; justify-content: center; gap: 0.6em; }
@@ -94,22 +107,40 @@ The subsets of a type form a complete lattice. Monotone maps on a complete latti
 
 # Partial orders
 
-*Definition* (preorder). A relation $`\le` on a set $`P` is a _preorder_ if
+:::::class "thm"
+::::vstack
+*Definition (preorder).* A relation $`\le` on a set $`P` is a _preorder_ if
 
 1. $`\forall a \in P:\; a \le a` (reflexive),
 2. $`\forall a, b, c \in P:\; a \le b \wedge b \le c \Rightarrow a \le c` (transitive).
+::::
+:::::
 
-*Definition* (strict order). For a preorder, $`a < b :\Leftrightarrow a \le b \wedge \neg (b \le a)`.
+:::::class "thm"
+::::vstack
+*Definition (strict order).* For a preorder, $`a < b :\Leftrightarrow a \le b \wedge \neg (b \le a)`.
+::::
+:::::
 
-*Definition* (partial order). A preorder $`\le` on $`P` is a _partial order_ if $`\forall a, b \in P:\; a \le b \wedge b \le a \Rightarrow a = b` (antisymmetric).
+:::::class "thm"
+::::vstack
+*Definition (partial order).* A preorder $`\le` on $`P` is a _partial order_ if $`\forall a, b \in P:\; a \le b \wedge b \le a \Rightarrow a = b` (antisymmetric).
+::::
+:::::
 
-*Definition* (linear order). A partial order $`\le` on $`P` is _linear_ if $`\forall a, b \in P:\; a \le b \vee b \le a`.
+:::::class "thm"
+::::vstack
+*Definition (linear order).* A partial order $`\le` on $`P` is _linear_ if $`\forall a, b \in P:\; a \le b \vee b \le a`.
+::::
+:::::
 
 *Remark.* In a partial order, $`a < b \iff a \le b \wedge a \ne b`.
 
 # Examples of orders
 
+:::class "math"
 *Examples.*
+:::
 
 - $`(\mathbb{N}, \le)` and $`(\mathbb{R}, \le)` are linear orders.
 - $`(\mathcal{P}(X), \subseteq)` is a partial order, not linear if $`X` has two elements.
@@ -248,21 +279,35 @@ example (A B : Set ℕ) : (A ≤ B) = (A ⊆ B) := rfl
 
 # Lattices
 
-*Definition* (join-semilattice). A partial order $`(P, \le)` with a map $`\sqcup : P \times P \to P` is a _join-semilattice_ if for all $`a, b, c \in P`:
+:::::class "thm"
+::::vstack
+*Definition (join-semilattice).* A partial order $`(P, \le)` with a map $`\sqcup : P \times P \to P` is a _join-semilattice_ if for all $`a, b, c \in P`:
 
 $$`a \le a \sqcup b, \qquad b \le a \sqcup b, \qquad a \le c \wedge b \le c \Rightarrow a \sqcup b \le c.`
+::::
+:::::
 
-*Definition* (meet-semilattice). Dually, with $`\sqcap : P \times P \to P`, for all $`a, b, c \in P`:
+:::::class "thm"
+::::vstack
+*Definition (meet-semilattice).* Dually, with $`\sqcap : P \times P \to P`, for all $`a, b, c \in P`:
 
 $$`a \sqcap b \le a, \qquad a \sqcap b \le b, \qquad c \le a \wedge c \le b \Rightarrow c \le a \sqcap b.`
+::::
+:::::
 
-*Definition* (lattice). A partial order with $`\sqcup` and $`\sqcap` is a _lattice_ if it is a join- and a meet-semilattice.
+:::::class "thm"
+::::vstack
+*Definition (lattice).* A partial order with $`\sqcup` and $`\sqcap` is a _lattice_ if it is a join- and a meet-semilattice.
+::::
+:::::
 
 *Remark.* $`a \sqcup b` (join) is the least upper bound of $`a, b`, $`a \sqcap b` (meet) the greatest lower bound. Textbook: any two elements have both.
 
 # Examples of lattices
 
+:::class "math"
 *Examples.*
+:::
 
 :::table +colHeaders +rowSeps
 *
@@ -329,15 +374,21 @@ example {α : Type*} (s t : Set α) :
 
 # Complete lattices
 
-*Definition* (complete lattice). A lattice $`(L, \le, \sqcup, \sqcap)` with maps $`\sup, \inf : \mathcal{P}(L) \to L` and elements $`\top, \bot \in L` is a _complete lattice_ if for all $`S \subseteq L` and $`a, c \in L`:
+:::::class "thm"
+::::vstack
+*Definition (complete lattice).* A lattice $`(L, \le, \sqcup, \sqcap)` with maps $`\sup, \inf : \mathcal{P}(L) \to L` and elements $`\top, \bot \in L` is a _complete lattice_ if for all $`S \subseteq L` and $`a, c \in L`:
 
 $$`\begin{gathered} \forall s \in S:\; s \le \sup S, \qquad (\forall s \in S:\; s \le c) \Rightarrow \sup S \le c, \\ \forall s \in S:\; \inf S \le s, \qquad (\forall s \in S:\; c \le s) \Rightarrow c \le \inf S, \\ \bot \le a \le \top. \end{gathered}`
+::::
+:::::
 
 *Remark.* $`\sup S` is the least upper bound of $`S`, $`\inf S` the greatest lower bound. Textbook: a partial order in which every subset has a least upper bound. Then $`\bot = \sup \emptyset`, $`\top = \sup L`, $`a \sqcup b = \sup \{a, b\}`, $`a \sqcap b = \inf \{a, b\}`; Mathlib stores them as fields so that they can be given directly (e.g. $`\cup`, $`\cap` for sets).
 
 # Examples of complete lattices
 
+:::class "math"
 *Examples.*
+:::
 
 - $`(\mathcal{P}(X), \subseteq)` with $`\sup S = \bigcup S` and $`\inf S = \bigcap S`.
 - $`[0, 1]` and $`\mathbb{N} \cup \{\infty\}` with $`\le`.
@@ -373,9 +424,17 @@ In the game: world *Complete Lattices*, with these six rules.
 
 # Monotone maps
 
-*Definition* (monotone). Let $`P`, $`Q` be preorders. A map $`f : P \to Q` is _monotone_ if $`\forall a, b \in P:\; a \le b \Rightarrow f(a) \le f(b)`.
+:::::class "thm"
+::::vstack
+*Definition (monotone).* Let $`P`, $`Q` be preorders. A map $`f : P \to Q` is _monotone_ if $`\forall a, b \in P:\; a \le b \Rightarrow f(a) \le f(b)`.
+::::
+:::::
 
-*Definition* (antitone). A map $`f : P \to Q` is _antitone_ if $`\forall a, b \in P:\; a \le b \Rightarrow f(b) \le f(a)`.
+:::::class "thm"
+::::vstack
+*Definition (antitone).* A map $`f : P \to Q` is _antitone_ if $`\forall a, b \in P:\; a \le b \Rightarrow f(b) \le f(a)`.
+::::
+:::::
 
 *Examples.*
 
@@ -383,7 +442,11 @@ In the game: world *Complete Lattices*, with these six rules.
 - For $`f : X \to Y`, the preimage $`T \mapsto f^{-1}(T)` on $`\mathcal{P}(Y)` and the image $`S \mapsto f(S)` on $`\mathcal{P}(X)`.
 - The complement $`S \mapsto X \setminus S` on $`\mathcal{P}(X)` is antitone.
 
+:::::class "thm"
+::::vstack
 *Lemma.* A composition of two monotone maps is monotone, and so is a composition of two antitone maps.
+::::
+:::::
 
 # Monotone maps in Lean
 
@@ -403,17 +466,29 @@ In the game: world *Orders*, from the level *The identity is monotone* on.
 
 # Fixed points
 
-*Definition* (fixed point). Let $`X` be a set and $`f : X \to X`. An $`a \in X` is a _fixed point_ of $`f` if $`f(a) = a`.
+:::::class "thm"
+::::vstack
+*Definition (fixed point).* Let $`X` be a set and $`f : X \to X`. An $`a \in X` is a _fixed point_ of $`f` if $`f(a) = a`.
+::::
+:::::
 
-*Definition* (prefixed, postfixed point). Let $`L` be a preorder and $`f : L \to L`. An $`a \in L` is a _prefixed point_ of $`f` if $`f(a) \le a`, a _postfixed point_ if $`a \le f(a)`.
+:::::class "thm"
+::::vstack
+*Definition (prefixed, postfixed point).* Let $`L` be a preorder and $`f : L \to L`. An $`a \in L` is a _prefixed point_ of $`f` if $`f(a) \le a`, a _postfixed point_ if $`a \le f(a)`.
+::::
+:::::
 
 # The Knaster–Tarski theorem
 
-*Theorem* (Knaster–Tarski). Let $`L` be a complete lattice and $`f : L \to L` monotone. Then
+:::::class "thm"
+::::vstack
+*Theorem (Knaster–Tarski).* Let $`L` be a complete lattice and $`f : L \to L` monotone. Then
 
 1. $`\inf \{a \in L : f(a) \le a\}`, the infimum of the prefixed points, is the least fixed point of $`f`;
 2. $`\sup \{a \in L : a \le f(a)\}`, the supremum of the postfixed points, is the greatest fixed point of $`f`;
 3. the fixed points of $`f` form a complete lattice in the induced order.
+::::
+:::::
 
 *Notation.* These two fixed points are $`\operatorname{lfp} f` and $`\operatorname{gfp} f`.
 
@@ -425,6 +500,8 @@ The theorem needs only completeness of $`L` and monotonicity of $`f`.
 
 # Proof of part 1
 
+:::::class "proof"
+::::vstack
 *Proof* (part 1). Let $`S = \{x : f(x) \le x\}` (the prefixed points) and $`a = \inf S`.
 
 - Step 1: for $`x \in S`, $`a \le x`, so $`f(a) \le f(x) \le x`. Hence $`f(a)` is a lower bound of $`S`, so $`f(a) \le a`, and $`a \in S`.
@@ -433,6 +510,8 @@ The theorem needs only completeness of $`L` and monotonicity of $`f`.
 - Step 4: every fixed point $`y = f(y)` lies in $`S`, so $`a \le y`.
 
 Part 2 is the dual statement.
+::::
+:::::
 
 # Knaster–Tarski in Mathlib
 
@@ -471,9 +550,17 @@ In the game this is the rule `lfp_def` (world *Complete Lattices*).
 
 # A fixed point in ℝ≥0∞
 
+:::::class "thm"
+::::vstack
 *Proposition.* Every monotone $`f : [0,\infty] \to [0,\infty]` has a fixed point. Continuity is not needed.
+::::
+:::::
 
+:::::class "proof"
+::::vstack
 *Proof.* $`[0,\infty]` is a complete lattice, so Knaster–Tarski applies: $`a = \inf\{x : f(x) \le x\}` is a fixed point (the set contains $`\infty`).
+::::
+:::::
 
 *Non-examples.*
 1. On $`[0,\infty)`, $`x \mapsto x + 1` is monotone and has no fixed point: completeness is needed. On $`[0,\infty]` its fixed point is $`\infty`.
@@ -501,9 +588,13 @@ example : ¬ ∃ x : ℝ≥0, x + 1 = x := by
 
 # Galois connections
 
-*Definition* (Galois connection). Let $`(A, \le)` and $`(B, \le)` be preorders. Maps $`l : A \to B` and $`u : B \to A` form a _Galois connection_, written $`l \dashv u`, with _lower adjoint_ $`l` and _upper adjoint_ $`u`, if
+:::::class "thm"
+::::vstack
+*Definition (Galois connection).* Let $`(A, \le)` and $`(B, \le)` be preorders. Maps $`l : A \to B` and $`u : B \to A` form a _Galois connection_, written $`l \dashv u`, with _lower adjoint_ $`l` and _upper adjoint_ $`u`, if
 
 $$`\forall a \in A, \; b \in B:\quad l(a) \le b \iff a \le u(b).`
+::::
+:::::
 
 *Examples.*
 
@@ -563,9 +654,11 @@ The proof uses only `l a ≤ b ↔ a ≤ u b` and monotonicity, nothing about se
 
 # Eight theorems
 
+:::class "math"
 *Setting.* $`A`, $`B` preorders, $`l : A \to B`, $`u : B \to A` with $`l \dashv u`; further hypotheses in each theorem.
+:::
 
-::::class "small"
+::::class "mid"
 :::table +colHeaders +rowSeps
 *
   * theorem
@@ -603,15 +696,23 @@ Each theorem, proved once, holds for every Galois connection on the list.
 
 # Theorem 1: unit and counit
 
-*Theorem 1* (unit and counit). Let $`l \dashv u`. Then
+:::::class "thm"
+::::vstack
+*Theorem 1 (unit and counit).* Let $`l \dashv u`. Then
 
 1. $`\forall a \in A:\; a \le u(l(a))`,
 2. $`\forall b \in B:\; l(u(b)) \le b`.
+::::
+:::::
 
+:::::class "proof"
+::::vstack
 *Proof.*
 
 1. Put $`b := l(a)` in the definition. Since $`l(a) \le l(a)` by reflexivity, $`a \le u(l(a))`.
 2. Put $`a := u(b)`. Since $`u(b) \le u(b)`, $`l(u(b)) \le b`.
+::::
+:::::
 
 *Examples.* $`S \subseteq f^{-1}(f(S))`, $`f(f^{-1}(T)) \subseteq T`, $`S \subseteq \langle S \rangle`, $`\lfloor x \rfloor \le x`.
 
@@ -635,18 +736,24 @@ theorem l_u_le' {α β : Type*} [Preorder α] [Preorder β]
 
 # Theorem 2: monotone maps
 
-::::class "tight"
-*Theorem 2* (monotone maps). Let $`l : A \to B` and $`u : B \to A`. Then $`l \dashv u` if and only if
+:::::class "thm"
+::::vstack
+*Theorem 2 (monotone maps).* Let $`l : A \to B` and $`u : B \to A`. Then $`l \dashv u` if and only if
 
 1. $`l` is monotone,
 2. $`u` is monotone,
 3. $`\forall a \in A:\; a \le u(l(a))`,
 4. $`\forall b \in B:\; l(u(b)) \le b`.
+::::
+:::::
 
+:::::class "proof"
+::::vstack
 *Proof.* '⇒': 3 and 4 are Theorem 1. For 1 let $`a \le a'`. By Theorem 1, $`a' \le u(l(a'))`, so $`a \le u(l(a'))` by transitivity, i.e. $`l(a) \le l(a')`. For 2 let $`b \le b'`. Then $`l(u(b)) \le b \le b'`, i.e. $`u(b) \le u(b')`.
 
 '⇐': Let $`a \in A` and $`b \in B`. If $`l(a) \le b`, then $`a \le u(l(a)) \le u(b)` by 3 and 2. If $`a \le u(b)`, then $`l(a) \le l(u(b)) \le b` by 1 and 4.
 ::::
+:::::
 
 # Theorem 2 in Lean
 
@@ -671,21 +778,27 @@ example {α β : Type*} [Preorder α] [Preorder β]
 
 # Theorem 3: uniqueness
 
-::::class "tight"
-*Theorem 3* (uniqueness). Let $`l \dashv u` and $`b \in B`.
+:::::class "thm"
+::::vstack
+*Theorem 3 (uniqueness).* Let $`l \dashv u` and $`b \in B`.
 
 1. $`u(b)` is a greatest element of $`\{a \in A : l(a) \le b\}`, i.e. $`l(u(b)) \le b` and $`\forall a \in A:\; l(a) \le b \Rightarrow a \le u(b)`.
 2. If $`A` is a partial order and also $`l \dashv u'`, then $`u(b) = u'(b)`.
 
 Dually, $`l(a)` is a least element of $`\{b \in B : a \le u(b)\}`, and $`u` determines $`l`.
+::::
+:::::
 
+:::::class "proof"
+::::vstack
 *Proof.*
 
 1. The first part is Theorem 1, the second is '⇒' of the definition.
 2. By 1 for $`u`, $`l(u(b)) \le b`, so $`u(b) \le u'(b)` by the definition for $`u'`. Likewise $`u'(b) \le u(b)`. Antisymmetry gives $`u(b) = u'(b)`.
+::::
+:::::
 
 *Examples.* $`\lfloor x \rfloor = \max\{n \in \mathbb{Z} : n \le x\}`, $`\lfloor m / k \rfloor = \max\{n \in \mathbb{N} : n k \le m\}`, $`m \mathbin{\dot{-}} k = \min\{n \in \mathbb{N} : m \le n + k\}`, and $`\langle S \rangle` is the least subgroup containing $`S`.
-::::
 
 # Theorem 3 in Lean
 
@@ -708,27 +821,37 @@ In Mathlib: {name}`GaloisConnection.u_unique`, {name}`GaloisConnection.l_unique`
 
 # Closure operators
 
-*Definition* (closure operator). Let $`A` be a preorder. A map $`c : A \to A` is a _closure operator_ if
+:::::class "thm"
+::::vstack
+*Definition (closure operator).* Let $`A` be a preorder. A map $`c : A \to A` is a _closure operator_ if
 
 1. $`c` is monotone,
 2. $`\forall a \in A:\; a \le c(a)`,
 3. $`\forall a \in A:\; c(c(a)) = c(a)`.
+::::
+:::::
 
 *Examples.* $`S \mapsto \langle S \rangle` on subsets of a group; $`S \mapsto f^{-1}(f(S))` on subsets of $`X` for $`f : X \to Y`; $`x \mapsto \lceil x \rceil` on $`\mathbb{R}`. Theorem 4 shows that all three come from Galois connections.
 
 # Theorem 4: closure operators
 
-::::class "tight"
-*Theorem 4* (closure operators). Let $`l \dashv u`, and let $`B` be a partial order. Then
+:::::class "thm"
+::::vstack
+*Theorem 4 (closure operators).* Let $`l \dashv u`, and let $`B` be a partial order. Then
 
 1. $`\forall a \in A:\; l(u(l(a))) = l(a)`,
 2. $`u \circ l` is a closure operator on $`A`.
+::::
+:::::
 
+:::::class "proof"
+::::vstack
 *Proof.*
 
 1. '≤': Theorem 1.2 for $`b := l(a)`. '≥': $`a \le u(l(a))` by Theorem 1.1, and $`l` is monotone by Theorem 2. Antisymmetry in $`B`.
 2. Monotone: composition of monotone maps (Theorem 2). $`a \le u(l(a))`: Theorem 1.1. Idempotent: apply $`u` to both sides of part 1.
 ::::
+:::::
 
 # Theorem 4 in Lean
 
@@ -752,20 +875,26 @@ example {α β : Type*} (f : α → β) (s : Set α) :
 
 # Theorem 5: suprema
 
-::::class "tight"
-*Theorem 5* ($`l` preserves suprema). Let $`l \dashv u`, and let $`A` and $`B` be lattices. Then
+:::::class "thm"
+::::vstack
+*Theorem 5 ($`l` preserves suprema).* Let $`l \dashv u`, and let $`A` and $`B` be lattices. Then
 
 1. $`\forall a, a' \in A:\; l(a \sqcup a') = l(a) \sqcup l(a')`,
 2. $`\forall b, b' \in B:\; u(b \sqcap b') = u(b) \sqcap u(b')`.
 
 If $`A` and $`B` are complete lattices, then $`l(\sup S) = \sup l(S)` for all $`S \subseteq A`, and dually for $`u` and infima.
+::::
+:::::
 
+:::::class "proof"
+::::vstack
 *Proof.*
 
 1. '≥': $`a \le a \sqcup a'` and $`l` is monotone, so $`l(a) \le l(a \sqcup a')`; likewise $`l(a') \le l(a \sqcup a')`. Hence $`l(a) \sqcup l(a') \le l(a \sqcup a')`.
 '≤': By the definition this is $`a \sqcup a' \le u(l(a) \sqcup l(a'))`. It suffices to show $`a \le u(l(a) \sqcup l(a'))`, i.e. $`l(a) \le l(a) \sqcup l(a')`, which holds; likewise for $`a'`.
 2. This is 1 for the dual orders (Theorem 6.1). The complete case is the same argument with $`\sup`.
 ::::
+:::::
 
 # Theorem 5 in Lean
 
@@ -808,21 +937,31 @@ Distributivity of `∧` over `∨` is Theorem 5 for `(p ∧ ·) ⊣ (p → ·)`.
 
 # Theorem 6: duality and composition
 
-::::class "tight"
-*Definition* (dual order). For a preorder $`A`, $`A^{\mathrm{op}}` is the set $`A` with $`a \le^{\mathrm{op}} a' :\iff a' \le a`.
+:::::class "thm"
+::::vstack
+*Definition (dual order).* For a preorder $`A`, $`A^{\mathrm{op}}` is the set $`A` with $`a \le^{\mathrm{op}} a' :\iff a' \le a`.
+::::
+:::::
 
-*Theorem 6* (duality and composition).
+:::::class "thm"
+::::vstack
+*Theorem 6 (duality and composition).*
 
 1. If $`l \dashv u` from $`A` to $`B`, then $`u \dashv l` from $`B^{\mathrm{op}}` to $`A^{\mathrm{op}}`.
 2. If $`l_1 \dashv u_1` from $`A` to $`B` and $`l_2 \dashv u_2` from $`B` to $`C`, then $`l_2 \circ l_1 \dashv u_1 \circ u_2` from $`A` to $`C`.
+::::
+:::::
 
+:::::class "proof"
+::::vstack
 *Proof.*
 
 1. $`u(b) \le^{\mathrm{op}} a \iff a \le u(b) \iff l(a) \le b \iff b \le^{\mathrm{op}} l(a)`.
 2. $`l_2(l_1(a)) \le c \iff l_1(a) \le u_2(c) \iff a \le u_1(u_2(c))`.
+::::
+:::::
 
 *Examples.* By 1, Theorem 4 gives $`u(l(u(b))) = u(b)` if $`A` is a partial order. By 2, $`g(f(S)) \subseteq T \iff S \subseteq f^{-1}(g^{-1}(T))`.
-::::
 
 # Theorem 6 in Lean
 
@@ -844,13 +983,25 @@ $`A^{\mathrm{op}}` is `αᵒᵈ`, and {name}`GaloisConnection.dual` is part 1. `
 
 # Galois insertions
 
-*Definition* (Galois insertion). A Galois connection $`l \dashv u` between preorders $`A` and $`B` is a _Galois insertion_ if $`\forall b \in B:\; b \le l(u(b))`.
+:::::class "thm"
+::::vstack
+*Definition (Galois insertion).* A Galois connection $`l \dashv u` between preorders $`A` and $`B` is a _Galois insertion_ if $`\forall b \in B:\; b \le l(u(b))`.
+::::
+:::::
 
 *Remark.* Every Galois connection has $`l(u(b)) \le b` (Theorem 1). So for a partial order $`B` the condition says $`\forall b \in B:\; l(u(b)) = b`, the textbook definition.
 
-*Definition* (closed element). An $`a \in A` is _closed_ if $`u(l(a)) = a`.
+:::::class "thm"
+::::vstack
+*Definition (closed element).* An $`a \in A` is _closed_ if $`u(l(a)) = a`.
+::::
+:::::
 
+:::::class "thm"
+::::vstack
 *Lemma.* For a Galois insertion into a partial order $`B`, $`u` is injective and maps $`B` bijectively onto the closed elements of $`A`.
+::::
+:::::
 
 # Examples of Galois insertions
 
@@ -864,14 +1015,22 @@ In Lean, {name}`GaloisInsertion` is a structure with the fields `gc`, `le_l_u : 
 
 # Theorem 7: Galois insertions
 
-*Theorem 7* (Galois insertions). Let $`l \dashv u`, and let $`A` and $`B` be partial orders. Then
+:::::class "thm"
+::::vstack
+*Theorem 7 (Galois insertions).* Let $`l \dashv u`, and let $`A` and $`B` be partial orders. Then
 
 $$`(\forall b \in B:\; l(u(b)) = b) \iff u \text{ is injective}.`
+::::
+:::::
 
+:::::class "proof"
+::::vstack
 *Proof.*
 
 - '⇒': If $`u(b) = u(b')`, then $`b = l(u(b)) = l(u(b')) = b'`.
 - '⇐': Let $`b \in B`. By Theorem 6, $`u(l(u(b))) = u(b)`. Since $`u` is injective, $`l(u(b)) = b`.
+::::
+:::::
 
 *Remark.* '⇒' uses neither $`l \dashv u` nor the partial orders.
 
@@ -892,14 +1051,20 @@ theorem l_u_eq' {α β : Type*} [PartialOrder α]
 
 # Theorem 8: lattices carry over
 
-::::class "tight"
-*Theorem 8* (lattices carry over). Let $`A` be a complete lattice, $`B` a partial order, and $`l \dashv u` with $`l(u(b)) = b` for all $`b \in B`. Then every $`S \subseteq B` has the least upper bound $`l(\sup u(S))`. In particular, $`B` is a complete lattice.
+:::::class "thm"
+::::vstack
+*Theorem 8 (lattices carry over).* Let $`A` be a complete lattice, $`B` a partial order, and $`l \dashv u` with $`l(u(b)) = b` for all $`b \in B`. Then every $`S \subseteq B` has the least upper bound $`l(\sup u(S))`. In particular, $`B` is a complete lattice.
+::::
+:::::
 
+:::::class "proof"
+::::vstack
 *Proof.* Let $`s := \sup u(S)`.
 
 - Upper bound: for $`b \in S`, $`u(b) \le s`, so $`b = l(u(b)) \le l(s)`, since $`l` is monotone.
 - Least: let $`c` be an upper bound of $`S`. By the definition, $`l(s) \le c \iff s \le u(c)`. And $`s \le u(c)` holds, since $`u(b) \le u(c)` for all $`b \in S` ($`u` is monotone).
 ::::
+:::::
 
 # Theorem 8 in Lean
 

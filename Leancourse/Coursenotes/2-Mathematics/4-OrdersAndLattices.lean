@@ -509,18 +509,18 @@ $`a \in X` is a _fixed point_ of $`f` if $`f(a) = a`.
 $`f : L \to L`. An $`a \in L` is a _prefixed point_ of $`f` if
 $`f(a) \le a`, and a _postfixed point_ if $`a \le f(a)`.
 
-*Definition* (lfp, gfp). Let $`L` be a complete lattice and
-$`f : L \to L` monotone. Then
-
-$$`\operatorname{lfp} f := \inf \{a \in L : f(a) \le a\}, \qquad \operatorname{gfp} f := \sup \{a \in L : a \le f(a)\}.`
-
 *Theorem* (Knaster-Tarski). Let $`L` be a complete lattice and
 $`f : L \to L` monotone. Then:
 
-1. $`\operatorname{lfp} f` is the least fixed point of $`f`;
-2. $`\operatorname{gfp} f` is the greatest fixed point of $`f`;
+1. $`\inf \{a \in L : f(a) \le a\}`, the infimum of the prefixed
+   points, is the least fixed point of $`f`;
+2. $`\sup \{a \in L : a \le f(a)\}`, the supremum of the postfixed
+   points, is the greatest fixed point of $`f`;
 3. the fixed points of $`f` form a complete lattice in the induced
    order.
+
+*Notation.* These two fixed points are written $`\operatorname{lfp} f`
+and $`\operatorname{gfp} f`.
 
 *Remark.* The theorem needs only completeness of $`L` and monotonicity
 of $`f`.
@@ -559,7 +559,7 @@ The least fixed point is `OrderHom.lfp` and the greatest is
 
 The lemma `lfp_le` is the proof principle for least fixed points: to
 show `lfp f ≤ a`, it suffices that `a` is a prefixed point.
-`OrderHom.lfp f` is defined by the formula of the definition (lfp, gfp), so the following
+`OrderHom.lfp f` is defined by the formula of part 1 of the theorem, so the following
 equation holds by `rfl`. In the game it is the rule `lfp_def` (world
 *Complete Lattices*).
 

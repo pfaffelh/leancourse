@@ -5,6 +5,7 @@ import Mathlib
 
 open VersoSlides
 open VersoLive
+open scoped ENNReal NNReal
 
 set_option pp.rawOnError true
 
@@ -26,6 +27,8 @@ namespace SlidesOrders
 .reveal section p.tight, .reveal section .tight p { margin: 0.2em 0; line-height: 1.2; }
 .reveal section .tight ol, .reveal section .tight ul { margin-top: 0; margin-bottom: 0; }
 .reveal section .tight li { line-height: 1.1; margin: 0; }
+.reveal section .gclist li { font-size: 0.7em; margin: 0.15em 0; }
+.reveal section .gclist li p { margin: 0; }
 .reveal section table { font-size: 0.62em; margin: 0.2em auto 0.4em; }
 .reveal section table th,
 .reveal section table td { padding: 0.18em 0.9em; }
@@ -404,17 +407,15 @@ In the game: world *Orders*, from the level *The identity is monotone* on.
 
 *Definition* (prefixed, postfixed point). Let $`L` be a preorder and $`f : L \to L`. An $`a \in L` is a _prefixed point_ of $`f` if $`f(a) \le a`, a _postfixed point_ if $`a \le f(a)`.
 
-*Definition* (lfp, gfp). Let $`L` be a complete lattice and $`f : L \to L` monotone. Then
-
-$$`\begin{gathered} \operatorname{lfp} f := \inf \{a \in L : f(a) \le a\}, \\ \operatorname{gfp} f := \sup \{a \in L : a \le f(a)\}. \end{gathered}`
-
 # The Knaster–Tarski theorem
 
 *Theorem* (Knaster–Tarski). Let $`L` be a complete lattice and $`f : L \to L` monotone. Then
 
-1. $`\operatorname{lfp} f` is the least fixed point of $`f`;
-2. $`\operatorname{gfp} f` is the greatest fixed point of $`f`;
+1. $`\inf \{a \in L : f(a) \le a\}`, the infimum of the prefixed points, is the least fixed point of $`f`;
+2. $`\sup \{a \in L : a \le f(a)\}`, the supremum of the postfixed points, is the greatest fixed point of $`f`;
 3. the fixed points of $`f` form a complete lattice in the induced order.
+
+*Notation.* These two fixed points are $`\operatorname{lfp} f` and $`\operatorname{gfp} f`.
 
 *Remark.* Knaster 1928 for $`\mathcal{P}(X)`, Tarski 1955 for complete lattices.
 
@@ -468,22 +469,35 @@ In the game this is the rule `lfp_def` (world *Complete Lattices*).
 `lfp_le` is the proof principle: to bound the least fixed point, find a prefixed point.
 :::
 
-# A least fixed point
+# A fixed point in ℝ≥0∞
+
+*Proposition.* Every monotone $`f : [0,\infty] \to [0,\infty]` has a fixed point. Continuity is not needed.
+
+*Proof.* $`[0,\infty]` is a complete lattice, so Knaster–Tarski applies: $`a = \inf\{x : f(x) \le x\}` is a fixed point (the set contains $`\infty`).
+
+*Non-examples.*
+1. On $`[0,\infty)`, $`x \mapsto x + 1` is monotone and has no fixed point: completeness is needed. On $`[0,\infty]` its fixed point is $`\infty`.
+2. $`f(x) = 1` for $`x < \tfrac12`, $`f(x) = 0` for $`x \ge \tfrac12` has no fixed point; it is antitone.
+
+*Remark.* Other uses of Knaster–Tarski: semantics of recursive definitions; Schröder–Bernstein (an operator on `Set α`); inductive types (1.3: strictly positive = monotone).
+
+# A fixed point in ℝ≥0∞ in Lean
 
 ```live -panel -stretch
-example {X : Type*} :
-    OrderHom.lfp
-      ⟨(fun _ : Set X ↦ (∅ : Set X)),
-        fun _ _ _ ↦ le_refl _⟩
-      = ∅ := by
-  apply le_antisymm
-  · exact OrderHom.lfp_le _ (le_refl _)
-  · exact bot_le
+example (f : ℝ≥0∞ → ℝ≥0∞) (hf : Monotone f) :
+    ∃ x, f x = x :=
+  ⟨OrderHom.lfp ⟨f, hf⟩, OrderHom.map_lfp ⟨f, hf⟩⟩
+
+example : (⊤ : ℝ≥0∞) + 1 = ⊤ := by simp
+
+example : ¬ ∃ x : ℝ≥0, x + 1 = x := by
+  rintro ⟨x, hx⟩
+  have := congrArg (fun y : ℝ≥0 ↦ (y : ℝ)) hx
+  push_cast at this
+  linarith
 ```
 
-`⟨f, proof of monotonicity⟩` builds `α →o α`; `bot_le : ⊥ ≤ a`, and `∅ = ⊥` in `Set X`.
-
-*Remark.* Uses: semantics of recursive definitions; Schröder–Bernstein (an operator on `Set α`); inductive types (1.3: strictly positive = monotone).
+`⟨f, hf⟩ : ℝ≥0∞ →o ℝ≥0∞` bundles `f` with its monotonicity; `ℝ≥0∞` is a complete lattice, `ℝ≥0` is not.
 
 # Galois connections
 
@@ -508,8 +522,6 @@ def GaloisConnection [Preorder α] [Preorder β]
   ∀ a b, l a ≤ b ↔ a ≤ u b
 ```
 
-It has no fields (unlike the structure {name}`GaloisInsertion`). For `gc : GaloisConnection l u` and `a`, `b`, the term `gc a b` is a proof of `l a ≤ b ↔ a ≤ u b`; `(gc a b).mp` and `(gc a b).mpr` are its two directions. In the game the unfolding is the rule `gc_def`.
-
 ```live -panel -stretch
 example {α β : Type*} [Preorder α] [Preorder β]
     {l : α → β} {u : β → α} (gc : GaloisConnection l u)
@@ -519,66 +531,18 @@ example {α β : Type*} [Preorder α] [Preorder β]
 
 # Examples of Galois connections
 
-::::class "small"
-:::table +colHeaders +rowSeps
-*
-  * `l`
-  * `u`
-  * `l a ≤ b ↔ a ≤ u b`
-*
-  * `(· * k)` on `ℕ`
-  * `(· / k)`, `0 < k`
-  * `n * k ≤ m ↔ n ≤ m / k`
-*
-  * `Subgroup.closure`
-  * underlying set
-  * `closure k ≤ K ↔ k ⊆ K` (2.5)
-*
-  * `Int.cast`
-  * `Int.floor`
-  * `(n : ℝ) ≤ x ↔ n ≤ ⌊x⌋`
+:::class "gclist"
+- image $`\dashv` preimage: `f '' s ⊆ t ↔ s ⊆ f ⁻¹' t`, {name}`Set.image_preimage`.
+- preimage $`\dashv` {name}`Set.kernImage`: `f ⁻¹' t ⊆ s ↔ t ⊆ kernImage f s`, {name}`Set.preimage_kernImage`.
+- `(· * k) ⊣ (· / k)` on `ℕ`, `0 < k`: `n * k ≤ m ↔ n ≤ m / k`, {name}`Nat.galoisConnection_mul_div`.
+- `(· - k) ⊣ (· + k)` on `ℕ`: `m - k ≤ n ↔ m ≤ n + k`, {name}`tsub_le_iff_right`.
+- {name}`Int.cast` $`\dashv` {name}`Int.floor`: `(n : ℝ) ≤ x ↔ n ≤ ⌊x⌋`, {name}`Int.gc_coe_floor`.
+- {name}`Int.ceil` $`\dashv` {name}`Int.cast`: `⌈x⌉ ≤ n ↔ x ≤ n`, {name}`Int.gc_ceil_coe`.
+- `(p ∧ ·) ⊣ (p → ·)` on `Prop`: `(p ∧ q → r) ↔ (q → p → r)`, {name}`gc_inf_himp`.
+- {name}`Subgroup.closure` $`\dashv` underlying set: `closure S ≤ H ↔ S ⊆ H`, {name}`Subgroup.gi` (2.5).
 :::
-::::
 
-```live -panel -stretch
-example {α β : Type*} (f : α → β) :
-    GaloisConnection (Set.image f) (Set.preimage f) :=
-  fun _ _ => Set.image_subset_iff
-```
-
-# More Galois connections
-
-```live -panel -stretch
-example (k : ℕ) : GaloisConnection (· - k) (· + k) :=
-  fun _ _ => tsub_le_iff_right
-```
-
-::::class "small"
-:::table +colHeaders +rowSeps
-*
-  * `l`
-  * `u`
-  * `l a ≤ b ↔ a ≤ u b`
-*
-  * `(· - k)` on `ℕ`
-  * `(· + k)`
-  * `m - k ≤ n ↔ m ≤ n + k`
-*
-  * `Int.ceil`
-  * `Int.cast`
-  * `⌈x⌉ ≤ n ↔ x ≤ n`
-*
-  * `(p ∧ ·)` on `Prop`
-  * `(p → ·)`
-  * `(p ∧ q → r) ↔ (q → p → r)`
-*
-  * `f ⁻¹' ·`
-  * `Set.kernImage f`
-  * `f ⁻¹' t ⊆ s ↔ t ⊆ {y | ∀ x, f x = y → x ∈ s}`
-:::
-::::
-
-*Remarks.* `m - k` is the least `n` with `m ≤ n + k`, so `3 - 5 = 0`. `Int.cast` and `f ⁻¹'` have adjoints on both sides: they preserve `⊔` and `⊓`.
+*Remarks.* `kernImage f s = {y | ∀ x, f x = y → x ∈ s}`. Preimage and {name}`Int.cast` have adjoints on both sides, so they preserve `⊔` and `⊓`; image preserves only `⊔`.
 
 # A proof with `f ''` and `f ⁻¹'`
 
@@ -599,9 +563,7 @@ The proof uses only `l a ≤ b ↔ a ≤ u b` and monotonicity, nothing about se
 
 # Eight theorems
 
-Assumed throughout: only `l a ≤ b ↔ a ≤ u b` between preorders.
-
-*Notation.* `l ⊣ u` stands for `GaloisConnection l u`.
+*Setting.* $`A`, $`B` preorders, $`l : A \to B`, $`u : B \to A` with $`l \dashv u`; further hypotheses in each theorem.
 
 ::::class "small"
 :::table +colHeaders +rowSeps
@@ -610,38 +572,52 @@ Assumed throughout: only `l a ≤ b ↔ a ≤ u b` between preorders.
   * statement
 *
   * 1
-  * `a ≤ u (l a)` and `l (u b) ≤ b`
+  * $`a \le u(l(a))` and $`l(u(b)) \le b`
 *
   * 2
-  * `l ⊣ u` iff `l`, `u` monotone and 1 holds
+  * $`l \dashv u` iff $`l`, $`u` are monotone and 1 holds
 *
   * 3
-  * `u b` is the greatest `a` with `l a ≤ b`
+  * $`u(b)` is a greatest element of $`\{a \in A : l(a) \le b\}`
 *
   * 4
-  * `l ∘ u ∘ l = l`; `u ∘ l` is a closure operator
+  * $`l \circ u \circ l = l`, and $`u \circ l` is a closure operator
 *
   * 5
-  * `l` preserves suprema, `u` infima
+  * $`l(a \sqcup a') = l(a) \sqcup l(a')` and $`u(b \sqcap b') = u(b) \sqcap u(b')`
 *
   * 6
-  * duality and composition
+  * $`u \dashv l` between the dual orders; $`l_2 \circ l_1 \dashv u_1 \circ u_2`
 *
   * 7
-  * `l ∘ u = id` iff `u` injective (Galois insertion)
+  * $`l \circ u = \mathrm{id}_B` iff $`u` is injective
 *
   * 8
-  * along a Galois insertion a complete lattice carries over
+  * if $`l \circ u = \mathrm{id}_B` and $`A` is a complete lattice, then so is $`B`
 :::
 ::::
 
 :::class "key"
-Each theorem, proved once, holds for every row of both tables.
+Each theorem, proved once, holds for every Galois connection on the list.
 :::
 
 # Theorem 1: unit and counit
 
-*Theorem 1* (unit and counit). If `l ⊣ u`, then `∀ a, a ≤ u (l a)` and `∀ b, l (u b) ≤ b`.
+*Theorem 1* (unit and counit). Let $`l \dashv u`. Then
+
+1. $`\forall a \in A:\; a \le u(l(a))`,
+2. $`\forall b \in B:\; l(u(b)) \le b`.
+
+*Proof.*
+
+1. Put $`b := l(a)` in the definition. Since $`l(a) \le l(a)` by reflexivity, $`a \le u(l(a))`.
+2. Put $`a := u(b)`. Since $`u(b) \le u(b)`, $`l(u(b)) \le b`.
+
+*Examples.* $`S \subseteq f^{-1}(f(S))`, $`f(f^{-1}(T)) \subseteq T`, $`S \subseteq \langle S \rangle`, $`\lfloor x \rfloor \le x`.
+
+# Theorem 1 in Lean
+
+`gc : GaloisConnection l u` is the hypothesis $`l \dashv u`, and `gc a b : l a ≤ b ↔ a ≤ u b`.
 
 ```live -panel -stretch
 theorem le_u_l' {α β : Type*} [Preorder α] [Preorder β]
@@ -655,19 +631,35 @@ theorem l_u_le' {α β : Type*} [Preorder α] [Preorder β]
   (gc (u b) b).mpr le_rfl
 ```
 
-*Proof.* `b := l a`, resp. `a := u b`, in the definition, and {name}`le_rfl`.
-
-*Examples.* `s ⊆ f ⁻¹' (f '' s)`, `f '' (f ⁻¹' t) ⊆ t`, `k ⊆ closure k`, `(⌊x⌋ : ℝ) ≤ x`.
+`(gc a (l a)).mp le_rfl`: the definition at $`b := l(a)`, applied to reflexivity.
 
 # Theorem 2: monotone maps
 
-*Theorem 2* (monotone maps). `l ⊣ u` iff `l`, `u` are monotone, `∀ a, a ≤ u (l a)` and `∀ b, l (u b) ≤ b`.
+::::class "tight"
+*Theorem 2* (monotone maps). Let $`l : A \to B` and $`u : B \to A`. Then $`l \dashv u` if and only if
+
+1. $`l` is monotone,
+2. $`u` is monotone,
+3. $`\forall a \in A:\; a \le u(l(a))`,
+4. $`\forall b \in B:\; l(u(b)) \le b`.
+
+*Proof.* '⇒': 3 and 4 are Theorem 1. For 1 let $`a \le a'`. By Theorem 1, $`a' \le u(l(a'))`, so $`a \le u(l(a'))` by transitivity, i.e. $`l(a) \le l(a')`. For 2 let $`b \le b'`. Then $`l(u(b)) \le b \le b'`, i.e. $`u(b) \le u(b')`.
+
+'⇐': Let $`a \in A` and $`b \in B`. If $`l(a) \le b`, then $`a \le u(l(a)) \le u(b)` by 3 and 2. If $`a \le u(b)`, then $`l(a) \le l(u(b)) \le b` by 1 and 4.
+::::
+
+# Theorem 2 in Lean
 
 ```live -panel -stretch
 theorem monotone_l' {α β : Type*} [Preorder α] [Preorder β]
     {l : α → β} {u : β → α} (gc : GaloisConnection l u) :
     Monotone l := fun a a' h =>
   (gc a (l a')).mpr (le_trans h (le_u_l' gc a'))
+
+theorem monotone_u' {α β : Type*} [Preorder α] [Preorder β]
+    {l : α → β} {u : β → α} (gc : GaloisConnection l u) :
+    Monotone u := fun b b' h =>
+  (gc (u b) b').mp (le_trans (l_u_le' gc b) h)
 
 example {α β : Type*} [Preorder α] [Preorder β]
     {l : α → β} {u : β → α} (hl : Monotone l)
@@ -677,11 +669,25 @@ example {α β : Type*} [Preorder α] [Preorder β]
     fun h => le_trans (hl h) (h₂ b)⟩
 ```
 
-*Proof.* '⇒': `l` above, `u` dually, Theorem 1. '⇐': the example.
-
 # Theorem 3: uniqueness
 
-*Theorem 3* (uniqueness). If `l ⊣ u`, then `u b` is the greatest `a` with `l a ≤ b`; dually `l a` is the least `b` with `a ≤ u b`. So `l` determines `u` ({name}`GaloisConnection.u_unique`) and vice versa.
+::::class "tight"
+*Theorem 3* (uniqueness). Let $`l \dashv u` and $`b \in B`.
+
+1. $`u(b)` is a greatest element of $`\{a \in A : l(a) \le b\}`, i.e. $`l(u(b)) \le b` and $`\forall a \in A:\; l(a) \le b \Rightarrow a \le u(b)`.
+2. If $`A` is a partial order and also $`l \dashv u'`, then $`u(b) = u'(b)`.
+
+Dually, $`l(a)` is a least element of $`\{b \in B : a \le u(b)\}`, and $`u` determines $`l`.
+
+*Proof.*
+
+1. The first part is Theorem 1, the second is '⇒' of the definition.
+2. By 1 for $`u`, $`l(u(b)) \le b`, so $`u(b) \le u'(b)` by the definition for $`u'`. Likewise $`u'(b) \le u(b)`. Antisymmetry gives $`u(b) = u'(b)`.
+
+*Examples.* $`\lfloor x \rfloor = \max\{n \in \mathbb{Z} : n \le x\}`, $`\lfloor m / k \rfloor = \max\{n \in \mathbb{N} : n k \le m\}`, $`m \mathbin{\dot{-}} k = \min\{n \in \mathbb{N} : m \le n + k\}`, and $`\langle S \rangle` is the least subgroup containing $`S`.
+::::
+
+# Theorem 3 in Lean
 
 ```live -panel -stretch
 theorem isGreatest_u' {α β : Type*} [Preorder α]
@@ -689,35 +695,42 @@ theorem isGreatest_u' {α β : Type*} [Preorder α]
     (gc : GaloisConnection l u)
     (b : β) : IsGreatest {a | l a ≤ b} (u b) :=
   ⟨l_u_le' gc b, fun _ h => (gc _ _).mp h⟩
+
+theorem u_unique' {α β : Type*} [PartialOrder α]
+    [Preorder β] {l : α → β} {u u' : β → α}
+    (gc : GaloisConnection l u)
+    (gc' : GaloisConnection l u') (b : β) : u b = u' b :=
+  le_antisymm ((gc' _ _).mp (l_u_le' gc b))
+    ((gc _ _).mp (l_u_le' gc' b))
 ```
 
-::::class "small"
-:::table +colHeaders +rowSeps
-*
-  * example: adjoint
-  * is the
-*
-  * `⌊x⌋`
-  * greatest `n : ℤ` with `(n : ℝ) ≤ x`
-*
-  * `m / k`
-  * greatest `n` with `n * k ≤ m`
-*
-  * `m - k`
-  * least `n` with `m ≤ n + k`
-*
-  * `closure k`
-  * least subgroup `K` with `k ⊆ K`
-:::
-::::
+In Mathlib: {name}`GaloisConnection.u_unique`, {name}`GaloisConnection.l_unique`.
 
-# Theorem 4: `l ∘ u ∘ l = l`
+# Closure operators
+
+*Definition* (closure operator). Let $`A` be a preorder. A map $`c : A \to A` is a _closure operator_ if
+
+1. $`c` is monotone,
+2. $`\forall a \in A:\; a \le c(a)`,
+3. $`\forall a \in A:\; c(c(a)) = c(a)`.
+
+*Examples.* $`S \mapsto \langle S \rangle` on subsets of a group; $`S \mapsto f^{-1}(f(S))` on subsets of $`X` for $`f : X \to Y`; $`x \mapsto \lceil x \rceil` on $`\mathbb{R}`. Theorem 4 shows that all three come from Galois connections.
+
+# Theorem 4: closure operators
 
 ::::class "tight"
-*Definition* (closure operator). `c : α → α` on a preorder is a _closure operator_ if `Monotone c`, `∀ a, a ≤ c a`, `∀ a, c (c a) = c a`.
+*Theorem 4* (closure operators). Let $`l \dashv u`, and let $`B` be a partial order. Then
 
-*Theorem 4.* If `l ⊣ u`: `l (u (l a)) = l a`, `u (l (u b)) = u b`. So `u ∘ l` is a closure operator.
+1. $`\forall a \in A:\; l(u(l(a))) = l(a)`,
+2. $`u \circ l` is a closure operator on $`A`.
+
+*Proof.*
+
+1. '≤': Theorem 1.2 for $`b := l(a)`. '≥': $`a \le u(l(a))` by Theorem 1.1, and $`l` is monotone by Theorem 2. Antisymmetry in $`B`.
+2. Monotone: composition of monotone maps (Theorem 2). $`a \le u(l(a))`: Theorem 1.1. Idempotent: apply $`u` to both sides of part 1.
 ::::
+
+# Theorem 4 in Lean
 
 ```live -panel -stretch
 theorem l_u_l' {α β : Type*} [Preorder α] [PartialOrder β]
@@ -726,16 +739,35 @@ theorem l_u_l' {α β : Type*} [Preorder α] [PartialOrder β]
   le_antisymm (l_u_le' gc (l a))
     (monotone_l' gc (le_u_l' gc a))
 
+theorem u_l_idem' {α β : Type*} [Preorder α]
+    [PartialOrder β] {l : α → β} {u : β → α}
+    (gc : GaloisConnection l u)
+    (a : α) : u (l (u (l a))) = u (l a) :=
+  congrArg u (l_u_l' gc a)
+
 example {α β : Type*} (f : α → β) (s : Set α) :
     f '' (f ⁻¹' (f '' s)) = f '' s :=
   l_u_l' Set.image_preimage s
 ```
 
-*Examples* (`u ∘ l`). `s ↦ f ⁻¹' (f '' s)`, `k ↦ closure k`, `x ↦ (⌈x⌉ : ℝ)`.
+# Theorem 5: suprema
 
-# Theorem 5: `l` preserves suprema
+::::class "tight"
+*Theorem 5* ($`l` preserves suprema). Let $`l \dashv u`, and let $`A` and $`B` be lattices. Then
 
-*Theorem 5* (`l` preserves suprema). Let `l ⊣ u`. In lattices `l (a ⊔ a') = l a ⊔ l a'`, dually `u (b ⊓ b') = u b ⊓ u b'`. In complete lattices `l (sSup s) = ⨆ a ∈ s, l a` ({name}`GaloisConnection.l_sSup`).
+1. $`\forall a, a' \in A:\; l(a \sqcup a') = l(a) \sqcup l(a')`,
+2. $`\forall b, b' \in B:\; u(b \sqcap b') = u(b) \sqcap u(b')`.
+
+If $`A` and $`B` are complete lattices, then $`l(\sup S) = \sup l(S)` for all $`S \subseteq A`, and dually for $`u` and infima.
+
+*Proof.*
+
+1. '≥': $`a \le a \sqcup a'` and $`l` is monotone, so $`l(a) \le l(a \sqcup a')`; likewise $`l(a') \le l(a \sqcup a')`. Hence $`l(a) \sqcup l(a') \le l(a \sqcup a')`.
+'≤': By the definition this is $`a \sqcup a' \le u(l(a) \sqcup l(a'))`. It suffices to show $`a \le u(l(a) \sqcup l(a'))`, i.e. $`l(a) \le l(a) \sqcup l(a')`, which holds; likewise for $`a'`.
+2. This is 1 for the dual orders (Theorem 6.1). The complete case is the same argument with $`\sup`.
+::::
+
+# Theorem 5 in Lean
 
 ```live -panel -stretch
 theorem l_sup' {α β : Type*} [SemilatticeSup α]
@@ -749,6 +781,8 @@ theorem l_sup' {α β : Type*} [SemilatticeSup α]
   · exact sup_le (monotone_l' gc le_sup_left)
       (monotone_l' gc le_sup_right)
 ```
+
+The proof uses only $`\sqcup`, so {name}`SemilatticeSup` suffices. In Mathlib: {name}`GaloisConnection.l_sup`, {name}`GaloisConnection.u_inf`, {name}`GaloisConnection.l_sSup`.
 
 # Theorem 5, applied
 
@@ -775,11 +809,22 @@ Distributivity of `∧` over `∨` is Theorem 5 for `(p ∧ ·) ⊣ (p → ·)`.
 # Theorem 6: duality and composition
 
 ::::class "tight"
+*Definition* (dual order). For a preorder $`A`, $`A^{\mathrm{op}}` is the set $`A` with $`a \le^{\mathrm{op}} a' :\iff a' \le a`.
+
 *Theorem 6* (duality and composition).
 
-1. If `l ⊣ u`, then `u ⊣ l` from `βᵒᵈ` to `αᵒᵈ` ({name}`GaloisConnection.dual`): each theorem on `l` has a dual on `u`.
-2. If `l₁ ⊣ u₁` and `l₂ ⊣ u₂`, then `l₂ ∘ l₁ ⊣ u₁ ∘ u₂` ({name}`GaloisConnection.compose`).
+1. If $`l \dashv u` from $`A` to $`B`, then $`u \dashv l` from $`B^{\mathrm{op}}` to $`A^{\mathrm{op}}`.
+2. If $`l_1 \dashv u_1` from $`A` to $`B` and $`l_2 \dashv u_2` from $`B` to $`C`, then $`l_2 \circ l_1 \dashv u_1 \circ u_2` from $`A` to $`C`.
+
+*Proof.*
+
+1. $`u(b) \le^{\mathrm{op}} a \iff a \le u(b) \iff l(a) \le b \iff b \le^{\mathrm{op}} l(a)`.
+2. $`l_2(l_1(a)) \le c \iff l_1(a) \le u_2(c) \iff a \le u_1(u_2(c))`.
+
+*Examples.* By 1, Theorem 4 gives $`u(l(u(b))) = u(b)` if $`A` is a partial order. By 2, $`g(f(S)) \subseteq T \iff S \subseteq f^{-1}(g^{-1}(T))`.
 ::::
+
+# Theorem 6 in Lean
 
 ```live -panel -stretch
 theorem compose' {α β γ : Type*} [Preorder α] [Preorder β]
@@ -788,11 +833,14 @@ theorem compose' {α β γ : Type*} [Preorder α] [Preorder β]
     (gc₂ : GaloisConnection l₂ u₂) :
     GaloisConnection (l₂ ∘ l₁) (u₁ ∘ u₂) := fun a c =>
   (gc₂ (l₁ a) c).trans (gc₁ a (u₂ c))
+
+theorem u_l_u' {α β : Type*} [PartialOrder α] [Preorder β]
+    {l : α → β} {u : β → α} (gc : GaloisConnection l u)
+    (b : β) : u (l (u b)) = u b :=
+  l_u_l' gc.dual b
 ```
 
-:::class "tight"
-*Example* (for 2). `g '' ∘ f ''` ⊣ `f ⁻¹' ∘ g ⁻¹'`, i.e. `(g ∘ f) ''` ⊣ `(g ∘ f) ⁻¹'`.
-:::
+$`A^{\mathrm{op}}` is `αᵒᵈ`, and {name}`GaloisConnection.dual` is part 1. `u_l_u'` is Theorem 4 applied to `gc.dual`.
 
 # Galois insertions
 
@@ -814,9 +862,20 @@ theorem compose' {α β γ : Type*} [Preorder α] [Preorder β]
 
 In Lean, {name}`GaloisInsertion` is a structure with the fields `gc`, `le_l_u : ∀ b, b ≤ l (u b)` and a function `choice` that only controls definitional equalities.
 
-# Theorem 7: Galois insertions in Lean
+# Theorem 7: Galois insertions
 
-*Theorem 7* (Galois insertions). Let `l ⊣ u` between partial orders. Then `∀ b, l (u b) = b` iff `u` is injective.
+*Theorem 7* (Galois insertions). Let $`l \dashv u`, and let $`A` and $`B` be partial orders. Then
+
+$$`(\forall b \in B:\; l(u(b)) = b) \iff u \text{ is injective}.`
+
+*Proof.*
+
+- '⇒': If $`u(b) = u(b')`, then $`b = l(u(b)) = l(u(b')) = b'`.
+- '⇐': Let $`b \in B`. By Theorem 6, $`u(l(u(b))) = u(b)`. Since $`u` is injective, $`l(u(b)) = b`.
+
+*Remark.* '⇒' uses neither $`l \dashv u` nor the partial orders.
+
+# Theorem 7 in Lean
 
 ```live -panel -stretch
 theorem u_injective' {α β : Type*} [Preorder α]
@@ -828,12 +887,21 @@ theorem l_u_eq' {α β : Type*} [PartialOrder α]
     [PartialOrder β] {l : α → β} {u : β → α}
     (gc : GaloisConnection l u) (hu : Function.Injective u)
     (b : β) : l (u b) = b :=
-  hu (gc.u_l_u_eq_u b)
+  hu (u_l_u' gc b)
 ```
 
 # Theorem 8: lattices carry over
 
-*Theorem 8* (lattices carry over). If `l ⊣ u` is a Galois insertion and `α` a complete lattice, each `S ⊆ β` has the supremum `l (sSup (u '' S))`, so `β` is a complete lattice.
+::::class "tight"
+*Theorem 8* (lattices carry over). Let $`A` be a complete lattice, $`B` a partial order, and $`l \dashv u` with $`l(u(b)) = b` for all $`b \in B`. Then every $`S \subseteq B` has the least upper bound $`l(\sup u(S))`. In particular, $`B` is a complete lattice.
+
+*Proof.* Let $`s := \sup u(S)`.
+
+- Upper bound: for $`b \in S`, $`u(b) \le s`, so $`b = l(u(b)) \le l(s)`, since $`l` is monotone.
+- Least: let $`c` be an upper bound of $`S`. By the definition, $`l(s) \le c \iff s \le u(c)`. And $`s \le u(c)` holds, since $`u(b) \le u(c)` for all $`b \in S` ($`u` is monotone).
+::::
+
+# Theorem 8 in Lean
 
 ```live -panel -stretch
 theorem isLUB_l_sSup {α β : Type*} [CompleteLattice α]
@@ -845,8 +913,10 @@ theorem isLUB_l_sSup {α β : Type*} [CompleteLattice α]
     exact monotone_l' gc (le_sSup ⟨b, hb, rfl⟩)
   · refine (gc _ _).mpr (sSup_le ?_)
     rintro _ ⟨b, hb, rfl⟩
-    exact gc.monotone_u (hc hb)
+    exact monotone_u' gc (hc hb)
 ```
+
+In Mathlib: {name}`GaloisInsertion.liftCompleteLattice`.
 
 # Generated substructures
 

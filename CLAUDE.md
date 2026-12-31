@@ -3881,3 +3881,40 @@ gleichen Namens im Deck 1-3, mit Con-Leche in der Schlusszeile.
   `:::class "mslide"`, der Selektor `:has(.thm, .proof, .mslide)`.
 - Deck 2-4, *Drawing an order*: lief seitlich ueber (auch live);
   Definition im Kasten, Bilder 200 px, Beschriftungen kleiner.
+
+## 2026-12-31 (3) -- `?debug=1` auf den Decks; Definitionen in 2.5 nur mit dem, was dazukommt
+
+- **Fehleranzeige:** `SlidesMain.lean` (`debugJs`, erstes Element von
+  `deckHead`) zeigt mit `?debug=1` in der Adresse oben einen Kasten:
+  Browserkennung, `typeof katex`, `typeof Reveal`, gerenderte Formeln
+  (`code.math .katex` / `code.math`), ob das Lean-Panel da ist, und alle
+  Skriptfehler und fehlgeschlagenen Downloads. ES5, damit es auch dort
+  laeuft, wo andere Skripte scheitern. Ohne den Parameter wirkungslos.
+- **Anlass:** Auf dem iPhone des Autors (Safari, iOS 27.2) standen in
+  Deck 2-5 die Formeln roh als TeX, und das Lean-Panel fehlte, also
+  liefen weder `katex.min.js` noch `live.js`. Nicht nachstellbar:
+  WebKit per Playwright mit iPhone- und Mac-Kennung renderte alles.
+  Nach dem naechsten Deploy war es weg, in beiden Modi (mobil und
+  Desktop-Website). Vermutlich eine defekte Kopie im Cache von Safari.
+  Wenn es wieder auftritt: zuerst `?debug=1`.
+- **WebKit lokal testen:** `npm i playwright` im Scratchpad,
+  `npx playwright install webkit`. Fehlende Bibliotheken ohne `sudo`:
+  `apt-get download libavif16 libmanette-0.2-0 libgav1-2 libbacktrace0
+  libhidapi-hidraw0`, mit `dpkg -x` entpacken, die `.so` nach
+  `~/.cache/ms-playwright/webkit-*/minibrowser-wpe/lib/` kopieren
+  (`LD_LIBRARY_PATH` wird von `pw_run.sh` ueberschrieben), dann mit
+  `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1` starten.
+- **Kapitel und Deck 2.5:** jede Definition nennt den Begriff, auf dem
+  sie aufbaut, und nur das, was dazukommt (Wunsch des Autors): Gruppe =
+  Monoid mit `a⁻¹a = e`; Ring = abelsche Gruppe `(R, +, 0)` mit `·` und
+  `1`, `(R, ·, 1)` Monoid, Distributivitaet; geordneter Ring vor strikt
+  geordnetem; Ringhomomorphismus = Monoidhomomorphismus fuer `(·, 1)`
+  und `(+, 0)`; neu *Untermonoid*, Untergruppe = Untermonoid mit
+  Inversen, Ideal = Untermonoid von `(R, +, 0)` mit `r a ∈ I`. So auch
+  in Mathlib (`Subgroup` erweitert `Submonoid`, `RingHom` erweitert
+  `→*` und `→+`, `Submodule` erweitert `AddSubmonoid`).
+- **Spielvergleich 2.5 / ag (offen):** keine Widersprueche. Im Spiel,
+  aber nicht im Kapitel: `BadGroup`, Eindeutigkeit des Inversen,
+  `g² = e` ⇒ abelsch, injektiv ⇔ Kern trivial, `Subgroup.gc_map_comap`,
+  Vereinigung zweier Untergruppen, Boolescher Ring, Ideal mit Einheit,
+  Koerper hat zwei Ideale, Beweis des chinesischen Restsatzes.

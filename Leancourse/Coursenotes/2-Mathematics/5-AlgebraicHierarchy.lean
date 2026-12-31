@@ -174,20 +174,18 @@ example (a : ℕ) : a + 0 = a :=
 tag := "groups"
 %%%
 
-*Definition* (group). A _group_ is a set $`G` with an operation
-$`\cdot`, an element $`e \in G` and a map $`a \mapsto a^{-1}` such that
+*Definition* (group). A _group_ is a monoid $`G` with a map
+$`a \mapsto a^{-1}` such that
 
-$$`\forall a, b, c \in G:\quad (a b) c = a (b c), \qquad e a = a, \qquad a e = a, \qquad a^{-1} a = e.`
-
-*Remark.* So a group is a monoid with a map $`a \mapsto a^{-1}` satisfying
-$`a^{-1} a = e`.
+$$`\forall a \in G:\quad a^{-1} a = e.`
 
 *Lemma.* $`\forall a \in G:\; a a^{-1} = e`. Only the left inverse is
 an axiom.
 
-*Remark.* The axiom $`a e = a` follows from the other three. The
-game's world *Group Axioms* works with these three only and proves
-$`a e = a` and $`a a^{-1} = e` from them.
+*Remark.* Written out, a group has four axioms: $`(ab)c = a(bc)`,
+$`e a = a`, $`a e = a`, $`a^{-1} a = e`. The axiom $`a e = a` follows
+from the other three. The game's world *Group Axioms* works with these
+three only and proves $`a e = a` and $`a a^{-1} = e` from them.
 
 *Definition* (abelian group). A group $`G` is _abelian_ if
 $`\forall a, b \in G:\; ab = ba`.
@@ -270,9 +268,9 @@ the `add_` versions.
 tag := "rings-and-fields"
 %%%
 
-*Definition* (ring). A _ring_ is a set $`R` with $`+`, $`\cdot`,
-$`0`, $`1` and a map $`a \mapsto -a` such that $`(R, +, 0)` is an
-abelian group, $`(R, \cdot, 1)` is a monoid, and
+*Definition* (ring). A _ring_ is an abelian group $`(R, +, 0)`, with
+inverse $`a \mapsto -a`, together with an operation $`\cdot` and an
+element $`1 \in R` such that $`(R, \cdot, 1)` is a monoid and
 
 $$`\begin{gathered} \forall a, b, c \in R:\quad a (b + c) = ab + ac, \qquad (a + b) c = ac + bc, \\ 0 \cdot a = 0 = a \cdot 0. \end{gathered}`
 
@@ -396,18 +394,20 @@ tag := "ordered-rings"
 number := false
 %%%
 
-*Definition* (strictly ordered ring). A ring $`R` with a partial
-order $`\le` is _strictly ordered_ if $`0 \le 1`,
-$`\exists\, x, y \in R:\; x \ne y`, and
-
-$$`\begin{gathered} \forall a, b, c \in R:\quad a \le b \Rightarrow a + c \le b + c, \qquad a + b \le a + c \Rightarrow b \le c, \\ 0 < c \wedge a < b \;\Rightarrow\; c a < c b \;\wedge\; a c < b c. \end{gathered}`
-
-*Remark.* _Strict_ refers to the last law, with $`<`.
-
 *Definition* (ordered ring). A ring $`R` with a partial order $`\le`
 is _ordered_ if $`0 \le 1` and
 
 $$`\forall a, b, c \in R:\quad a \le b \Rightarrow a + c \le b + c, \qquad 0 \le c \wedge a \le b \;\Rightarrow\; c a \le c b \;\wedge\; a c \le b c.`
+
+*Definition* (strictly ordered ring). A ring $`R` with a partial
+order $`\le` is _strictly ordered_ if it satisfies the first two laws
+of an ordered ring ($`0 \le 1` and $`a \le b \Rightarrow a + c \le b + c`)
+and
+
+$$`\begin{gathered} \exists\, x, y \in R:\; x \ne y, \qquad \forall a, b, c \in R:\quad a + b \le a + c \Rightarrow b \le c, \\ 0 < c \wedge a < b \;\Rightarrow\; c a < c b \;\wedge\; a c < b c. \end{gathered}`
+
+*Remark.* _Strict_ refers to the last law, with $`<`. Every strictly
+ordered ring is ordered (`IsStrictOrderedRing.toIsOrderedRing`).
 
 *In Lean.* Ordered variants are mixins. A _mixin_ is a `Prop`-valued
 class that adds laws relating classes already present. The order comes
@@ -456,9 +456,9 @@ define a group homomorphism by $`f(ab) = f(a) f(b)` alone. Between
 monoids it is not redundant, since cancelling is not available.
 
 *Definition* (ring homomorphism). A map $`f : R \to S` between rings
-is a _ring homomorphism_ if $`f(0) = 0`, $`f(1) = 1` and
-
-$$`\forall a, b \in R:\quad f(a + b) = f(a) + f(b), \qquad f(ab) = f(a)\, f(b).`
+is a _ring homomorphism_ if it is a monoid homomorphism
+$`(R, \cdot, 1) \to (S, \cdot, 1)` and a monoid homomorphism
+$`(R, +, 0) \to (S, +, 0)`.
 
 *Definition* (kernel). The _kernel_ of a group homomorphism
 $`f : G \to H` is
@@ -537,10 +537,18 @@ in the next two sections.
 tag := "substructures"
 %%%
 
-*Definition* (subgroup). A subset $`H \subseteq G` of a group $`G` is
-a _subgroup_ if
+*Definition* (submonoid). A subset $`H \subseteq M` of a monoid $`M`
+is a _submonoid_ if
 
-$$`e \in H, \qquad \forall a, b \in H:\; ab \in H, \qquad \forall a \in H:\; a^{-1} \in H.`
+$$`e \in H, \qquad \forall a, b \in H:\; ab \in H.`
+
+*Definition* (subgroup). A submonoid $`H` of a group $`G` is a
+_subgroup_ if
+
+$$`\forall a \in H:\; a^{-1} \in H.`
+
+*Example.* $`\mathbb N` is a submonoid of $`(\mathbb Z, +, 0)`, but no
+subgroup.
 
 *Examples.* $`n\mathbb Z \subseteq \mathbb Z`; $`\{e\}` and $`G`; the
 kernel of a homomorphism; the even permutations $`A_n \subseteq S_n`.
@@ -570,9 +578,9 @@ $`f(a) = e`, then $`f(g a g^{-1}) = f(g)\, e\, f(g)^{-1} = e`.
 - `Subring R` : a subring of `R`.
 - `Ideal R` : an ideal of a (commutative) ring `R`.
 
-These are *bundled*: a `Subgroup G` is a structure consisting of a
-carrier set together with three closure proofs (fields `one_mem'`,
-`mul_mem'`, `inv_mem'`). In proofs one uses the lemmas `one_mem`,
+These are *bundled*: a `Subgroup G` extends a `Submonoid G`, a carrier
+set with the closure proofs `one_mem'` and `mul_mem'`, by the field
+`inv_mem'`. In proofs one uses the lemmas `one_mem`,
 `mul_mem`, `inv_mem`. They are stated for every type of sub-objects
 (classes `OneMemClass`, `MulMemClass`, `InvMemClass`), so the same
 names work for subgroups, submonoids and subrings. The dot notation
@@ -654,15 +662,15 @@ subgroups, ideals and subrings.
 tag := "quotients"
 %%%
 
-*Definition* (ideal). A subset $`I \subseteq R` of a commutative ring
-$`R` is an _ideal_ if
+*Definition* (ideal). A submonoid $`I` of $`(R, +, 0)`, for a
+commutative ring $`R`, is an _ideal_ if
 
-$$`0 \in I, \qquad \forall a, b \in I:\; a + b \in I, \qquad \forall r \in R,\; a \in I:\; r a \in I.`
+$$`\forall r \in R,\; a \in I:\quad r a \in I.`
 
 *Remark.* Then $`-a = (-1)\, a \in I`, so $`I` is an additive
 subgroup, as in the textbook definition. In Mathlib, `Ideal R` is
-`Submodule R R`: a submodule has exactly these three closure
-properties, with the scalar multiplication $`r \cdot a = r a`.
+`Submodule R R`: a submodule extends an additive submonoid by exactly
+this condition, with the scalar multiplication $`r \cdot a = r a`.
 
 *Examples.* $`(n) = n\mathbb Z \subseteq \mathbb Z`; $`\{0\}` and
 $`R`; the kernel of a ring homomorphism.

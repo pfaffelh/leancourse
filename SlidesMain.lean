@@ -81,9 +81,46 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 "
 
+/--
+Diagnosis for browsers we cannot test (iOS): with `?debug=1` in the address, a box at the top
+lists the browser, whether KaTeX and Reveal loaded, how many formulas are rendered, and every
+script error and failed download. ES5 only, and first in the `head`, so that it sees the errors
+of all later scripts. Without `?debug=1` it does nothing.
+-/
+def debugJs : String := "
+(function () {
+  if (!/[?&]debug=1/.test(location.search)) return;
+  var log = [];
+  window.addEventListener('error', function (e) {
+    var t = e.target;
+    if (t && t !== window && (t.src || t.href)) log.push('load failed: ' + (t.src || t.href));
+    else log.push('error: ' + e.message + ' @ ' + (e.filename || '') + ':' + e.lineno + ':' + e.colno);
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) {
+    log.push('rejection: ' + ((e.reason && e.reason.message) || e.reason));
+  });
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      var d = document.createElement('pre');
+      d.style.cssText = 'position:fixed;left:0;top:0;right:0;z-index:99999;background:#fff;color:#000;' +
+        'font:12px monospace;white-space:pre-wrap;max-height:60vh;overflow:auto;' +
+        'border-bottom:2px solid red;padding:6px;margin:0';
+      var all = document.querySelectorAll('code.math').length;
+      var done = document.querySelectorAll('code.math .katex').length;
+      d.textContent = ['UA: ' + navigator.userAgent, 'katex: ' + typeof window.katex,
+        'Reveal: ' + typeof window.Reveal, 'math rendered: ' + done + ' / ' + all,
+        'live panel: ' + !!document.querySelector('.live-panel')]
+        .concat(log.length ? log : ['no errors']).join('\\n');
+      document.body.appendChild(d);
+    }, 1500);
+  });
+})();
+"
+
 open Verso.Output.Html in
 /-- Tab icon, back-link and live Lean, added to the `head` of every deck. -/
 def deckHead : Array Verso.Output.Html := #[
+  {{ <script>{{Verso.Output.Html.text false debugJs}}</script> }},
   {{ <link rel="icon" type="image/svg+xml" href="../../static/favicon.svg" /> }},
   {{ <link rel="icon" type="image/png" sizes="32x32" href="../../static/favicon-32.png" /> }},
   {{ <style>{{Verso.Output.Html.text false backLinkCss}}</style> }},

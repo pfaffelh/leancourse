@@ -142,9 +142,9 @@ example (a b c : ℕ) : a + b + c = a + (b + c) :=
 
 :::::class "thm"
 ::::vstack
-*Definition (group).* A _group_ is a set $`G` with an operation $`\cdot`, an element $`e \in G` and a map $`a \mapsto a^{-1}` such that
+*Definition (group).* A _group_ is a monoid $`G` with a map $`a \mapsto a^{-1}` such that
 
-$$`\forall a, b, c \in G:\; (a b) c = a (b c), \quad e\, a = a, \quad a\, e = a, \quad a^{-1} a = e.`
+$$`\forall a \in G:\quad a^{-1} a = e.`
 ::::
 :::::
 
@@ -154,7 +154,7 @@ $$`\forall a, b, c \in G:\; (a b) c = a (b c), \quad e\, a = a, \quad a\, e = a,
 ::::
 :::::
 
-*Remark.* The game's own class `WeakGroup` (not Mathlib's `Group`) also drops $`a e = a`; it follows from the other three axioms.
+*Remark.* Written out: $`(ab)c = a(bc)`, $`e a = a`, $`a e = a`, $`a^{-1} a = e`. The game's own class `WeakGroup` (not Mathlib's `Group`) drops $`a e = a`; it follows from the other three axioms.
 
 :::::class "thm"
 ::::vstack
@@ -206,7 +206,7 @@ A lemma proved for `[Group G]` applies to every group in Mathlib.
 
 :::::class "thm"
 ::::vstack
-*Definition (ring).* A _ring_ is a set $`R` with $`+`, $`\cdot`, $`0`, $`1`, $`a \mapsto -a` such that $`(R, +, 0)` is an abelian group, $`(R, \cdot, 1)` is a monoid, and
+*Definition (ring).* A _ring_ is an abelian group $`(R, +, 0)`, with inverse $`a \mapsto -a`, together with an operation $`\cdot` and an element $`1 \in R` such that $`(R, \cdot, 1)` is a monoid and
 
 $$`\begin{gathered} \forall a, b, c \in R:\quad a (b + c) = ab + ac, \qquad (a + b) c = ac + bc, \\ 0 \cdot a = 0 = a \cdot 0. \end{gathered}`
 ::::
@@ -302,9 +302,17 @@ The instance is a function of `n`: `CommRing (ZMod n)` is a type that depends on
 
 :::::class "thm"
 ::::vstack
-*Definition (strictly ordered ring).* A ring with a partial order $`\le` is _strictly ordered_ if $`0 \le 1`, $`\exists\, x \ne y`, and for all $`a, b, c`: $`a \le b \Rightarrow a + c \le b + c`; $`a + b \le a + c \Rightarrow b \le c`; $`0 < c \wedge a < b \Rightarrow c a < c b \wedge a c < b c`.
+*Definition (ordered ring).* A ring with a partial order $`\le` is _ordered_ if $`0 \le 1` and for all $`a, b, c`: $`a \le b \Rightarrow a + c \le b + c`; $`0 \le c \wedge a \le b \Rightarrow c a \le c b \wedge a c \le b c`.
 ::::
 :::::
+
+:::::class "thm"
+::::vstack
+*Definition (strictly ordered ring).* A ring with a partial order is _strictly ordered_ if it satisfies the first two laws of an ordered ring and $`\exists\, x \ne y`; $`a + b \le a + c \Rightarrow b \le c`; $`0 < c \wedge a < b \Rightarrow c a < c b \wedge a c < b c`.
+::::
+:::::
+
+*Remark.* Every strictly ordered ring is ordered.
 
 # Ordered rings in Lean
 
@@ -346,7 +354,7 @@ $$`f(e) = e, \qquad \forall a, b \in M:\; f(ab) = f(a)\, f(b).`
 
 :::::class "thm"
 ::::vstack
-*Definition (ring homomorphism).* A map $`f : R \to S` between rings is a _ring homomorphism_ if $`f(0) = 0`, $`f(1) = 1` and $`\forall a, b \in R:\; f(a + b) = f(a) + f(b) \wedge f(ab) = f(a) f(b)`.
+*Definition (ring homomorphism).* A map $`f : R \to S` between rings is a _ring homomorphism_ if it is a monoid homomorphism $`(R, \cdot, 1) \to (S, \cdot, 1)` and $`(R, +, 0) \to (S, +, 0)`.
 ::::
 :::::
 
@@ -380,13 +388,17 @@ example (f : ℤ →+* ℚ) : f 0 = 0 := map_zero f
 
 :::::class "thm"
 ::::vstack
-*Definition (subgroup).* A subset $`H \subseteq G` of a group $`G` is a _subgroup_ if
-
-$$`e \in H, \qquad \forall a, b \in H:\; ab \in H, \qquad \forall a \in H:\; a^{-1} \in H.`
+*Definition (submonoid).* A subset $`H \subseteq M` of a monoid $`M` is a _submonoid_ if $`e \in H` and $`\forall a, b \in H:\; ab \in H`.
 ::::
 :::::
 
-*Examples.* $`n\mathbb Z \subseteq \mathbb Z`; $`\{e\}` and $`G`; the kernel of a homomorphism; the even permutations $`A_n \subseteq S_n`.
+:::::class "thm"
+::::vstack
+*Definition (subgroup).* A submonoid $`H` of a group $`G` is a _subgroup_ if $`\forall a \in H:\; a^{-1} \in H`.
+::::
+:::::
+
+*Examples.* $`n\mathbb Z \subseteq \mathbb Z`; $`\{e\}` and $`G`; the kernel of a homomorphism; the even permutations $`A_n \subseteq S_n`. $`\mathbb N \subseteq (\mathbb Z, +, 0)` is a submonoid, but no subgroup.
 
 :::::class "thm"
 ::::vstack
@@ -416,7 +428,7 @@ $$`\forall n \in N,\; g \in G:\quad g\, n\, g^{-1} \in N.`
 
 # Subgroups in Lean
 
-`Subgroup G` is a structure: a carrier set and three closure proofs (fields `one_mem'`, `mul_mem'`, `inv_mem'`). In proofs use the lemmas {name}`one_mem`, {name}`mul_mem`, {name}`inv_mem`.
+`Subgroup G` extends `Submonoid G` (a carrier set with `one_mem'`, `mul_mem'`) by the field `inv_mem'`. In proofs use the lemmas {name}`one_mem`, {name}`mul_mem`, {name}`inv_mem`.
 
 ```live -panel -stretch
 example {G : Type*} [Group G] (H : Subgroup G) {a b : G}
@@ -451,13 +463,13 @@ The order API applies to subgroups, ideals and subrings.
 
 :::::class "thm"
 ::::vstack
-*Definition (ideal).* A subset $`I \subseteq R` of a commutative ring $`R` is an _ideal_ if
+*Definition (ideal).* A submonoid $`I` of $`(R, +, 0)`, for a commutative ring $`R`, is an _ideal_ if
 
-$$`0 \in I, \qquad \forall a, b \in I:\; a + b \in I, \qquad \forall r \in R,\; a \in I:\; r a \in I.`
+$$`\forall r \in R,\; a \in I:\quad r a \in I.`
 ::::
 :::::
 
-*Remark.* Then $`-a = (-1)\, a \in I`, so $`I` is an additive subgroup, as in the textbook definition. In Mathlib, `Ideal R` is `Submodule R R`.
+*Remark.* Then $`-a = (-1)\, a \in I`, so $`I` is an additive subgroup, as in the textbook definition. In Mathlib, `Ideal R` is `Submodule R R`, an additive submonoid with this condition.
 
 *Examples.* $`(n) = n\mathbb Z \subseteq \mathbb Z`; the kernel of a ring homomorphism.
 

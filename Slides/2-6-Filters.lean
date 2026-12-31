@@ -28,6 +28,17 @@ open Filter Topology
 #doc (Slides) "Filters in Mathlib" =>
 
 ```css
+.reveal section:has(.thm, .proof, .mslide) h2 { text-align: left; font-size: 1.05em; border-bottom: 2px solid #34499a; padding-bottom: 0.15em; margin-bottom: 0.4em; }
+.reveal section:has(.thm, .proof, .mslide) p { text-align: left; font-size: 0.68em; margin: 0.3em 0; line-height: 1.25; }
+.reveal section:has(.thm, .proof, .mslide) ol, .reveal section:has(.thm, .proof, .mslide) ul { display: block; margin: 0.1em 0 0.1em 1.6em; }
+.reveal section:has(.thm, .proof, .mslide) li { font-size: 0.68em; margin: 0.05em 0; line-height: 1.25; }
+.reveal section:has(.thm, .proof, .mslide) li p { font-size: 1em; margin: 0; }
+.reveal .r-vstack.thm, .reveal .r-vstack.proof { align-items: stretch; justify-content: flex-start; }
+.reveal .r-vstack.thm { background: #eef0f7; border-radius: 6px; box-shadow: 2px 3px 6px rgba(0,0,0,0.25); padding: 0 0.6em 0.15em; margin: 0.2em 0 0.35em; overflow: hidden; }
+.reveal .r-vstack.thm > p:first-child { margin-top: 0; }
+.reveal .r-vstack.thm > p:first-child > strong:first-child { display: block; background: #34499a; color: #fff; font-weight: normal; margin: 0 -0.88em 0.2em; padding: 0.06em 0.88em; }
+.reveal section:has(.thm, .proof, .mslide) .katex-display { margin: 0.2em 0; }
+.reveal .r-vstack.proof::after { content: "\25A1"; align-self: flex-end; font-size: 0.8em; margin-top: -1.3em; }
 .reveal section p { font-size: 0.8em; line-height: 1.32; margin: 0.42em 0; }
 .reveal section p.key, .reveal section .key p { color: #1b91ff; }
 .reveal section table { font-size: 0.62em; margin: 0.2em auto 0.4em; }
@@ -57,11 +68,23 @@ the names on the Lean slides are the names of the game.
 
 Three $`\varepsilon`-$`\delta` definitions from analysis:
 
-- *Definition* (limit of a sequence). $`a_n \to l \;:\iff\; \forall \varepsilon > 0, \exists N, \forall n \ge N, |a_n - l| < \varepsilon`
+:::::class "thm"
+::::vstack
+*Definition (limit of a sequence).* $`a_n \to l \;:\iff\; \forall \varepsilon > 0, \exists N, \forall n \ge N, |a_n - l| < \varepsilon`
+::::
+:::::
 
-- *Definition* (limit of a function). $`f(x) \to l` as $`x \to x_0` $`:\iff\; \forall \varepsilon > 0, \exists \delta > 0, \forall x, 0 < |x - x_0| < \delta \Rightarrow |f(x) - l| < \varepsilon`
+:::::class "thm"
+::::vstack
+*Definition (limit of a function).* $`f(x) \to l` as $`x \to x_0` $`:\iff\; \forall \varepsilon > 0, \exists \delta > 0, \forall x, 0 < |x - x_0| < \delta \Rightarrow |f(x) - l| < \varepsilon`
+::::
+:::::
 
-- *Definition* (limit at infinity). $`f(x) \to \infty` as $`x \to \infty` $`:\iff\; \forall M, \exists N, \forall x \ge N, f(x) \ge M`
+:::::class "thm"
+::::vstack
+*Definition (limit at infinity).* $`f(x) \to \infty` as $`x \to \infty` $`:\iff\; \forall M, \exists N, \forall x \ge N, f(x) \ge M`
+::::
+:::::
 
 :::class "key"
 One shape: *for good enough inputs, the output lies in a given set.*
@@ -74,7 +97,9 @@ The point is only that the three look alike.
 
 # The idea
 
+:::class "mslide"
 *Remark* (heuristic). A filter on $`X` is a _generalized subset_ of $`X`. Every subset gives a filter. Other filters stand for ideas no single subset describes: an infinitesimal neighbourhood of a point, a neighbourhood of $`\infty`.
+:::
 
 Newton wanted $`dx` to be a number infinitesimally close to $`0`.
 A filter is how we get that back.
@@ -90,11 +115,15 @@ That move is the whole trick.
 
 # Filters
 
-*Definition* (filter). Let $`X` be a set. A _filter_ on $`X` is a collection $`\mathcal F` of subsets of $`X` with
+:::::class "thm"
+::::vstack
+*Definition (filter).* Let $`X` be a set. A _filter_ on $`X` is a collection $`\mathcal F` of subsets of $`X` with
 
 1. $`X \in \mathcal F`,
 2. $`\forall A, B \subseteq X:\; A \in \mathcal F \wedge A \subseteq B \Rightarrow B \in \mathcal F`,
 3. $`\forall A, B \subseteq X:\; A \in \mathcal F \wedge B \in \mathcal F \Rightarrow A \cap B \in \mathcal F`.
+::::
+:::::
 
 *Examples.* The sets containing a point $`x_0`; the subsets of $`\mathbb N` containing a tail $`\{N, N+1, \dots\}`; the subsets of $`\mathbb R` containing an interval $`(x - \varepsilon, x + \varepsilon)`.
 
@@ -156,13 +185,21 @@ filter: 𝓟 s ⊓ 𝓟 sᶜ = ⊥. Game, world Filters: these three rules.
 
 # The order on filters
 
-*Definition* (order on filters). For filters $`\mathcal F, \mathcal G` on $`X`:
+:::::class "thm"
+::::vstack
+*Definition (order on filters).* For filters $`\mathcal F, \mathcal G` on $`X`:
 
 $$`\mathcal F \le \mathcal G \;:\iff\; \forall A \subseteq X:\; A \in \mathcal G \Rightarrow A \in \mathcal F, \quad \text{that is,} \quad \mathcal G \subseteq \mathcal F.`
+::::
+:::::
 
 *Remark.* The inclusion is _reversed_. As generalized subsets, $`\mathcal F \le \mathcal G` says "$`\mathcal F` lies inside $`\mathcal G`": every set that contains $`\mathcal G` contains $`\mathcal F`.
 
+:::::class "thm"
+::::vstack
 *Lemma.* The smallest filter $`\bot` contains all subsets of $`X`; the largest is $`\top = \{X\}`. The supremum $`\mathcal F \sqcup \mathcal G = \mathcal F \cap \mathcal G` consists of the sets in both.
+::::
+:::::
 
 :::class "key"
 The smaller the filter, the more sets it has. Read $`\mathcal F \le \mathcal G` as "$`\mathcal F` is finer than $`\mathcal G`".
@@ -217,17 +254,25 @@ Every proof about `≤` on filters starts like this: `rw [le_def]`, `intro S hS`
 
 # Principal filters
 
-*Definition* (principal filter). For $`A \subseteq X`, the _principal filter_ of $`A` is
+:::::class "thm"
+::::vstack
+*Definition (principal filter).* For $`A \subseteq X`, the _principal filter_ of $`A` is
 
 $$`\mathcal P_A = \{ B \subseteq X : A \subseteq B \}.`
+::::
+:::::
 
 *Remark.* It is the generalized subset given by the ordinary subset $`A`.
 
+:::::class "thm"
+::::vstack
 *Lemma.* For $`A, B \subseteq X` and a filter $`\mathcal F` on $`X`:
 
 - $`\mathcal P_A \le \mathcal P_B \iff A \subseteq B`: on principal filters, $`\le` is $`\subseteq`.
 - $`\mathcal F \le \mathcal P_A \iff A \in \mathcal F`.
 - $`\mathcal P_X = \top` and $`\mathcal P_\emptyset = \bot`.
+::::
+:::::
 
 # Principal filters in Lean
 
@@ -250,11 +295,23 @@ On principal filters, `≤` is `⊆`.
 
 # Infima of filters
 
-*Definition* (meet). For filters $`\mathcal F, \mathcal G` on $`X`: $`\mathcal F \sqcap \mathcal G = \{A \cap B : A \in \mathcal F,\; B \in \mathcal G\}`.
+:::::class "thm"
+::::vstack
+*Definition (meet).* For filters $`\mathcal F, \mathcal G` on $`X`: $`\mathcal F \sqcap \mathcal G = \{A \cap B : A \in \mathcal F,\; B \in \mathcal G\}`.
+::::
+:::::
 
+:::::class "thm"
+::::vstack
 *Lemma.* With $`\le`, the filters on $`X` form a complete lattice. $`\mathcal F \sqcap \mathcal G` is the infimum of $`\mathcal F` and $`\mathcal G`. Every family $`(\mathcal F_i)_{i \in I}` has an infimum $`\inf_i \mathcal F_i`, the largest filter below all $`\mathcal F_i`.
+::::
+:::::
 
-*Lemma* (directed infima). Let $`I \neq \emptyset` and $`\forall i, j \;\exists k:\; \mathcal F_k \le \mathcal F_i \wedge \mathcal F_k \le \mathcal F_j`. Then $`A \in \inf_i \mathcal F_i \iff \exists i:\; A \in \mathcal F_i`.
+:::::class "thm"
+::::vstack
+*Lemma (directed infima).* Let $`I \neq \emptyset` and $`\forall i, j \;\exists k:\; \mathcal F_k \le \mathcal F_i \wedge \mathcal F_k \le \mathcal F_j`. Then $`A \in \inf_i \mathcal F_i \iff \exists i:\; A \in \mathcal F_i`.
+::::
+:::::
 
 *Example.* $`\mathcal P_A \sqcap \mathcal P_B = \mathcal P_{A \cap B}`.
 
@@ -266,21 +323,41 @@ atTop and 𝓝 x, are defined in Mathlib as such infima.
 
 # The filter at infinity
 
-*Definition* (filter at infinity). Let $`X` be a preorder and $`[a, \infty) = \{x \in X : a \le x\}`. The _filter at infinity_ is
+:::::class "thm"
+::::vstack
+*Definition (filter at infinity).* Let $`X` be a preorder and $`[a, \infty) = \{x \in X : a \le x\}`. The _filter at infinity_ is
 
 $$`\mathcal F_\infty = \inf_{a \in X} \mathcal P_{[a, \infty)}.`
+::::
+:::::
 
+:::::class "thm"
+::::vstack
 *Lemma.* Let $`X \neq \emptyset` be directed: $`\forall a, b \;\exists c:\; a \le c \wedge b \le c`. Then $`A \in \mathcal F_\infty \iff \exists N \;\forall n \ge N:\; n \in A`.
+::::
+:::::
 
+:::::class "proof"
+::::vstack
 *Proof.* Directed infima: $`a, b \le c \Rightarrow [c, \infty) \subseteq [a, \infty) \cap [b, \infty)`.
+::::
+:::::
 
 *Examples.* On $`\mathbb N`: the sets that contain a tail $`\{N, N+1, \dots\}`. On $`\mathbb R`: the sets that contain some $`[a, \infty)`.
 
 # The filter at infinity is not principal
 
+:::::class "thm"
+::::vstack
 *Lemma.* On $`\mathbb N`, $`\mathcal F_\infty` is not principal.
+::::
+:::::
 
+:::::class "proof"
+::::vstack
 *Proof.* Every tail lies in $`\mathcal F_\infty`. If $`\mathcal F_\infty = \mathcal P_A`, then $`A` lies in every tail; their intersection is empty, so $`A = \emptyset`. But $`\emptyset \notin \mathcal F_\infty`.
+::::
+:::::
 
 :::class "key"
 A neighbourhood of $`\infty`, although $`\infty` is not a natural number.
@@ -317,19 +394,39 @@ A set is in `atTop` if it contains a tail `[a, ∞)`.
 
 # The cofinite filter
 
-*Definition* (cofinite filter). The _cofinite filter_ on $`X` ("all but finitely many points") is
+:::::class "thm"
+::::vstack
+*Definition (cofinite filter).* The _cofinite filter_ on $`X` ("all but finitely many points") is
 
 $$`\mathcal C = \{ A \subseteq X : X \setminus A \text{ is finite} \}.`
+::::
+:::::
 
+:::::class "thm"
+::::vstack
 *Lemma.* $`\mathcal C` is a filter.
+::::
+:::::
 
+:::::class "proof"
+::::vstack
 *Proof.* $`X \setminus X = \emptyset` is finite, complements shrink when sets grow, and $`X \setminus (A \cap B) = (X \setminus A) \cup (X \setminus B)` is finite.
+::::
+:::::
 
 # The cofinite filter on ℕ and ℤ
 
+:::::class "thm"
+::::vstack
 *Lemma.* On $`\mathbb N`, $`\mathcal C = \mathcal F_\infty`.
+::::
+:::::
 
+:::::class "proof"
+::::vstack
 *Proof.* A set with finite complement contains a tail, and a tail has finite complement.
+::::
+:::::
 
 *Examples.*
 
@@ -355,9 +452,13 @@ In the game you prove `cofinite ≤ atTop` on `ℕ` by hand, from the definition
 
 # Neighbourhoods
 
-*Definition* (neighbourhood filter). For $`x \in \mathbb R`, the _neighbourhood filter_ of $`x` is
+:::::class "thm"
+::::vstack
+*Definition (neighbourhood filter).* For $`x \in \mathbb R`, the _neighbourhood filter_ of $`x` is
 
 $$`\mathcal N(x) = \{ A \subseteq \mathbb R : \exists \varepsilon > 0:\; (x - \varepsilon, x + \varepsilon) \subseteq A \}.`
+::::
+:::::
 
 *Remark.* In a metric space, take balls $`B_\varepsilon(x)` instead of intervals. Mathlib defines $`\mathcal N(x)` for every topological space, as the infimum of the principal filters $`\mathcal P_U` over the open sets $`U \ni x`; on $`\mathbb R` this is the definition above (next slides).
 
@@ -367,15 +468,27 @@ $`\mathcal N(x)` is the generalized subset "points infinitesimally close to $`x`
 
 # Punctured neighbourhoods
 
-*Definition* (punctured neighbourhood filter). For $`x \in \mathbb R`,
+:::::class "thm"
+::::vstack
+*Definition (punctured neighbourhood filter).* For $`x \in \mathbb R`,
 
 $$`\dot{\mathcal N}(x) = \{ A \subseteq \mathbb R : \exists \varepsilon > 0:\; (x - \varepsilon, x + \varepsilon) \setminus \{x\} \subseteq A \}.`
+::::
+:::::
 
 *Remark.* $`\dot{\mathcal N}(x) = \mathcal N(x) \sqcap \mathcal P_{\mathbb R \setminus \{x\}}`; this is how Mathlib defines it.
 
+:::::class "thm"
+::::vstack
 *Lemma.* $`\mathcal N(x)` is not principal.
+::::
+:::::
 
+:::::class "proof"
+::::vstack
 *Proof.* Every $`A \in \mathcal N(x)` contains $`x`. If $`\mathcal N(x) = \mathcal P_A`, then $`A` lies in every $`(x - \varepsilon, x + \varepsilon)`, so $`A = \{x\}`. But $`\{x\} \notin \mathcal N(x)`.
+::::
+:::::
 
 # `𝓝 x` in Lean
 
@@ -407,13 +520,25 @@ End of the first lecture.
 
 # Image filters
 
-*Definition* (image filter). For $`f : X \to Y` and a filter $`\mathcal F` on $`X`, the _image filter_ is
+:::::class "thm"
+::::vstack
+*Definition (image filter).* For $`f : X \to Y` and a filter $`\mathcal F` on $`X`, the _image filter_ is
 
 $$`f_* \mathcal F = \{ B \subseteq Y : f^{-1}(B) \in \mathcal F \}.`
+::::
+:::::
 
+:::::class "thm"
+::::vstack
 *Lemma.* $`f_* \mathcal F` is a filter.
+::::
+:::::
 
+:::::class "proof"
+::::vstack
 *Proof.* $`f^{-1}(Y) = X`, and $`f^{-1}` preserves $`\subseteq` and $`\cap`.
+::::
+:::::
 
 *Examples.* $`f_* \mathcal P_A = \mathcal P_{f(A)}`: the image of a set. For a sequence $`a : \mathbb N \to \mathbb R`: $`B \in a_* \mathcal F_\infty` iff $`a_n \in B` for all large $`n`.
 
@@ -465,15 +590,25 @@ example {α β : Type*} (m : α → β) (F : Filter α)
 
 # Limits along filters
 
-*Definition* (limit along a filter). Let $`f : X \to Y`, $`\mathcal F` a filter on $`X` and $`\mathcal G` a filter on $`Y`. Then $`f` _tends to_ $`\mathcal G` _along_ $`\mathcal F` if
+:::::class "thm"
+::::vstack
+*Definition (limit along a filter).* Let $`f : X \to Y`, $`\mathcal F` a filter on $`X` and $`\mathcal G` a filter on $`Y`. Then $`f` _tends to_ $`\mathcal G` _along_ $`\mathcal F` if
 
 $$`f_* \mathcal F \le \mathcal G.`
+::::
+:::::
 
+:::::class "thm"
+::::vstack
 *Lemma.* $`f` tends to $`\mathcal G` along $`\mathcal F` $`\iff \forall B \in \mathcal G:\; f^{-1}(B) \in \mathcal F`.
+::::
+:::::
 
 # Limits along filters: examples
 
+:::class "mslide"
 *Examples.*
+:::
 
 :::table +colHeaders +rowSeps
 *
@@ -650,9 +785,17 @@ If `a → l` and `f` is continuous at `l`, then `f ∘ a → f l`: one lemma, {n
 
 Let $`\mathcal F` be a filter on $`X` and $`P` a property of the points of $`X`.
 
-*Definition* (eventually). $`P` holds _eventually_ along $`\mathcal F` if $`\{x : P(x)\} \in \mathcal F`.
+:::::class "thm"
+::::vstack
+*Definition (eventually).* $`P` holds _eventually_ along $`\mathcal F` if $`\{x : P(x)\} \in \mathcal F`.
+::::
+:::::
 
-*Definition* (frequently). $`P` holds _frequently_ along $`\mathcal F` if $`\neg P` does not hold eventually, that is, $`\{x : \neg P(x)\} \notin \mathcal F`.
+:::::class "thm"
+::::vstack
+*Definition (frequently).* $`P` holds _frequently_ along $`\mathcal F` if $`\neg P` does not hold eventually, that is, $`\{x : \neg P(x)\} \notin \mathcal F`.
+::::
+:::::
 
 *Examples.* "$`n` is even" holds frequently along $`\mathcal F_\infty`, but not eventually. In general:
 
@@ -806,23 +949,47 @@ The game proves the same statement without ε, by composing limits
 
 # Ultrafilters
 
-*Definition* (proper filter). A filter $`\mathcal F` is _proper_ if $`\mathcal F \neq \bot`.
+:::::class "thm"
+::::vstack
+*Definition (proper filter).* A filter $`\mathcal F` is _proper_ if $`\mathcal F \neq \bot`.
+::::
+:::::
 
+:::::class "thm"
+::::vstack
 *Lemma.* $`\mathcal F \neq \bot \iff \emptyset \notin \mathcal F`.
+::::
+:::::
 
-*Definition* (ultrafilter). An _ultrafilter_ is a proper filter $`\mathcal F` with $`\forall \mathcal G \text{ proper}:\; \mathcal G \le \mathcal F \Rightarrow \mathcal F \le \mathcal G`.
+:::::class "thm"
+::::vstack
+*Definition (ultrafilter).* An _ultrafilter_ is a proper filter $`\mathcal F` with $`\forall \mathcal G \text{ proper}:\; \mathcal G \le \mathcal F \Rightarrow \mathcal F \le \mathcal G`.
+::::
+:::::
 
 *Remark.* That is, $`\mathcal F` is a maximal proper filter: no other proper filter contains all sets of $`\mathcal F`.
 
+:::::class "thm"
+::::vstack
 *Proposition.* A proper filter $`\mathcal F` is an ultrafilter $`\iff \forall A \subseteq X:` exactly one of $`A` and $`X \setminus A` lies in $`\mathcal F`.
+::::
+:::::
 
 # Existence of ultrafilters
 
 *Example.* The principal ultrafilter $`\mathcal P_{\{x_0\}} = \{A \subseteq X : x_0 \in A\}`.
 
-*Theorem* (ultrafilter lemma). Every proper filter $`\mathcal F` extends to an ultrafilter $`\mathcal U \le \mathcal F`.
+:::::class "thm"
+::::vstack
+*Theorem (ultrafilter lemma).* Every proper filter $`\mathcal F` extends to an ultrafilter $`\mathcal U \le \mathcal F`.
+::::
+:::::
 
+:::::class "proof"
+::::vstack
 *Proof idea.* Zorn's lemma, applied to the proper filters containing all sets of $`\mathcal F`.
+::::
+:::::
 
 *Example.* On $`\mathbb N`, an ultrafilter containing $`\mathcal C` is not principal; it exists only by choice.
 

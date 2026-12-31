@@ -27,6 +27,17 @@ open MeasureTheory.Measure (dirac)
 #doc (Slides) "Monads and discrete probability" =>
 
 ```css
+.reveal section:has(.thm, .proof, .mslide) h2 { text-align: left; font-size: 1.05em; border-bottom: 2px solid #34499a; padding-bottom: 0.15em; margin-bottom: 0.4em; }
+.reveal section:has(.thm, .proof, .mslide) p { text-align: left; font-size: 0.68em; margin: 0.3em 0; line-height: 1.25; }
+.reveal section:has(.thm, .proof, .mslide) ol, .reveal section:has(.thm, .proof, .mslide) ul { display: block; margin: 0.1em 0 0.1em 1.6em; }
+.reveal section:has(.thm, .proof, .mslide) li { font-size: 0.68em; margin: 0.05em 0; line-height: 1.25; }
+.reveal section:has(.thm, .proof, .mslide) li p { font-size: 1em; margin: 0; }
+.reveal .r-vstack.thm, .reveal .r-vstack.proof { align-items: stretch; justify-content: flex-start; }
+.reveal .r-vstack.thm { background: #eef0f7; border-radius: 6px; box-shadow: 2px 3px 6px rgba(0,0,0,0.25); padding: 0 0.6em 0.15em; margin: 0.2em 0 0.35em; overflow: hidden; }
+.reveal .r-vstack.thm > p:first-child { margin-top: 0; }
+.reveal .r-vstack.thm > p:first-child > strong:first-child { display: block; background: #34499a; color: #fff; font-weight: normal; margin: 0 -0.88em 0.2em; padding: 0.06em 0.88em; }
+.reveal section:has(.thm, .proof, .mslide) .katex-display { margin: 0.2em 0; }
+.reveal .r-vstack.proof::after { content: "\25A1"; align-self: flex-end; font-size: 0.8em; margin-top: -1.3em; }
 .reveal section p { font-size: 0.8em; line-height: 1.32; margin: 0.42em 0; }
 .reveal section p.key, .reveal section .key p { color: #1b91ff; }
 .reveal section table { font-size: 0.62em; margin: 0.2em auto 0.4em; }
@@ -50,11 +61,15 @@ Distributions on a countable set form a monad. Bernoulli and binomial distributi
 
 # Monads
 
-*Definition* (monad). A _monad_ $`T` on sets consists of
+:::::class "thm"
+::::vstack
+*Definition (monad).* A _monad_ $`T` on sets consists of
 
 - for every set $`X` a set $`TX`,
 - for every set $`X` a map $`\eta_X : X \to TX`, the _unit_,
 - for every map $`f : X \to TY` a map $`f^* : TX \to TY`, the _extension_ (or _bind_),
+::::
+:::::
 
 with the _left unit_, _right unit_ and _associativity_ laws: for all $`f : X \to TY`, $`g : Y \to TZ`,
 
@@ -66,25 +81,49 @@ $$`f^* \circ \eta_X = f, \qquad \eta_X^* = \mathrm{id}_{TX}, \qquad g^* \circ f^
 
 *Remark.* An element $`t \in TX` is read as a _generalized element_ of $`X`: $`\eta_X(x)` is the plain element $`x`, and for $`f : X \to TY`, $`f^*(t)` applies $`f` to each possible value of $`t` and collects the results.
 
-*Definition* (map). For $`f : X \to Y` let $`Tf = (\eta_Y \circ f)^* : TX \to TY`.
+:::::class "thm"
+::::vstack
+*Definition (map).* For $`f : X \to Y` let $`Tf = (\eta_Y \circ f)^* : TX \to TY`.
+::::
+:::::
 
 *Remark.* This is Lean's default `map f t = t >>= pure ∘ f`; the field `bind_pure_comp` of {name}`LawfulMonad` requires it.
 
-*Definition* (flattening). Let $`\mu_X = (\mathrm{id}_{TX})^* : TTX \to TX`.
+:::::class "thm"
+::::vstack
+*Definition (flattening).* Let $`\mu_X = (\mathrm{id}_{TX})^* : TTX \to TX`.
+::::
+:::::
 
+:::::class "thm"
+::::vstack
 *Lemma.* For all $`f : X \to Y`, $`g : Y \to Z` and $`h : X \to TY`:
 
 $$`T\mathrm{id}_X = \mathrm{id}_{TX}, \qquad T(g \circ f) = Tg \circ Tf, \qquad h^* = \mu_Y \circ Th.`
+::::
+:::::
 
 # Kleisli composition
 
-*Definition* (Kleisli composition). For $`f : X \to TY` and $`g : Y \to TZ` let $`g \bullet f = g^* \circ f : X \to TZ`.
+:::::class "thm"
+::::vstack
+*Definition (Kleisli composition).* For $`f : X \to TY` and $`g : Y \to TZ` let $`g \bullet f = g^* \circ f : X \to TZ`.
+::::
+:::::
 
+:::::class "thm"
+::::vstack
 *Lemma.* For all $`f : X \to TY`, $`g : Y \to TZ` and $`h : Z \to TW`:
 
 $$`(h \bullet g) \bullet f = h \bullet (g \bullet f), \qquad \eta_Y \bullet f = f, \qquad f \bullet \eta_X = f.`
+::::
+:::::
 
+:::::class "proof"
+::::vstack
 *Proof.* Associativity, right unit and left unit law, in this order.
+::::
+:::::
 
 :::class "key"
 Maps $`X \to TY` compose like maps, with $`\eta` as identity.
@@ -92,7 +131,9 @@ Maps $`X \to TY` compose like maps, with $`\eta` as identity.
 
 # Examples of monads
 
+:::class "mslide"
 *Examples.*
+:::
 
 ::::class "small"
 :::table +colHeaders +rowSeps
@@ -269,7 +310,11 @@ example (f : ℕ → ℕ) (F G : Filter ℕ) :
 
 # Distributions on a countable set
 
-*Definition* (probability mass function). A _probability mass function_ on a set $`\Omega` is a map $`p : \Omega \to [0, \infty]` with $`\sum_{\omega \in \Omega} p(\omega) = 1`.
+:::::class "thm"
+::::vstack
+*Definition (probability mass function).* A _probability mass function_ on a set $`\Omega` is a map $`p : \Omega \to [0, \infty]` with $`\sum_{\omega \in \Omega} p(\omega) = 1`.
+::::
+:::::
 
 *Remark.* Then $`p(\omega) \le 1` for all $`\omega`, and $`\{\omega : p(\omega) > 0\}` is countable. The textbook form takes $`\Omega` countable and $`p : \Omega \to [0, 1]`.
 
@@ -277,13 +322,21 @@ example (f : ℕ → ℕ) (F G : Filter ℕ) :
 
 # Mass functions and measures
 
+:::::class "thm"
+::::vstack
 *Proposition.* A probability mass function $`p` on $`\Omega` defines a probability measure on $`\mathcal P(\Omega)` by
 
 $$`P(A) = \sum_{\omega \in A} p(\omega), \qquad A \subseteq \Omega.`
+::::
+:::::
 
 If $`\Omega` is countable, every probability measure $`P` on $`\mathcal P(\Omega)` arises in this way, from $`p(\omega) = P(\{\omega\})`.
 
+:::::class "proof"
+::::vstack
 *Proof idea.* σ-additivity: rearrange a series with nonnegative terms.
+::::
+:::::
 
 *Remark.* $`P = \sum_{\omega} p(\omega)\, \delta_\omega`, the _discrete measure_; in Lean see {name}`Measure.sum_smul_dirac`.
 
@@ -339,25 +392,41 @@ Every measure is the sum of its point masses; an integral is a sum.
 
 # Point masses and image measures
 
-*Definition* (Dirac measure). The _Dirac measure_ at $`a \in \Omega` is
+:::::class "thm"
+::::vstack
+*Definition (Dirac measure).* The _Dirac measure_ at $`a \in \Omega` is
 
 $$`\delta_a(A) = 1 \text{ if } a \in A, \qquad \delta_a(A) = 0 \text{ if } a \notin A, \qquad A \subseteq \Omega.`
+::::
+:::::
 
 *Remark.* $`\delta_a` is the sure outcome $`a`; mass function $`\omega \mapsto 1` if $`\omega = a`, $`0` otherwise.
 
-*Definition* (image measure). For a distribution $`P` on $`\Omega` and $`f : \Omega \to \Omega'` the _image measure_ is
+:::::class "thm"
+::::vstack
+*Definition (image measure).* For a distribution $`P` on $`\Omega` and $`f : \Omega \to \Omega'` the _image measure_ is
 
 $$`(P \circ f^{-1})(B) = P(f^{-1}(B)), \qquad B \subseteq \Omega'.`
+::::
+:::::
 
 *Remark.* If $`\omega` is drawn from $`P`, $`f(\omega)` has distribution $`P \circ f^{-1}`.
 
 # Image measures on a countable set
 
+:::::class "thm"
+::::vstack
 *Lemma.* Let $`\Omega` be countable, $`P` a distribution on $`\Omega` and $`f : \Omega \to \Omega'`. Then for all $`b \in \Omega'`
 
 $$`(P \circ f^{-1})(\{b\}) = \sum_{\omega \in \Omega : f(\omega) = b} P(\{\omega\}).`
+::::
+:::::
 
+:::::class "proof"
+::::vstack
 *Proof.* $`f^{-1}(\{b\})` is the disjoint union of the $`\{\omega\}` with $`f(\omega) = b`, and $`P` is σ-additive.
+::::
+:::::
 
 *Example.* Two fair dice, $`\Omega = \{1, \dots, 6\}^2`, $`f(i, j) = i + j`. The image measure gives $`7` the mass $`6/36`.
 
@@ -409,7 +478,11 @@ example (P : Measure ℕ) (f g : ℕ → ℕ) :
 
 # Markov kernels
 
-*Definition* (Markov kernel). A _Markov kernel_ $`\kappa` from $`\Omega` to $`\Omega'` is a measurable map that assigns to each $`a \in \Omega` a distribution $`\kappa(a)` on $`\Omega'`.
+:::::class "thm"
+::::vstack
+*Definition (Markov kernel).* A _Markov kernel_ $`\kappa` from $`\Omega` to $`\Omega'` is a measurable map that assigns to each $`a \in \Omega` a distribution $`\kappa(a)` on $`\Omega'`.
+::::
+:::::
 
 *Remark.* In Mathlib this is a {name}`ProbabilityTheory.Kernel` (a measurable map `Ω → Measure Ω'`) with {name}`ProbabilityTheory.IsMarkovKernel` (every `κ a` is a probability measure). On a countable $`\Omega` with all subsets measurable, every map is measurable; the Lean slides below use a plain `κ : α → Measure β`.
 
@@ -417,9 +490,13 @@ example (P : Measure ℕ) (f g : ℕ → ℕ) :
 
 # Two-stage experiments
 
-*Definition* (bind). Let $`\Omega` be countable, $`P` a distribution on $`\Omega` and $`\kappa` a Markov kernel from $`\Omega` to $`\Omega'`. The _bind_ $`\kappa^*(P)` is the distribution on $`\Omega'` with mass function
+:::::class "thm"
+::::vstack
+*Definition (bind).* Let $`\Omega` be countable, $`P` a distribution on $`\Omega` and $`\kappa` a Markov kernel from $`\Omega` to $`\Omega'`. The _bind_ $`\kappa^*(P)` is the distribution on $`\Omega'` with mass function
 
 $$`\kappa^*(P)(\{b\}) = \sum_{a \in \Omega} P(\{a\})\, \kappa(a)(\{b\}), \qquad b \in \Omega'.`
+::::
+:::::
 
 *Remark.* Draw $`a` from $`P`, then $`b` from $`\kappa(a)`; $`\kappa^*(P)` is the distribution of $`b`, a mixture of the $`\kappa(a)` with weights $`P(\{a\})`. Mathlib's {name}`Measure.bind` is defined for all measures, as $`\kappa^*(P)(B) = \int \kappa(a)(B)\, P(da)`; on a countable set the integral is the sum above.
 
@@ -427,13 +504,21 @@ $$`\kappa^*(P)(\{b\}) = \sum_{a \in \Omega} P(\{a\})\, \kappa(a)(\{b\}), \qquad 
 
 # Distributions form a monad
 
+:::::class "thm"
+::::vstack
 *Proposition.* With $`\eta(a) = \delta_a` and the extension $`\kappa^*`, distributions on countable sets form a monad.
+::::
+:::::
 
+:::::class "proof"
+::::vstack
 *Proof idea.* Each law is an identity between sums.
 
 - Left unit, $`\kappa^*(\delta_a) = \kappa(a)`: the sum has one term.
 - Right unit, $`\delta^*(P) = P`: $`\sum_a P(\{a\})\, \delta_a(\{b\}) = P(\{b\})`.
 - Associativity: two nested sums with nonnegative terms may be interchanged.
+::::
+:::::
 
 *Remark.* In Mathlib: {name}`Measure.dirac_bind`, {name}`Measure.bind_dirac`, {name}`Measure.bind_bind` (with measurability hypotheses, automatic on a countable type). The map is `P.bind (fun a => dirac (f a)) = P.map f` ({name}`Measure.bind_dirac_eq_map`), that is $`Tf = (\eta \circ f)^*`.
 
@@ -633,27 +718,47 @@ The monad laws say how blocks are rewritten.
 
 # Bernoulli and binomial distributions
 
-*Definition* (Bernoulli distribution). For points $`x, y` and $`p \in [0, 1]` the _Bernoulli distribution_ is $`\mathrm{Ber}(x, y, p) = p\, \delta_x + (1 - p)\, \delta_y`.
+:::::class "thm"
+::::vstack
+*Definition (Bernoulli distribution).* For points $`x, y` and $`p \in [0, 1]` the _Bernoulli distribution_ is $`\mathrm{Ber}(x, y, p) = p\, \delta_x + (1 - p)\, \delta_y`.
+::::
+:::::
 
 *Notation.* $`\mathrm{Ber}(p) = \mathrm{Ber}(1, 0, p)` on $`\{0, 1\}`.
 
-*Definition* (binomial distribution). For $`n \in \mathbb N` and $`p \in [0, 1]`, let $`U` be a random subset of $`\{0, \dots, n - 1\}` that contains each element independently with probability $`p`. The _binomial distribution_ $`\mathrm{Bin}(n, p)` is the distribution of $`|U|`.
+:::::class "thm"
+::::vstack
+*Definition (binomial distribution).* For $`n \in \mathbb N` and $`p \in [0, 1]`, let $`U` be a random subset of $`\{0, \dots, n - 1\}` that contains each element independently with probability $`p`. The _binomial distribution_ $`\mathrm{Bin}(n, p)` is the distribution of $`|U|`.
+::::
+:::::
 
 # Binomial probabilities
 
-*Theorem* (binomial formula). For all $`n \in \mathbb N`, $`p \in [0, 1]` and $`k \in \{0, \dots, n\}`
+:::::class "thm"
+::::vstack
+*Theorem (binomial formula).* For all $`n \in \mathbb N`, $`p \in [0, 1]` and $`k \in \{0, \dots, n\}`
 
 $$`\mathrm{Bin}(n, p)(\{k\}) = \binom{n}{k} p^k (1 - p)^{n - k}.`
+::::
+:::::
 
 *Remark.* Mathlib: {name}`ProbabilityTheory.bernoulliMeasure`, {name}`ProbabilityTheory.binomial` (the image of {name}`ProbabilityTheory.setBernoulli` under the cardinality), {name}`ProbabilityTheory.binomial_singleton`. The textbook defines $`\mathrm{Bin}(n, p)` by the formula.
 
 # Binomial as a two-stage experiment
 
+:::::class "thm"
+::::vstack
 *Proposition.* For $`p \in [0, 1]`: $`\mathrm{Bin}(0, p) = \delta_0`, and for all $`n \in \mathbb N`, $`\mathrm{Bin}(n + 1, p)` is the distribution of $`X + Y` with $`X \sim \mathrm{Ber}(p)` and $`Y \sim \mathrm{Bin}(n, p)` independent:
 
 $$`\begin{gathered} \mathrm{Bin}(n + 1, p) = \kappa^*(\mathrm{Ber}(p)), \\ \kappa(x) = \mathrm{Bin}(n, p) \circ (y \mapsto x + y)^{-1}. \end{gathered}`
+::::
+:::::
 
+:::::class "proof"
+::::vstack
 *Proof idea.* Compare the masses at $`k`; this is Pascal's rule $`\binom{n+1}{k} = \binom{n}{k-1} + \binom{n}{k}`.
+::::
+:::::
 
 *Remark.* The Probability Game, and the next slides, define $`\mathrm{Bin}(n, p)` by this recursion.
 

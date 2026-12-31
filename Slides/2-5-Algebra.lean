@@ -10,8 +10,8 @@ set_option pp.rawOnError true
 
 /-
 Deck for the chapter "The Algebraic Hierarchy in Mathlib" of part 2
-(Mathematics), the first part of a lecture that continues with the
-filters (deck `2-6-Filters`). It follows the chapter section by
+(Mathematics), read in one lecture after the Galois connections of
+deck `2-4-OrdersLattices`. It follows the chapter section by
 section: monoids, groups, rings and fields, morphisms, substructures,
 quotients, ideals and the Chinese remainder theorem, `ext`, navigating
 the hierarchy. Each notion has a slide with the mathematical
@@ -24,6 +24,17 @@ namespace SlidesAlgebra
 #doc (Slides) "The algebraic hierarchy" =>
 
 ```css
+.reveal section:has(.thm, .proof, .mslide) h2 { text-align: left; font-size: 1.05em; border-bottom: 2px solid #34499a; padding-bottom: 0.15em; margin-bottom: 0.4em; }
+.reveal section:has(.thm, .proof, .mslide) p { text-align: left; font-size: 0.68em; margin: 0.3em 0; line-height: 1.25; }
+.reveal section:has(.thm, .proof, .mslide) ol, .reveal section:has(.thm, .proof, .mslide) ul { display: block; margin: 0.1em 0 0.1em 1.6em; }
+.reveal section:has(.thm, .proof, .mslide) li { font-size: 0.68em; margin: 0.05em 0; line-height: 1.25; }
+.reveal section:has(.thm, .proof, .mslide) li p { font-size: 1em; margin: 0; }
+.reveal .r-vstack.thm, .reveal .r-vstack.proof { align-items: stretch; justify-content: flex-start; }
+.reveal .r-vstack.thm { background: #eef0f7; border-radius: 6px; box-shadow: 2px 3px 6px rgba(0,0,0,0.25); padding: 0 0.6em 0.15em; margin: 0.2em 0 0.35em; overflow: hidden; }
+.reveal .r-vstack.thm > p:first-child { margin-top: 0; }
+.reveal .r-vstack.thm > p:first-child > strong:first-child { display: block; background: #34499a; color: #fff; font-weight: normal; margin: 0 -0.88em 0.2em; padding: 0.06em 0.88em; }
+.reveal section:has(.thm, .proof, .mslide) .katex-display { margin: 0.2em 0; }
+.reveal .r-vstack.proof::after { content: "\25A1"; align-self: flex-end; font-size: 0.8em; margin-top: -1.3em; }
 .reveal section p { font-size: 0.8em; line-height: 1.32; margin: 0.42em 0; }
 .reveal section p.key, .reveal section .key p { color: #1b91ff; }
 .reveal section table { font-size: 0.62em; margin: 0.2em auto 0.4em; }
@@ -82,11 +93,19 @@ Every notion exists twice, multiplicative and additive; additive lemmas start wi
 
 # Monoids
 
-*Definition* (monoid). A _monoid_ is a set $`M` with an operation $`\cdot` and an element $`e \in M` such that
+:::::class "thm"
+::::vstack
+*Definition (monoid).* A _monoid_ is a set $`M` with an operation $`\cdot` and an element $`e \in M` such that
 
 $$`\forall a, b, c \in M:\quad (a \cdot b) \cdot c = a \cdot (b \cdot c), \qquad e \cdot a = a = a \cdot e.`
+::::
+:::::
 
-*Definition* (commutative monoid). A monoid $`M` is _commutative_ if $`\forall a, b \in M:\; a \cdot b = b \cdot a`.
+:::::class "thm"
+::::vstack
+*Definition (commutative monoid).* A monoid $`M` is _commutative_ if $`\forall a, b \in M:\; a \cdot b = b \cdot a`.
+::::
+:::::
 
 *Examples.* $`(\mathbb N, +, 0)`, $`(\mathbb Z, \cdot, 1)`, the maps $`X \to X` under composition with $`\mathrm{id}_X`.
 
@@ -121,15 +140,27 @@ example (a b c : ℕ) : a + b + c = a + (b + c) :=
 
 # Groups
 
-*Definition* (group). A _group_ is a set $`G` with an operation $`\cdot`, an element $`e \in G` and a map $`a \mapsto a^{-1}` such that
+:::::class "thm"
+::::vstack
+*Definition (group).* A _group_ is a set $`G` with an operation $`\cdot`, an element $`e \in G` and a map $`a \mapsto a^{-1}` such that
 
 $$`\forall a, b, c \in G:\; (a b) c = a (b c), \quad e\, a = a, \quad a\, e = a, \quad a^{-1} a = e.`
+::::
+:::::
 
+:::::class "thm"
+::::vstack
 *Lemma.* $`\forall a \in G:\; a a^{-1} = e`. Only the left inverse is an axiom.
+::::
+:::::
 
 *Remark.* The game's own class `WeakGroup` (not Mathlib's `Group`) also drops $`a e = a`; it follows from the other three axioms.
 
-*Definition* (abelian group). A group $`G` is _abelian_ if $`\forall a, b \in G:\; ab = ba`.
+:::::class "thm"
+::::vstack
+*Definition (abelian group).* A group $`G` is _abelian_ if $`\forall a, b \in G:\; ab = ba`.
+::::
+:::::
 
 *Examples.* $`(\mathbb Z, +, 0)`; the units $`R^\times` of a ring, e.g. $`\mathbb Q^\times = \mathbb Q \setminus \{0\}`; the permutations $`S_n` of $`\{1, \dots, n\}` under composition, not abelian for $`n \ge 3`.
 
@@ -173,11 +204,19 @@ A lemma proved for `[Group G]` applies to every group in Mathlib.
 
 # Rings
 
-*Definition* (ring). A _ring_ is a set $`R` with $`+`, $`\cdot`, $`0`, $`1`, $`a \mapsto -a` such that $`(R, +, 0)` is an abelian group, $`(R, \cdot, 1)` is a monoid, and
+:::::class "thm"
+::::vstack
+*Definition (ring).* A _ring_ is a set $`R` with $`+`, $`\cdot`, $`0`, $`1`, $`a \mapsto -a` such that $`(R, +, 0)` is an abelian group, $`(R, \cdot, 1)` is a monoid, and
 
 $$`\begin{gathered} \forall a, b, c \in R:\quad a (b + c) = ab + ac, \qquad (a + b) c = ac + bc, \\ 0 \cdot a = 0 = a \cdot 0. \end{gathered}`
+::::
+:::::
 
-*Definition* (commutative ring). A ring $`R` is _commutative_ if $`\forall a, b \in R:\; ab = ba`.
+:::::class "thm"
+::::vstack
+*Definition (commutative ring).* A ring $`R` is _commutative_ if $`\forall a, b \in R:\; ab = ba`.
+::::
+:::::
 
 *Examples.* $`\mathbb Z`, $`\mathbb Z/n\mathbb Z`, $`\mathbb R[x]`; the $`2 \times 2` matrices over $`\mathbb Z` form a ring that is not commutative.
 
@@ -185,7 +224,11 @@ $$`\begin{gathered} \forall a, b, c \in R:\quad a (b + c) = ab + ac, \qquad (a +
 
 *Remark.* Textbooks omit $`0 \cdot a = 0 = a \cdot 0`: in a ring it follows from the other axioms. Mathlib keeps it as an axiom ({name}`zero_mul`, {name}`mul_zero`) because `Ring` extends `Semiring`, where there is no $`-a` and it does not follow.
 
+:::::class "thm"
+::::vstack
 *Lemma.* $`\forall a, b \in R:\; (-a)\, b = -(ab) \;\wedge\; a\, (-b) = -(ab)`. These are theorems ({name}`neg_mul`, {name}`mul_neg`).
+::::
+:::::
 
 # Rings in Lean
 
@@ -204,13 +247,21 @@ example {R : Type*} [CommRing R] (a b : R) :
 
 # Fields
 
-*Definition* (field). A _field_ is a commutative ring $`K` with $`\exists\, x, y \in K:\; x \ne y` and a map $`a \mapsto a^{-1}` such that
+:::::class "thm"
+::::vstack
+*Definition (field).* A _field_ is a commutative ring $`K` with $`\exists\, x, y \in K:\; x \ne y` and a map $`a \mapsto a^{-1}` such that
 
 $$`\forall a \in K:\quad a \ne 0 \;\Rightarrow\; a\, a^{-1} = 1, \qquad 0^{-1} = 0.`
+::::
+:::::
 
 *Remark.* Textbooks ask for $`0 \ne 1` (equivalent to $`\exists\, x \ne y`) and an inverse for each $`a \ne 0`; $`0^{-1} = 0` is a convention that makes $`a \mapsto a^{-1}` total.
 
+:::::class "thm"
+::::vstack
 *Lemma.* A field has no zero divisors: $`\forall a, b \in K:\; ab = 0 \Rightarrow a = 0 \vee b = 0`.
+::::
+:::::
 
 *Examples.* $`\mathbb Q`, $`\mathbb R`, $`\mathbb C`, and $`\mathbb Z/p\mathbb Z` for a prime $`p`. Not a field: $`\mathbb Z/4\mathbb Z`, since $`2 \cdot 2 = 0` there.
 
@@ -249,7 +300,11 @@ The instance is a function of `n`: `CommRing (ZMod n)` is a type that depends on
 
 # Ordered rings
 
-*Definition* (strictly ordered ring). A ring with a partial order $`\le` is _strictly ordered_ if $`0 \le 1`, $`\exists\, x \ne y`, and for all $`a, b, c`: $`a \le b \Rightarrow a + c \le b + c`; $`a + b \le a + c \Rightarrow b \le c`; $`0 < c \wedge a < b \Rightarrow c a < c b \wedge a c < b c`.
+:::::class "thm"
+::::vstack
+*Definition (strictly ordered ring).* A ring with a partial order $`\le` is _strictly ordered_ if $`0 \le 1`, $`\exists\, x \ne y`, and for all $`a, b, c`: $`a \le b \Rightarrow a + c \le b + c`; $`a + b \le a + c \Rightarrow b \le c`; $`0 < c \wedge a < b \Rightarrow c a < c b \wedge a c < b c`.
+::::
+:::::
 
 # Ordered rings in Lean
 
@@ -269,19 +324,39 @@ example (a b c : ℝ) (h : a ≤ b) : a + c ≤ b + c := by
 
 # Homomorphisms
 
-*Definition* (monoid homomorphism). A map $`f : M \to N` between monoids is a _monoid homomorphism_ if
+:::::class "thm"
+::::vstack
+*Definition (monoid homomorphism).* A map $`f : M \to N` between monoids is a _monoid homomorphism_ if
 
 $$`f(e) = e, \qquad \forall a, b \in M:\; f(ab) = f(a)\, f(b).`
+::::
+:::::
 
-*Definition* (group homomorphism). A _group homomorphism_ is a monoid homomorphism between groups.
+:::::class "thm"
+::::vstack
+*Definition (group homomorphism).* A _group homomorphism_ is a monoid homomorphism between groups.
+::::
+:::::
 
+:::::class "thm"
+::::vstack
 *Lemma.* For a group homomorphism, $`\forall a \in G:\; f(a^{-1}) = f(a)^{-1}`. Moreover $`f(e) = e` already follows from $`f(ab) = f(a) f(b)`, which is the textbook definition.
+::::
+:::::
 
-*Definition* (ring homomorphism). A map $`f : R \to S` between rings is a _ring homomorphism_ if $`f(0) = 0`, $`f(1) = 1` and $`\forall a, b \in R:\; f(a + b) = f(a) + f(b) \wedge f(ab) = f(a) f(b)`.
+:::::class "thm"
+::::vstack
+*Definition (ring homomorphism).* A map $`f : R \to S` between rings is a _ring homomorphism_ if $`f(0) = 0`, $`f(1) = 1` and $`\forall a, b \in R:\; f(a + b) = f(a) + f(b) \wedge f(ab) = f(a) f(b)`.
+::::
+:::::
 
 # Kernels
 
-*Definition* (kernel). The _kernel_ of a group homomorphism $`f : G \to H` is $`\ker f = \{a \in G : f(a) = e\}`; for a ring homomorphism it is $`\{a : f(a) = 0\}`.
+:::::class "thm"
+::::vstack
+*Definition (kernel).* The _kernel_ of a group homomorphism $`f : G \to H` is $`\ker f = \{a \in G : f(a) = e\}`; for a ring homomorphism it is $`\{a : f(a) = 0\}`.
+::::
+:::::
 
 *Examples.* $`\exp : (\mathbb R, +) \to (\mathbb R_{>0}, \cdot)`; the sign $`S_n \to \{\pm 1\}`; the reduction $`\mathbb Z \to \mathbb Z/n\mathbb Z`, a ring homomorphism with kernel $`n\mathbb Z`.
 
@@ -303,25 +378,41 @@ example (f : ℤ →+* ℚ) : f 0 = 0 := map_zero f
 
 # Subgroups
 
-*Definition* (subgroup). A subset $`H \subseteq G` of a group $`G` is a _subgroup_ if
+:::::class "thm"
+::::vstack
+*Definition (subgroup).* A subset $`H \subseteq G` of a group $`G` is a _subgroup_ if
 
 $$`e \in H, \qquad \forall a, b \in H:\; ab \in H, \qquad \forall a \in H:\; a^{-1} \in H.`
+::::
+:::::
 
 *Examples.* $`n\mathbb Z \subseteq \mathbb Z`; $`\{e\}` and $`G`; the kernel of a homomorphism; the even permutations $`A_n \subseteq S_n`.
 
+:::::class "thm"
+::::vstack
 *Lemma.* An intersection of subgroups is a subgroup.
+::::
+:::::
 
 *Non-example.* A union in general is not: $`2, 3 \in 2\mathbb Z \cup 3\mathbb Z`, but $`5 \notin 2\mathbb Z \cup 3\mathbb Z`.
 
 # Normal subgroups
 
-*Definition* (normal subgroup). A subgroup $`N` of $`G` is _normal_ if
+:::::class "thm"
+::::vstack
+*Definition (normal subgroup).* A subgroup $`N` of $`G` is _normal_ if
 
 $$`\forall n \in N,\; g \in G:\quad g\, n\, g^{-1} \in N.`
+::::
+:::::
 
 *Remark.* Equivalently, $`\forall g \in G:\; g N g^{-1} = N`.
 
+:::::class "thm"
+::::vstack
 *Lemma.* The kernel of a group homomorphism is a normal subgroup.
+::::
+:::::
 
 # Subgroups in Lean
 
@@ -358,27 +449,43 @@ The order API applies to subgroups, ideals and subrings.
 
 # Ideals and quotient rings
 
-*Definition* (ideal). A subset $`I \subseteq R` of a commutative ring $`R` is an _ideal_ if
+:::::class "thm"
+::::vstack
+*Definition (ideal).* A subset $`I \subseteq R` of a commutative ring $`R` is an _ideal_ if
 
 $$`0 \in I, \qquad \forall a, b \in I:\; a + b \in I, \qquad \forall r \in R,\; a \in I:\; r a \in I.`
+::::
+:::::
 
 *Remark.* Then $`-a = (-1)\, a \in I`, so $`I` is an additive subgroup, as in the textbook definition. In Mathlib, `Ideal R` is `Submodule R R`.
 
 *Examples.* $`(n) = n\mathbb Z \subseteq \mathbb Z`; the kernel of a ring homomorphism.
 
-*Definition* (quotient ring). $`a \sim b :\Leftrightarrow a - b \in I` is an equivalence relation. The _quotient ring_ $`R/I` is the set of its classes $`a + I`, with
+:::::class "thm"
+::::vstack
+*Definition (quotient ring).* $`a \sim b :\Leftrightarrow a - b \in I` is an equivalence relation. The _quotient ring_ $`R/I` is the set of its classes $`a + I`, with
 
 $$`(a + I) + (b + I) = (a + b) + I, \qquad (a + I)(b + I) = ab + I.`
+::::
+:::::
 
 # Computing in a quotient
 
+:::::class "thm"
+::::vstack
 *Lemma.* These operations are well defined, and $`R/I` is a commutative ring. For $`a, b \in R`:
 
 $$`\begin{gathered} a + I = b + I \;\Leftrightarrow\; a - b \in I, \\ \text{in particular} \quad a + I = 0 \;\Leftrightarrow\; a \in I. \end{gathered}`
+::::
+:::::
 
 *Example.* $`\mathbb Z/(n) = \mathbb Z/n\mathbb Z`.
 
-*Definition* (quotient group). For a normal subgroup $`N` of $`G`, the _quotient group_ $`G/N` is the set of classes $`gN` of $`a \sim b :\Leftrightarrow a^{-1} b \in N`, with $`(gN)(hN) = (gh)N`.
+:::::class "thm"
+::::vstack
+*Definition (quotient group).* For a normal subgroup $`N` of $`G`, the _quotient group_ $`G/N` is the set of classes $`gN` of $`a \sim b :\Leftrightarrow a^{-1} b \in N`, with $`(gN)(hN) = (gh)N`.
+::::
+:::::
 
 # Quotient structures in Lean
 
@@ -408,13 +515,21 @@ example {R : Type*} [CommRing R] (I : Ideal R) (a : R) :
 
 # The Chinese remainder theorem
 
-*Definition* (coprime ideals). Ideals $`I, J` of $`R` are _coprime_ if $`I + J = R`, that is, $`\exists\, a \in I,\; b \in J:\; a + b = 1`.
+:::::class "thm"
+::::vstack
+*Definition (coprime ideals).* Ideals $`I, J` of $`R` are _coprime_ if $`I + J = R`, that is, $`\exists\, a \in I,\; b \in J:\; a + b = 1`.
+::::
+:::::
 
 *Example.* In $`\mathbb Z`: $`(m) + (n) = \mathbb Z \;\Leftrightarrow\; \gcd(m, n) = 1`.
 
-*Theorem* (Chinese remainder theorem). If $`I + J = R`, then the following map is a ring isomorphism:
+:::::class "thm"
+::::vstack
+*Theorem (Chinese remainder theorem).* If $`I + J = R`, then the following map is a ring isomorphism:
 
 $$`R/(I \cap J) \;\cong\; R/I \times R/J, \qquad a + I \cap J \;\mapsto\; (a + I,\; a + J).`
+::::
+:::::
 
 *Remark.* Surjective: for all $`x, y \in R` a solution of $`z \equiv x \bmod I`, $`z \equiv y \bmod J` exists. Injective: it is unique modulo $`I \cap J`.
 

@@ -3869,3 +3869,15 @@ gleichen Namens im Deck 1-3, mit Con-Leche in der Schlusszeile.
   auschecken.
 - Das Export-Repo hat auf `preparation` noch die alten Blaetter
   `2.3-a` bis `2.8-b` (seit dem Streichen nie neu exportiert).
+
+## 2026-12-31 (2) -- Beamer-Layout fuer die Decks 2-5 bis 2-7
+
+- Decks 2-5, 2-6, 2-7 haben das Beamer-Layout von Deck 2-4 (Kaesten
+  `thm`/`proof` um `::::vstack`, gleiches CSS). Folien mit Lean-Code
+  bleiben zentriert.
+- **Selektor-Fehler behoben:** `section:has(.thm, .math)` traf auch
+  KaTeX-Inline-Mathe (`<code class="math inline">`), also bekam jede
+  Folie mit Inline-Formel das Beamer-Layout. Der Marker heisst jetzt
+  `:::class "mslide"`, der Selektor `:has(.thm, .proof, .mslide)`.
+- Deck 2-4, *Drawing an order*: lief seitlich ueber (auch live);
+  Definition im Kasten, Bilder 200 px, Beschriftungen kleiner.

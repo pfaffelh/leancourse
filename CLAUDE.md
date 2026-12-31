@@ -3845,3 +3845,27 @@ gleichen Namens im Deck 1-3, mit Con-Leche in der Schlusszeile.
 - Das CSS im Kopf des Decks greift auf `section:has(.thm, .math)`.
   Folien ohne Kasten (nur Beispiele) bekommen `:::class "math"` um den
   ersten Absatz als Markierung.
+
+## 2026-12-31 -- Kapitel 2.4 folgt dem Deck; Freigabe bis 2.4
+
+- Kapitel 2.4 nachgezogen: Unterabschnitt *A fixed point in ℝ≥0∞*
+  (Proposition, Nicht-Beispiele, Lean mit `OrderHom.lfp`); die
+  Galois-Beispiele als eine Liste mit Mathlib-Lemma je Zeile
+  (Unterabschnitt *Examples in Mathlib*, ersetzt die Tabelle am
+  Abschnittsende); die acht Saetze mathematisch formuliert und bewiesen
+  wie im Deck, mit `monotone_u'`, `u_unique'`, `u_l_idem'`, `u_l_u'`;
+  Definitionen *closure operator* und *dual order*; die Tabellen
+  *Generated substructures* und *How general this is* mit Spalten
+  `α`, `β`.
+- Der Abschnitt *Exercises* in 2.4 verlinkte das geloeschte Blatt
+  `4-a-Orders.lean` (auf `main` des Export-Repos gab es die Datei
+  nie); jetzt Verweis auf das Spiel ag.
+- 2.3 und 2.4 stehen nicht mehr in `WITHHELD`. Auf `main` freigegeben:
+  Kapitel 2.3, 2.4, Decks `slides/2-3-sets-and-types/`,
+  `slides/2-4-orders-lattices/`. **Nicht** die Anleitung im Kopf von
+  `strip_unreleased.py` befolgen (`git checkout preparation --
+  Leancourse ...`): sie holt `Leancourse/Checks/` und die volle
+  Deckliste der Organization nach `main`. Stattdessen einzelne Dateien
+  auschecken.
+- Das Export-Repo hat auf `preparation` noch die alten Blaetter
+  `2.3-a` bis `2.8-b` (seit dem Streichen nie neu exportiert).

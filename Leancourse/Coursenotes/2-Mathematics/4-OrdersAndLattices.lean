@@ -23,7 +23,7 @@ theorems and in topology. Mathlib encodes them as a
 hierarchy of typeclasses, and the aim here is to say which assumption each
 result actually needs.
 
-This chapter is read in one lecture with {ref "sets-and-types"}[chapter 2.3]; its [slides](slides/2-4-orders-lattices/) follow it section by section. Each section first gives the mathematical definitions and examples, then the Lean version. The game [Orders and Algebra](https://lean.mathematik.uni-freiburg.de/ag/) practises the material in its worlds *Orders*, *Lattices*, *Complete Lattices* and *Galois Connections*; the chapter uses the game's names for the rules.
+This chapter is read in two lectures: up to the Knaster-Tarski theorem with {ref "sets-and-types"}[chapter 2.3], the Galois connections with {ref "algebraic-hierarchy-mathlib"}[chapter 2.5]; its [slides](slides/2-4-orders-lattices/) follow it section by section. Each section first gives the mathematical definitions and examples, then the Lean version. The game [Orders and Algebra](https://lean.mathematik.uni-freiburg.de/ag/) practises the material in its worlds *Orders*, *Lattices*, *Complete Lattices* and *Galois Connections*; the chapter uses the game's names for the rules.
 
 # Notation and naming conventions
 %%%

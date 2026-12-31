@@ -24,8 +24,8 @@ then homomorphisms, subgroups, ideals and quotients, and finally the
 Chinese remainder theorem. Each section starts with the mathematical
 definition and then shows how Mathlib states it.
 
-This chapter opens the lecture that continues with
-{ref "filters"}[chapter 2.6]. The lab works in the game
+This chapter is read in one lecture after the Galois connections of
+{ref "orders-and-lattices"}[chapter 2.4]. The lab works in the game
 [Orders and Algebra](https://lean.mathematik.uni-freiburg.de/ag/),
 worlds *Group Axioms* to *The Chinese Remainder Theorem*; the chapter
 uses the game's names. The [slides](slides/2-5-algebra/) follow the

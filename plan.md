@@ -39,10 +39,10 @@ Kontext, ohne Lean.
 | 9 | 14.12. | 16.12. | Notation | 1.8 | 1.7-a | **Test 3** |
 | 10 | 21.12. | -- | Zahlen; Grundlagen auf den Folien über die Pause | 2.1, 2.2 | 1.8-a, 2.1-a, 2.2-a, 2.2-b | |
 | | | | *Pause 23.12. -- 06.01.* | | | |
-| 11 | 11.01. | 13.01. | Mengen und Typen; Ordnungen, Verbände, Galois-Verbindungen | 2.3, 2.4 | A-a, A-b; Spiel ag, Welten *Sets* bis *Galois Connections* | |
-| 12 | 18.01. | 20.01. | Algebraische Hierarchie; Filter I | 2.5, 2.6 | Spiel ag ab Welt *Group Axioms* | |
-| 13 | 25.01. | 27.01. | Filter II | 2.6 | Spiel fg | **Test 4** |
-| 14 | 01.02. | 03.02. | Puffer, Projekte | -- | Spiel fg, Projekte | |
+| 11 | 11.01. | 13.01. | Mengen und Typen; Ordnungen I (bis Knaster-Tarski) | 2.3, 2.4 | A-a, A-b; Spiel ag, Welten *Sets* bis *Complete Lattices* | |
+| 12 | 18.01. | 20.01. | Ordnungen II (Galois-Verbindungen); algebraische Hierarchie | 2.4, 2.5 | Spiel ag ab Welt *Galois Connections* | |
+| 13 | 25.01. | 27.01. | Filter I | 2.6 | Spiel fg, Welten *Sets* bis *Order* | **Test 4** |
+| 14 | 01.02. | 03.02. | Filter II | 2.6 | Spiel fg ab Welt *Eventually*, Projekte | |
 | 15 | 08.02. | 10.02. | Monaden und Wahrscheinlichkeit | 2.7 | Spiel pg | **Test 5** |
 
 27 Blätter. Ab W11 wird in drei Spielen gearbeitet statt auf Blättern:
@@ -61,6 +61,13 @@ Seit dem 21.12.2026: Grundlagen (jetzt 2.2) vor Mengen (jetzt 2.3).
 Grund: ab Mengen wird gespielt, davor stehen die klassischen Blätter.
 Die einzige Abhängigkeit (Grundlagen braucht `Set α = α → Prop` für
 `s ∈ s` und Cantor) deckt ein Absatz in 2.2.
+
+Seit dem 31.12.2026 (Wunsch des Autors): Ordnungen in zwei Teilen.
+W11 Mengen und Ordnungen bis Knaster-Tarski, W12 Galois-Verbindungen
+und algebraische Hierarchie, W13 und W14 Filter, W15 Monaden und
+Wahrscheinlichkeit. Der Puffer in W14 entfällt. Die Spielwelten folgen:
+ag *Sets* bis *Complete Lattices* in W11, ab *Galois Connections* in
+W12; fg *Sets* bis *Order* in W13, ab *Eventually* in W14.
 
 Seit dem 22.12.2026 (Wunsch des Autors: W11 war zu dünn, W13 zu
 dick): Grundlagen (2.2) und Zahlen (2.1) teilen sich ein Deck
@@ -105,7 +112,7 @@ Seit dem 24.11.2026 ist das Kapitel Maßtheorie mitsamt Extrablatt
 gestrichen; Wahrscheinlichkeit ist jetzt Kapitel 2.8 (`2.8-a`,
 `2.8-b`, vorher `2.9-a`, `2.9-b`).
 
-Kapitelpaare teilen sich einen Termin: 2.1+2.2 (W10), 2.3+2.4 (W11), 2.5 mit dem Beginn von 2.6 (W12). Notation (1.8)
+Kapitelpaare teilen sich einen Termin: 2.1+2.2 (W10), 2.3 mit 2.4 bis Knaster-Tarski (W11), die Galois-Verbindungen aus 2.4 mit 2.5 (W12). Notation (1.8)
 hat seit dem 24.11.2026 eine eigene Vorlesung (W9). Seit dem 27.10.2026 gibt
 es kein eigenes Kapitel *Terme* mehr: 1.2 *Typen und Terme I*
 (Universen, Funktionen, induktive Typen, Strukturen) und 1.4 *Typen

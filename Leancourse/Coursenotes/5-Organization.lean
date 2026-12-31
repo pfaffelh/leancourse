@@ -53,10 +53,11 @@ used without the other.
   * [Sets and types](slides/2-3-sets-and-types/) —
     {ref "sets-and-types"}[chapter]
   * [Orders and lattices](slides/2-4-orders-lattices/) —
-    {ref "orders-and-lattices"}[chapter], same lecture as the sets
+    {ref "orders-and-lattices"}[chapter], two lectures: up to
+    Knaster-Tarski with the sets, Galois connections with the algebra
   * [The algebraic hierarchy](slides/2-5-algebra/) —
-    {ref "algebraic-hierarchy-mathlib"}[chapter], opens the lecture
-    that continues with the filters
+    {ref "algebraic-hierarchy-mathlib"}[chapter], after the Galois
+    connections
   * [Filters in Mathlib](slides/2-6-filters/) —
     {ref "filters"}[chapter], two lectures
   * [Monads and discrete probability](slides/2-7-probability/) —
@@ -206,42 +207,42 @@ written at the start of the lab.
 * + 11
   + Mon 11.01.
   + Lecture
-  + Sets and types; orders, lattices, Galois connections
+  + Sets and types; orders, part 1 (up to the Knaster-Tarski theorem)
   + {ref "sets-and-types"}[2.3], {ref "orders-and-lattices"}[2.4]
 * + 11
   + Wed 13.01.
   + Lab
-  + Proof engineering from the {ref "tactics"}[Appendix]; the game [Orders and Algebra](https://lean.mathematik.uni-freiburg.de/ag/), worlds *Sets* and *Functions* to *Galois Connections*
+  + Proof engineering from the {ref "tactics"}[Appendix]; the game [Orders and Algebra](https://lean.mathematik.uni-freiburg.de/ag/), worlds *Sets* and *Functions* to *Complete Lattices*
   + `A-a`, `A-b`
 * + 12
   + Mon 18.01.
   + Lecture
-  + The algebraic hierarchy; filters, part 1
-  + {ref "algebraic-hierarchy-mathlib"}[2.5], {ref "filters"}[2.6]
+  + Orders, part 2 (Galois connections); the algebraic hierarchy
+  + {ref "orders-and-lattices"}[2.4], {ref "algebraic-hierarchy-mathlib"}[2.5]
 * + 12
   + Wed 20.01.
   + Lab
-  + The game [Orders and Algebra](https://lean.mathematik.uni-freiburg.de/ag/), from world *Group Axioms* on
+  + The game [Orders and Algebra](https://lean.mathematik.uni-freiburg.de/ag/), from world *Galois Connections* on
   + —
 * + 13
   + Mon 25.01.
   + Lecture
-  + Filters, part 2
+  + Filters, part 1
   + {ref "filters"}[2.6]
 * + 13
   + Wed 27.01.
   + Lab
-  + *Test 4*, then the game [The Filter Game](https://lean.mathematik.uni-freiburg.de/fg/)
+  + *Test 4*, then the game [The Filter Game](https://lean.mathematik.uni-freiburg.de/fg/), worlds *Sets* to *Order*
   + —
 * + 14
   + Mon 01.02.
   + Lecture
-  + Buffer; projects
-  + {ref "projects"}[Projects]
+  + Filters, part 2
+  + {ref "filters"}[2.6]
 * + 14
   + Wed 03.02.
   + Lab
-  + The game [The Filter Game](https://lean.mathematik.uni-freiburg.de/fg/), continued; projects
+  + The game [The Filter Game](https://lean.mathematik.uni-freiburg.de/fg/), from world *Eventually* on; projects
   + —
 * + 15
   + Mon 08.02.

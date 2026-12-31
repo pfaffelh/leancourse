@@ -314,6 +314,8 @@ The instance is a function of `n`: `CommRing (ZMod n)` is a type that depends on
 
 *Remark.* Every strictly ordered ring is ordered.
 
+*Example.* $`\mathbb C` with $`z \le w :\Leftrightarrow \operatorname{Re} z \le \operatorname{Re} w \wedge \operatorname{Im} z = \operatorname{Im} w` is a strictly ordered ring; $`i` and $`0` are incomparable. No _linear_ order makes $`\mathbb C` an ordered ring: there $`a \cdot a \ge 0` for all $`a`, so $`-1 = i \cdot i \ge 0` and $`1 = 1 \cdot 1 \ge 0`; adding $`1` to $`-1 \ge 0` gives $`0 \ge 1`, so $`0 = 1`.
+
 # Ordered rings in Lean
 
 In Lean the order is a separate class. `IsStrictOrderedRing ℝ` is a `Prop`-valued class with these conditions as fields.

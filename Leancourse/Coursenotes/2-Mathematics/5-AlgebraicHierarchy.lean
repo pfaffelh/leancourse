@@ -158,7 +158,7 @@ These are combined step by step:
 
 ```lean
 -- ℕ is an additive commutative monoid
-#check (inferInstance : AddCommMonoid ℕ)
+#synth AddCommMonoid ℕ
 
 -- Associativity is available as a lemma
 example (a b c : ℕ) : a + b + c = a + (b + c) :=
@@ -223,8 +223,8 @@ proofs `val * inv = 1` and `inv * val = 1`. The coercion
 group `Equiv.Perm α`, with composition as multiplication:
 
 ```lean
-#check (inferInstance : CommGroup ℚˣ)
-#check (inferInstance : Group (Equiv.Perm (Fin 3)))
+#synth CommGroup ℚˣ
+#synth Group (Equiv.Perm (Fin 3))
 
 -- A unit of ℚ is not zero
 example (x : ℚˣ) : (x : ℚ) ≠ 0 := x.ne_zero
@@ -240,7 +240,7 @@ tactic `group`, which proves every identity that holds in all groups:
 
 ```lean
 -- ℤ is an additive commutative group
-#check (inferInstance : AddCommGroup ℤ)
+#synth AddCommGroup ℤ
 
 -- Cancellation
 example (a b : ℤ) : a + b - b = a := by
@@ -302,8 +302,8 @@ nine as rules and proves `zero_mul` and `mul_zero` from them.
 identities that hold in all commutative (semi)rings.
 
 ```lean
-#check (inferInstance : CommRing ℤ)
-#check (inferInstance : Ring (Matrix (Fin 2) (Fin 2) ℤ))
+#synth CommRing ℤ
+#synth Ring (Matrix (Fin 2) (Fin 2) ℤ)
 
 -- Matrix multiplication is not commutative
 example : (!![0, 1; 0, 0] : Matrix (Fin 2) (Fin 2) ℤ)
@@ -350,8 +350,8 @@ $`\mathbb Z/p\mathbb Z` for a prime $`p`.
 
 ```lean
 -- ℝ is a field, hence also a commutative ring
-#check (inferInstance : Field ℝ)
-#check (inferInstance : CommRing ℝ)
+#synth Field ℝ
+#synth CommRing ℝ
 
 -- Division in a field
 example (a : ℝ) (ha : a ≠ 0) : a * a⁻¹ = 1 :=
@@ -409,6 +409,15 @@ $$`\begin{gathered} \exists\, x, y \in R:\; x \ne y, \qquad \forall a, b, c \in 
 *Remark.* _Strict_ refers to the last law, with $`<`. Every strictly
 ordered ring is ordered (`IsStrictOrderedRing.toIsOrderedRing`).
 
+*Example.* $`\mathbb C` with $`z \le w :\Leftrightarrow \operatorname{Re} z \le \operatorname{Re} w \wedge \operatorname{Im} z = \operatorname{Im} w` is a strictly ordered ring; $`i` and $`0` are incomparable. No _linear_ order makes $`\mathbb C` an ordered ring: there $`a \cdot a \ge 0` for all $`a`, so $`-1 = i \cdot i \ge 0` and $`1 = 1 \cdot 1 \ge 0`; adding $`1` to $`-1 \ge 0` gives $`0 \ge 1`, so $`0 = 1`.
+In Mathlib this order is `Complex.partialOrder`, an instance only after
+`open scoped ComplexOrder`:
+
+```lean
+open scoped ComplexOrder in
+#synth IsStrictOrderedRing ℂ
+```
+
 *In Lean.* Ordered variants are mixins. A _mixin_ is a `Prop`-valued
 class that adds laws relating classes already present. The order comes
 from its own class, and the mixin says that it is compatible with the
@@ -420,8 +429,8 @@ fields (`add_le_add_left`, `le_of_add_le_add_left`, `zero_le_one`,
   ordered field (like `ℝ` or `ℚ`).
 
 ```lean
-#check (inferInstance : LinearOrder ℝ)
-#check (inferInstance : IsStrictOrderedRing ℝ)
+#synth LinearOrder ℝ
+#synth IsStrictOrderedRing ℝ
 
 example (a b c : ℝ) (h : a ≤ b) : a + c ≤ b + c := by
   linarith
@@ -632,7 +641,7 @@ number := false
 
 ```lean
 -- Subgroups form a complete lattice
-#check (inferInstance : CompleteLattice (AddSubgroup ℤ))
+#synth CompleteLattice (AddSubgroup ℤ)
 ```
 
 *Definition* (generated subgroup). For a subset $`k \subseteq G`, the
@@ -901,8 +910,8 @@ tag := "navigating-hierarchy"
 When working with Mathlib's algebraic hierarchy, recall the
 exploration commands introduced in the Lean chapter: `#check` for
 types, `#print` for definitions and fields of typeclasses,
-`inferInstance` and `#synth C α` for checking whether a given
-instance exists, and `exact?` / `apply?` for lemma search.  In
+`#synth C α` for checking whether a given instance exists and
+which one Lean finds, and `exact?` / `apply?` for lemma search.  In
 addition:
 
 - Look at `Mathlib.Algebra` and `Mathlib.GroupTheory` for the files
@@ -913,10 +922,9 @@ addition:
 
 ```lean
 -- Check what instances ℝ has
-#check (inferInstance : Field ℝ)
-#check (inferInstance : LinearOrder ℝ)
-#check (inferInstance : AddCommGroup ℝ)
 #synth Field ℝ
+#synth LinearOrder ℝ
+#synth AddCommGroup ℝ
 #synth CommRing (ZMod 6)
 
 -- A general proof that works for any commutative ring

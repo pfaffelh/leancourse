@@ -171,10 +171,10 @@ Divisibility has its own lemmas, such as `Nat.dvd_antisymm`.
 
 ```lean
 -- Lean already knows that ℕ is linearly ordered:
-#check (inferInstance : LinearOrder ℕ)
+#synth LinearOrder ℕ
 
 -- Every linear order is a partial order:
-#check (inferInstance : PartialOrder ℕ)
+#synth PartialOrder ℕ
 
 -- A simple proof using transitivity
 example (a b c : ℕ) (hab : a ≤ b) (hbc : b ≤ c) :
@@ -410,12 +410,11 @@ the rules of the world *Complete Lattices* of the game.
 
 ```lean
 -- Set α is a complete lattice
-#check (inferInstance : CompleteLattice (Set ℕ))
+#synth CompleteLattice (Set ℕ)
 
 -- So are ℕ ∪ {∞} and the unit interval
-#check (inferInstance : CompleteLattice ℕ∞)
-#check (inferInstance :
-  CompleteLattice (Set.Icc (0 : ℝ) 1))
+#synth CompleteLattice ℕ∞
+#synth CompleteLattice (Set.Icc (0 : ℝ) 1)
 
 -- sSup of a family of sets is their union,
 -- sInf their intersection

@@ -249,7 +249,7 @@ Game, world *Orders*: rules {name}`le_refl`, {name}`le_trans`, {name}`le_antisym
 # Using the order axioms
 
 ```live -panel -stretch
-#check (inferInstance : LinearOrder ℕ)
+#synth LinearOrder ℕ
 
 example (a b c : ℕ) (hab : a ≤ b) (hbc : b ≤ c) :
     a ≤ c :=

@@ -177,37 +177,37 @@ tag := "groups"
 *Definition* (group). A _group_ is a monoid $`G` with a map
 $`a \mapsto a^{-1}` such that
 
-$$`\forall a \in G:\quad a^{-1} a = e.`
+$$`\forall a \in G:\quad a^{-1} \cdot a = e.`
 
-*Lemma.* $`\forall a \in G:\; a a^{-1} = e`. Only the left inverse is
+*Lemma.* $`\forall a \in G:\; a \cdot a^{-1} = e`. Only the left inverse is
 an axiom.
 
-*Remark.* Written out, a group has four axioms: $`(ab)c = a(bc)`,
-$`e a = a`, $`a e = a`, $`a^{-1} a = e`. The axiom $`a e = a` follows
+*Remark.* Written out, a group has four axioms: $`(a \cdot b) \cdot c = a \cdot (b \cdot c)`,
+$`e \cdot a = a`, $`a \cdot e = a`, $`a^{-1} \cdot a = e`. The axiom $`a \cdot e = a` follows
 from the other three. The game's world *Group Axioms* works with these
-three only and proves $`a e = a` and $`a a^{-1} = e` from them.
+three only and proves $`a \cdot e = a` and $`a \cdot a^{-1} = e` from them.
 
-*Definition* (abelian group). A group $`G` is _abelian_ if
-$`\forall a, b \in G:\; ab = ba`.
+*Definition* (commutative group). A group $`G` is _commutative_ if
+$`\forall a, b \in G:\; a \cdot b = b \cdot a`.
 
 *Definition* (unit). An element $`u` of a monoid $`M` is a _unit_ if
-$`\exists\, v \in M:\; u v = e \wedge v u = e`. The units form the set
+$`\exists\, v \in M:\; u \cdot v = e \wedge v \cdot u = e`. The units form the set
 $`M^\times`.
 
 *Lemma.* $`M^\times` is a group under the multiplication of $`M`.
 
 *Examples.*
-- $`(\mathbb Z, +, 0)`, abelian.
+- $`(\mathbb Z, +, 0)`, commutative.
 - The units $`R^\times` of a ring $`R` (units of the monoid
   $`(R, \cdot, 1)`). For a field, $`K^\times = K \setminus \{0\}`,
   e.g. $`\mathbb Q^\times = \mathbb Q \setminus \{0\}`.
 - The permutations $`S_n` of $`\{1, \dots, n\}` under composition. For
-  $`n \ge 3` it is not abelian.
+  $`n \ge 3` it is not commutative.
 
 *In Lean.*
 - `Group α` : multiplicative group (inverse written `a⁻¹`, typed `\inv` or `\-1`).
 - `AddGroup α` : additive group (inverse written `-a`).
-- `CommGroup α`, `AddCommGroup α` : commutative (abelian) versions.
+- `CommGroup α`, `AddCommGroup α` : commutative versions.
 
 `Group G` extends `Monoid G`. Its fields are therefore `mul_assoc`,
 `one_mul`, `mul_one` (from the monoid) and `inv_mul_cancel`
@@ -229,7 +229,7 @@ group `Equiv.Perm α`, with composition as multiplication:
 -- A unit of ℚ is not zero
 example (x : ℚˣ) : (x : ℚ) ≠ 0 := x.ne_zero
 
--- S₃ is not abelian
+-- S₃ is not commutative
 example : Equiv.swap (0 : Fin 3) 1 * Equiv.swap 1 2
     ≠ Equiv.swap 1 2 * Equiv.swap 0 1 := by
   decide
@@ -268,14 +268,14 @@ the `add_` versions.
 tag := "rings-and-fields"
 %%%
 
-*Definition* (ring). A _ring_ is an abelian group $`(R, +, 0)`, with
+*Definition* (ring). A _ring_ is a commutative group $`(R, +, 0)`, with
 inverse $`a \mapsto -a`, together with an operation $`\cdot` and an
 element $`1 \in R` such that $`(R, \cdot, 1)` is a monoid and
 
-$$`\begin{gathered} \forall a, b, c \in R:\quad a (b + c) = ab + ac, \qquad (a + b) c = ac + bc, \\ 0 \cdot a = 0 = a \cdot 0. \end{gathered}`
+$$`\begin{gathered} \forall a, b, c \in R:\quad a \cdot (b + c) = a \cdot b + a \cdot c, \qquad (a + b) \cdot c = a \cdot c + b \cdot c, \\ 0 \cdot a = 0 = a \cdot 0. \end{gathered}`
 
 *Definition* (commutative ring). A ring $`R` is _commutative_ if
-$`\forall a, b \in R:\; ab = ba`.
+$`\forall a, b \in R:\; a \cdot b = b \cdot a`.
 
 *Examples.* $`\mathbb Z`, $`\mathbb Z/n\mathbb Z`, the polynomials
 $`\mathbb R[x]`. The $`2 \times 2` matrices over $`\mathbb Z` form a
@@ -286,7 +286,7 @@ follows from the other axioms. Mathlib keeps it as an axiom
 (`zero_mul`, `mul_zero`) because `Ring` extends `Semiring`, where there
 is no $`-a` and it does not follow.
 
-*Lemma.* $`\forall a, b \in R:\; (-a)\, b = -(ab) \;\wedge\; a\, (-b) = -(ab)`
+*Lemma.* $`\forall a, b \in R:\; (-a) \cdot b = -(a \cdot b) \;\wedge\; a \cdot (-b) = -(a \cdot b)`
 (`neg_mul`, `mul_neg`).
 
 *In Lean.*
@@ -329,7 +329,7 @@ number := false
 $`\exists\, x, y \in K:\; x \ne y` and a map $`a \mapsto a^{-1}` such
 that
 
-$$`\forall a \in K:\quad a \ne 0 \;\Rightarrow\; a\, a^{-1} = 1, \qquad 0^{-1} = 0.`
+$$`\forall a \in K:\quad a \ne 0 \;\Rightarrow\; a \cdot a^{-1} = 1, \qquad 0^{-1} = 0.`
 
 *Remark.* Textbooks ask for $`0 \ne 1` (equivalent to
 $`\exists\, x \ne y`) and an inverse for each $`a \ne 0`;
@@ -337,7 +337,7 @@ $`0^{-1} = 0` is a convention that makes $`a \mapsto a^{-1}` total
 ({ref "junk-values"}[junk values] in chapter 2.1).
 
 *Lemma.* A field has no zero divisors:
-$`\forall a, b \in K:\; ab = 0 \Rightarrow a = 0 \vee b = 0`.
+$`\forall a, b \in K:\; a \cdot b = 0 \Rightarrow a = 0 \vee b = 0`.
 
 *Examples.* $`\mathbb Q`, $`\mathbb R`, $`\mathbb C`, and
 $`\mathbb Z/p\mathbb Z` for a prime $`p`.
@@ -397,14 +397,14 @@ number := false
 *Definition* (ordered ring). A ring $`R` with a partial order $`\le`
 is _ordered_ if $`0 \le 1` and
 
-$$`\forall a, b, c \in R:\quad a \le b \Rightarrow a + c \le b + c, \qquad 0 \le c \wedge a \le b \;\Rightarrow\; c a \le c b \;\wedge\; a c \le b c.`
+$$`\forall a, b, c \in R:\quad a \le b \Rightarrow a + c \le b + c, \qquad 0 \le c \wedge a \le b \;\Rightarrow\; c \cdot a \le c \cdot b \;\wedge\; a \cdot c \le b \cdot c.`
 
 *Definition* (strictly ordered ring). A ring $`R` with a partial
 order $`\le` is _strictly ordered_ if it satisfies the first two laws
 of an ordered ring ($`0 \le 1` and $`a \le b \Rightarrow a + c \le b + c`)
 and
 
-$$`\begin{gathered} \exists\, x, y \in R:\; x \ne y, \qquad \forall a, b, c \in R:\quad a + b \le a + c \Rightarrow b \le c, \\ 0 < c \wedge a < b \;\Rightarrow\; c a < c b \;\wedge\; a c < b c. \end{gathered}`
+$$`\begin{gathered} \exists\, x, y \in R:\; x \ne y, \qquad \forall a, b, c \in R:\quad a + b \le a + c \Rightarrow b \le c, \\ 0 < c \wedge a < b \;\Rightarrow\; c \cdot a < c \cdot b \;\wedge\; a \cdot c < b \cdot c. \end{gathered}`
 
 *Remark.* _Strict_ refers to the last law, with $`<`. Every strictly
 ordered ring is ordered (`IsStrictOrderedRing.toIsOrderedRing`).
@@ -438,21 +438,21 @@ tag := "morphisms"
 *Definition* (monoid homomorphism). A map $`f : M \to N` between
 monoids is a _monoid homomorphism_ if
 
-$$`f(e) = e, \qquad \forall a, b \in M:\; f(ab) = f(a)\, f(b).`
+$$`f(e) = e, \qquad \forall a, b \in M:\; f(a \cdot b) = f(a) \cdot f(b).`
 
 *Definition* (group homomorphism). A _group homomorphism_ is a monoid
 homomorphism between groups.
 
 *Lemma.* Let $`f : G \to H` be a map between groups with
-$`\forall a, b \in G:\; f(ab) = f(a) f(b)`. Then $`f(e) = e` and
+$`\forall a, b \in G:\; f(a \cdot b) = f(a) \cdot f(b)`. Then $`f(e) = e` and
 $`\forall a \in G:\; f(a^{-1}) = f(a)^{-1}`.
 
-*Proof.* From $`f(e) = f(e e) = f(e) f(e)` cancel $`f(e)`. From
-$`f(a^{-1}) f(a) = f(a^{-1} a) = f(e) = e` and uniqueness of inverses,
+*Proof.* From $`f(e) = f(e \cdot e) = f(e) \cdot f(e)` cancel $`f(e)`. From
+$`f(a^{-1}) \cdot f(a) = f(a^{-1} \cdot a) = f(e) = e` and uniqueness of inverses,
 $`f(a^{-1}) = f(a)^{-1}`.
 
 *Remark.* So between groups $`f(e) = e` is redundant, and textbooks
-define a group homomorphism by $`f(ab) = f(a) f(b)` alone. Between
+define a group homomorphism by $`f(a \cdot b) = f(a) \cdot f(b)` alone. Between
 monoids it is not redundant, since cancelling is not available.
 
 *Definition* (ring homomorphism). A map $`f : R \to S` between rings
@@ -470,7 +470,7 @@ $`\ker f = \{a \in R : f(a) = 0\}`.
 
 *Examples.*
 - $`\exp : (\mathbb R, +) \to (\mathbb R_{>0}, \cdot)`, since
-  $`e^{a+b} = e^a e^b`.
+  $`e^{a+b} = e^a \cdot e^b`.
 - The sign $`S_n \to \{\pm 1\}` of a permutation; its kernel is the
   group $`A_n` of even permutations.
 - The reduction $`\mathbb Z \to \mathbb Z/n\mathbb Z`, a ring
@@ -540,7 +540,7 @@ tag := "substructures"
 *Definition* (submonoid). A subset $`H \subseteq M` of a monoid $`M`
 is a _submonoid_ if
 
-$$`e \in H, \qquad \forall a, b \in H:\; ab \in H.`
+$$`e \in H, \qquad \forall a, b \in H:\; a \cdot b \in H.`
 
 *Definition* (subgroup). A submonoid $`H` of a group $`G` is a
 _subgroup_ if
@@ -561,17 +561,17 @@ $`2 + 3 = 5 \notin 2\mathbb Z \cup 3\mathbb Z`.
 
 *Definition* (normal subgroup). A subgroup $`N` of $`G` is _normal_ if
 
-$$`\forall n \in N,\; g \in G:\quad g\, n\, g^{-1} \in N.`
+$$`\forall n \in N,\; g \in G:\quad g \cdot n \cdot g^{-1} \in N.`
 
-*Remark.* Equivalently, $`\forall g \in G:\; g N g^{-1} = N`. In
+*Remark.* Equivalently, $`\forall g \in G:\; g \cdot N \cdot g^{-1} = N`. In
 Mathlib this is the class `Subgroup.Normal` with the single field
 `conj_mem`.
 
-*Lemma.* In an abelian group every subgroup is normal. The kernel of a
+*Lemma.* In a commutative group every subgroup is normal. The kernel of a
 group homomorphism is a normal subgroup.
 
-*Proof.* In an abelian group $`g n g^{-1} = n`. For the kernel: if
-$`f(a) = e`, then $`f(g a g^{-1}) = f(g)\, e\, f(g)^{-1} = e`.
+*Proof.* In a commutative group $`g \cdot n \cdot g^{-1} = n`. For the kernel: if
+$`f(a) = e`, then $`f(g \cdot a \cdot g^{-1}) = f(g) \cdot e \cdot f(g)^{-1} = e`.
 
 *In Lean.* Mathlib provides types for substructures of algebraic objects:
 - `Subgroup G` : a subgroup of `G`.
@@ -665,12 +665,13 @@ tag := "quotients"
 *Definition* (ideal). A submonoid $`I` of $`(R, +, 0)`, for a
 commutative ring $`R`, is an _ideal_ if
 
-$$`\forall r \in R,\; a \in I:\quad r a \in I.`
+$$`\forall r \in R,\; a \in I:\quad r \cdot a \in I.`
 
-*Remark.* Then $`-a = (-1)\, a \in I`, so $`I` is an additive
+*Remark.* Then $`-a = (-1) \cdot a \in I`, so $`I` is an additive
 subgroup, as in the textbook definition. In Mathlib, `Ideal R` is
 `Submodule R R`: a submodule extends an additive submonoid by exactly
-this condition, with the scalar multiplication $`r \cdot a = r a`.
+this condition, with the ring multiplication $`r \cdot a` as scalar
+multiplication `r • a`.
 
 *Examples.* $`(n) = n\mathbb Z \subseteq \mathbb Z`; $`\{0\}` and
 $`R`; the kernel of a ring homomorphism.
@@ -680,7 +681,7 @@ relation $`a \sim b :\Leftrightarrow a - b \in I` is an equivalence
 relation. The _quotient ring_ $`R/I` is the set of its classes
 $`a + I = \{a + x : x \in I\}`, with
 
-$$`(a + I) + (b + I) = (a + b) + I, \qquad (a + I)(b + I) = ab + I.`
+$$`(a + I) + (b + I) = (a + b) + I, \qquad (a + I) \cdot (b + I) = a \cdot b + I.`
 
 *Lemma.* These operations are well defined, and $`R/I` is a
 commutative ring. For $`a, b \in R`:
@@ -693,9 +694,9 @@ $`R \to R/I` with kernel $`I`.
 *Example.* $`\mathbb Z/(n) = \mathbb Z/n\mathbb Z`.
 
 *Definition* (quotient group). Let $`N` be a normal subgroup of $`G`.
-The _quotient group_ $`G/N` is the set of classes $`gN` of the
-equivalence relation $`a \sim b :\Leftrightarrow a^{-1} b \in N`, with
-$`(gN)(hN) = (gh)N`.
+The _quotient group_ $`G/N` is the set of classes $`g \cdot N` of the
+equivalence relation $`a \sim b :\Leftrightarrow a^{-1} \cdot b \in N`, with
+$`(g \cdot N) \cdot (h \cdot N) = (g \cdot h) \cdot N`.
 
 *Lemma.* This multiplication is well defined, and $`G/N` is a group.
 Normality is what makes it well defined.
@@ -755,7 +756,7 @@ number := false
 
 *Definition* (ring isomorphism). A bijection $`f : R \to S` between
 rings is a _ring isomorphism_ if
-$`\forall a, b \in R:\; f(a + b) = f(a) + f(b) \wedge f(ab) = f(a)\, f(b)`.
+$`\forall a, b \in R:\; f(a + b) = f(a) + f(b) \wedge f(a \cdot b) = f(a) \cdot f(b)`.
 
 *Remark.* Then $`f(0) = 0` and $`f(1) = 1` follow, so a ring
 isomorphism is the same as a bijective ring homomorphism. In Mathlib,

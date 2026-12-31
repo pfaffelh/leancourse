@@ -133,7 +133,7 @@ $$`\forall a, b, c \in M:\quad (a \cdot b) \cdot c = a \cdot (b \cdot c), \qquad
 :::
 
 ```live -panel -stretch
-#check (inferInstance : AddCommMonoid ℕ)
+#synth AddCommMonoid ℕ
 example (a b c : ℕ) : a + b + c = a + (b + c) :=
   add_assoc a b c
 ```
@@ -144,25 +144,25 @@ example (a b c : ℕ) : a + b + c = a + (b + c) :=
 ::::vstack
 *Definition (group).* A _group_ is a monoid $`G` with a map $`a \mapsto a^{-1}` such that
 
-$$`\forall a \in G:\quad a^{-1} a = e.`
+$$`\forall a \in G:\quad a^{-1} \cdot a = e.`
 ::::
 :::::
 
 :::::class "thm"
 ::::vstack
-*Lemma.* $`\forall a \in G:\; a a^{-1} = e`. Only the left inverse is an axiom.
+*Lemma.* $`\forall a \in G:\; a \cdot a^{-1} = e`. Only the left inverse is an axiom.
 ::::
 :::::
 
-*Remark.* Written out: $`(ab)c = a(bc)`, $`e a = a`, $`a e = a`, $`a^{-1} a = e`. The game's own class `WeakGroup` (not Mathlib's `Group`) drops $`a e = a`; it follows from the other three axioms.
+*Remark.* Written out: $`(a \cdot b) \cdot c = a \cdot (b \cdot c)`, $`e \cdot a = a`, $`a \cdot e = a`, $`a^{-1} \cdot a = e`. The game's own class `WeakGroup` (not Mathlib's `Group`) drops $`a \cdot e = a`; it follows from the other three axioms.
 
 :::::class "thm"
 ::::vstack
-*Definition (abelian group).* A group $`G` is _abelian_ if $`\forall a, b \in G:\; ab = ba`.
+*Definition (commutative group).* A group $`G` is _commutative_ if $`\forall a, b \in G:\; a \cdot b = b \cdot a`.
 ::::
 :::::
 
-*Examples.* $`(\mathbb Z, +, 0)`; the units $`R^\times` of a ring, e.g. $`\mathbb Q^\times = \mathbb Q \setminus \{0\}`; the permutations $`S_n` of $`\{1, \dots, n\}` under composition, not abelian for $`n \ge 3`.
+*Examples.* $`(\mathbb Z, +, 0)`; the units $`R^\times` of a ring, e.g. $`\mathbb Q^\times = \mathbb Q \setminus \{0\}`; the permutations $`S_n` of $`\{1, \dots, n\}` under composition, not commutative for $`n \ge 3`.
 
 :::notes
 The definition is Mathlib's `Group`: `mul_assoc`, `one_mul`, `mul_one`, `inv_mul_cancel`. The game's world Group Axioms starts from three of them, without `mul_one` (class `WeakGroup`), and proves both right-hand versions.
@@ -170,11 +170,11 @@ The definition is Mathlib's `Group`: `mul_assoc`, `one_mul`, `mul_one`, `inv_mul
 
 # Groups in Lean
 
-`Group G` extends `Monoid G`, so its fields are {name}`mul_assoc`, {name}`one_mul`, {name}`mul_one` and {name}`inv_mul_cancel`. {name}`mul_inv_cancel` is a theorem. The game's `WeakGroup` drops `mul_one` as well.
+`Group G` extends `Monoid G`, so its fields are {name}`mul_assoc`, {name}`one_mul`, {name}`mul_one` and {name}`inv_mul_cancel`. {name}`mul_inv_cancel` is a theorem. The game's `WeakGroup` drops `mul_one` as well. Commutative groups are `CommGroup G` and `AddCommGroup G`.
 
 ```live -panel -stretch
-#check (inferInstance : CommGroup ℚˣ)
-#check (inferInstance : Group (Equiv.Perm (Fin 3)))
+#synth CommGroup ℚˣ
+#synth Group (Equiv.Perm (Fin 3))
 
 example : Equiv.swap (0 : Fin 3) 1 * Equiv.swap 1 2
     ≠ Equiv.swap 1 2 * Equiv.swap 0 1 := by
@@ -206,15 +206,15 @@ A lemma proved for `[Group G]` applies to every group in Mathlib.
 
 :::::class "thm"
 ::::vstack
-*Definition (ring).* A _ring_ is an abelian group $`(R, +, 0)`, with inverse $`a \mapsto -a`, together with an operation $`\cdot` and an element $`1 \in R` such that $`(R, \cdot, 1)` is a monoid and
+*Definition (ring).* A _ring_ is a commutative group $`(R, +, 0)`, with inverse $`a \mapsto -a`, together with an operation $`\cdot` and an element $`1 \in R` such that $`(R, \cdot, 1)` is a monoid and
 
-$$`\begin{gathered} \forall a, b, c \in R:\quad a (b + c) = ab + ac, \qquad (a + b) c = ac + bc, \\ 0 \cdot a = 0 = a \cdot 0. \end{gathered}`
+$$`\begin{gathered} \forall a, b, c \in R:\quad a \cdot (b + c) = a \cdot b + a \cdot c, \qquad (a + b) \cdot c = a \cdot c + b \cdot c, \\ 0 \cdot a = 0 = a \cdot 0. \end{gathered}`
 ::::
 :::::
 
 :::::class "thm"
 ::::vstack
-*Definition (commutative ring).* A ring $`R` is _commutative_ if $`\forall a, b \in R:\; ab = ba`.
+*Definition (commutative ring).* A ring $`R` is _commutative_ if $`\forall a, b \in R:\; a \cdot b = b \cdot a`.
 ::::
 :::::
 
@@ -226,7 +226,7 @@ $$`\begin{gathered} \forall a, b, c \in R:\quad a (b + c) = ab + ac, \qquad (a +
 
 :::::class "thm"
 ::::vstack
-*Lemma.* $`\forall a, b \in R:\; (-a)\, b = -(ab) \;\wedge\; a\, (-b) = -(ab)`. These are theorems ({name}`neg_mul`, {name}`mul_neg`).
+*Lemma.* $`\forall a, b \in R:\; (-a) \cdot b = -(a \cdot b) \;\wedge\; a \cdot (-b) = -(a \cdot b)`. These are theorems ({name}`neg_mul`, {name}`mul_neg`).
 ::::
 :::::
 
@@ -235,8 +235,8 @@ $$`\begin{gathered} \forall a, b, c \in R:\quad a (b + c) = ab + ac, \qquad (a +
 `Ring R`, `CommRing R`. The axioms are the lemmas {name}`add_assoc`, {name}`add_comm`, {name}`zero_add`, {name}`neg_add_cancel`, {name}`mul_assoc`, {name}`one_mul`, {name}`mul_one`, {name}`mul_add`, {name}`add_mul`, {name}`zero_mul`, {name}`mul_zero`.
 
 ```live -panel -stretch
-#check (inferInstance : CommRing ℤ)
-#check (inferInstance : Ring (Matrix (Fin 2) (Fin 2) ℤ))
+#synth CommRing ℤ
+#synth Ring (Matrix (Fin 2) (Fin 2) ℤ)
 
 example {R : Type*} [CommRing R] (a b : R) :
     (a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2 := by
@@ -251,7 +251,7 @@ example {R : Type*} [CommRing R] (a b : R) :
 ::::vstack
 *Definition (field).* A _field_ is a commutative ring $`K` with $`\exists\, x, y \in K:\; x \ne y` and a map $`a \mapsto a^{-1}` such that
 
-$$`\forall a \in K:\quad a \ne 0 \;\Rightarrow\; a\, a^{-1} = 1, \qquad 0^{-1} = 0.`
+$$`\forall a \in K:\quad a \ne 0 \;\Rightarrow\; a \cdot a^{-1} = 1, \qquad 0^{-1} = 0.`
 ::::
 :::::
 
@@ -259,7 +259,7 @@ $$`\forall a \in K:\quad a \ne 0 \;\Rightarrow\; a\, a^{-1} = 1, \qquad 0^{-1} =
 
 :::::class "thm"
 ::::vstack
-*Lemma.* A field has no zero divisors: $`\forall a, b \in K:\; ab = 0 \Rightarrow a = 0 \vee b = 0`.
+*Lemma.* A field has no zero divisors: $`\forall a, b \in K:\; a \cdot b = 0 \Rightarrow a = 0 \vee b = 0`.
 ::::
 :::::
 
@@ -302,13 +302,13 @@ The instance is a function of `n`: `CommRing (ZMod n)` is a type that depends on
 
 :::::class "thm"
 ::::vstack
-*Definition (ordered ring).* A ring with a partial order $`\le` is _ordered_ if $`0 \le 1` and for all $`a, b, c`: $`a \le b \Rightarrow a + c \le b + c`; $`0 \le c \wedge a \le b \Rightarrow c a \le c b \wedge a c \le b c`.
+*Definition (ordered ring).* A ring with a partial order $`\le` is _ordered_ if $`0 \le 1` and for all $`a, b, c`: $`a \le b \Rightarrow a + c \le b + c`; $`0 \le c \wedge a \le b \Rightarrow c \cdot a \le c \cdot b \wedge a \cdot c \le b \cdot c`.
 ::::
 :::::
 
 :::::class "thm"
 ::::vstack
-*Definition (strictly ordered ring).* A ring with a partial order is _strictly ordered_ if it satisfies the first two laws of an ordered ring and $`\exists\, x \ne y`; $`a + b \le a + c \Rightarrow b \le c`; $`0 < c \wedge a < b \Rightarrow c a < c b \wedge a c < b c`.
+*Definition (strictly ordered ring).* A ring with a partial order is _strictly ordered_ if it satisfies the first two laws of an ordered ring and $`\exists\, x \ne y`; $`a + b \le a + c \Rightarrow b \le c`; $`0 < c \wedge a < b \Rightarrow c \cdot a < c \cdot b \wedge a \cdot c < b \cdot c`.
 ::::
 :::::
 
@@ -319,8 +319,8 @@ The instance is a function of `n`: `CommRing (ZMod n)` is a type that depends on
 In Lean the order is a separate class. `IsStrictOrderedRing ℝ` is a `Prop`-valued class with these conditions as fields.
 
 ```live -panel -stretch
-#check (inferInstance : LinearOrder ℝ)
-#check (inferInstance : IsStrictOrderedRing ℝ)
+#synth LinearOrder ℝ
+#synth IsStrictOrderedRing ℝ
 
 example (a b c : ℝ) (h : a ≤ b) : a + c ≤ b + c := by
   linarith
@@ -336,7 +336,7 @@ example (a b c : ℝ) (h : a ≤ b) : a + c ≤ b + c := by
 ::::vstack
 *Definition (monoid homomorphism).* A map $`f : M \to N` between monoids is a _monoid homomorphism_ if
 
-$$`f(e) = e, \qquad \forall a, b \in M:\; f(ab) = f(a)\, f(b).`
+$$`f(e) = e, \qquad \forall a, b \in M:\; f(a \cdot b) = f(a) \cdot f(b).`
 ::::
 :::::
 
@@ -348,7 +348,7 @@ $$`f(e) = e, \qquad \forall a, b \in M:\; f(ab) = f(a)\, f(b).`
 
 :::::class "thm"
 ::::vstack
-*Lemma.* For a group homomorphism, $`\forall a \in G:\; f(a^{-1}) = f(a)^{-1}`. Moreover $`f(e) = e` already follows from $`f(ab) = f(a) f(b)`, which is the textbook definition.
+*Lemma.* For a group homomorphism, $`\forall a \in G:\; f(a^{-1}) = f(a)^{-1}`. Moreover $`f(e) = e` already follows from $`f(a \cdot b) = f(a) \cdot f(b)`, which is the textbook definition.
 ::::
 :::::
 
@@ -388,7 +388,7 @@ example (f : ℤ →+* ℚ) : f 0 = 0 := map_zero f
 
 :::::class "thm"
 ::::vstack
-*Definition (submonoid).* A subset $`H \subseteq M` of a monoid $`M` is a _submonoid_ if $`e \in H` and $`\forall a, b \in H:\; ab \in H`.
+*Definition (submonoid).* A subset $`H \subseteq M` of a monoid $`M` is a _submonoid_ if $`e \in H` and $`\forall a, b \in H:\; a \cdot b \in H`.
 ::::
 :::::
 
@@ -414,11 +414,11 @@ example (f : ℤ →+* ℚ) : f 0 = 0 := map_zero f
 ::::vstack
 *Definition (normal subgroup).* A subgroup $`N` of $`G` is _normal_ if
 
-$$`\forall n \in N,\; g \in G:\quad g\, n\, g^{-1} \in N.`
+$$`\forall n \in N,\; g \in G:\quad g \cdot n \cdot g^{-1} \in N.`
 ::::
 :::::
 
-*Remark.* Equivalently, $`\forall g \in G:\; g N g^{-1} = N`.
+*Remark.* Equivalently, $`\forall g \in G:\; g \cdot N \cdot g^{-1} = N`.
 
 :::::class "thm"
 ::::vstack
@@ -447,7 +447,7 @@ example {G H : Type*} [Group G] [Group H] (f : G →* H)
 # Subgroups form a complete lattice
 
 ```live -panel -stretch
-#check (inferInstance : CompleteLattice (AddSubgroup ℤ))
+#synth CompleteLattice (AddSubgroup ℤ)
 ```
 
 - `⊥`: the trivial subgroup; `⊤`: the whole group
@@ -465,11 +465,11 @@ The order API applies to subgroups, ideals and subrings.
 ::::vstack
 *Definition (ideal).* A submonoid $`I` of $`(R, +, 0)`, for a commutative ring $`R`, is an _ideal_ if
 
-$$`\forall r \in R,\; a \in I:\quad r a \in I.`
+$$`\forall r \in R,\; a \in I:\quad r \cdot a \in I.`
 ::::
 :::::
 
-*Remark.* Then $`-a = (-1)\, a \in I`, so $`I` is an additive subgroup, as in the textbook definition. In Mathlib, `Ideal R` is `Submodule R R`, an additive submonoid with this condition.
+*Remark.* Then $`-a = (-1) \cdot a \in I`, so $`I` is an additive subgroup, as in the textbook definition. In Mathlib, `Ideal R` is `Submodule R R`, an additive submonoid with this condition.
 
 *Examples.* $`(n) = n\mathbb Z \subseteq \mathbb Z`; the kernel of a ring homomorphism.
 
@@ -477,7 +477,7 @@ $$`\forall r \in R,\; a \in I:\quad r a \in I.`
 ::::vstack
 *Definition (quotient ring).* $`a \sim b :\Leftrightarrow a - b \in I` is an equivalence relation. The _quotient ring_ $`R/I` is the set of its classes $`a + I`, with
 
-$$`(a + I) + (b + I) = (a + b) + I, \qquad (a + I)(b + I) = ab + I.`
+$$`(a + I) + (b + I) = (a + b) + I, \qquad (a + I) \cdot (b + I) = a \cdot b + I.`
 ::::
 :::::
 
@@ -495,7 +495,7 @@ $$`\begin{gathered} a + I = b + I \;\Leftrightarrow\; a - b \in I, \\ \text{in p
 
 :::::class "thm"
 ::::vstack
-*Definition (quotient group).* For a normal subgroup $`N` of $`G`, the _quotient group_ $`G/N` is the set of classes $`gN` of $`a \sim b :\Leftrightarrow a^{-1} b \in N`, with $`(gN)(hN) = (gh)N`.
+*Definition (quotient group).* For a normal subgroup $`N` of $`G`, the _quotient group_ $`G/N` is the set of classes $`g \cdot N` of $`a \sim b :\Leftrightarrow a^{-1} \cdot b \in N`, with $`(g \cdot N) \cdot (h \cdot N) = (g \cdot h) \cdot N`.
 ::::
 :::::
 
@@ -598,7 +598,7 @@ example {G H : Type*} [Group G] [Group H] (f g : G →* H)
 
 # Navigating the hierarchy
 
-- `#check (inferInstance : C α)` and `#synth C α`: does `α` carry `C`?
+- `#synth C α`: does `α` carry `C`, and by which instance?
 - `#print C`: the fields and parents of a class
 - `exact?`, `apply?`, `#loogle`: lemma search
 - Names read the conclusion left to right, hypotheses after `of`: `le_sup_left` (`a ≤ a ⊔ b`), `inv_inv` (`a⁻¹⁻¹ = a`), `le_of_lt` (`a < b → a ≤ b`).

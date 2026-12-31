@@ -221,6 +221,8 @@ Anschluss an den Kurs: Kapitel 2.4, *Galois connections*.
 | Rückwärtsmartingale: Konvergenz f.s. und in L¹ | a | mittel | K9 |
 | Markov-Ketten aus Ionescu-Tulcea; Ehrenfest-Kette | a | mittel | K11 |
 | Konvergenz endlicher Ketten gegen die stationäre Verteilung (Doeblin oder Kopplung) | a | mittel | K11, K26 |
+| Markov-Halbgruppen in stetiger Zeit als Monoidhomomorphismus `Multiplicative ℝ≥0 →* Kernel α α` (das Monoid `Kernel α α` mit `∘ₖ` und `Kernel.id` und Chapman–Kolmogorov für `κ ^ n` sind da); Beispiele: endlicher Zustandsraum mit `exp (t • Q)`, Poisson-Prozess; Vorbild `Real.expMonoidHom` | a | mittel | K13, K17 |
+| C₀-Halbgruppen und Generator (Definitionen; uniform stetig = `exp (t • A)` mit beschränktem `A`) | a | mittel bis schwer | K17 |
 | Galton–Watson: Aussterbewahrscheinlichkeit als kleinster Fixpunkt; Martingal `Zₙ/mⁿ` | a | mittel | K13 |
 | Poisson-Prozess aus Exponentialzeiten; Ausdünnung; Poissonsches Zufallsmaß mit endlicher Intensität | a | mittel | K15, K30 |
 | Hewitt–Savage-0-1-Gesetz | a | mittel | K4, K27 |

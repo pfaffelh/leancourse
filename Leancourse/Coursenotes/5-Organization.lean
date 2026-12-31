@@ -50,6 +50,10 @@ used without the other.
   * [Numbers and foundations](slides/2-1-numbers-foundations/) — one
     lecture, chapters {ref "numbers"}[2.1] and
     {ref "universes-axioms"}[2.2]
+  * [Sets and types](slides/2-3-sets-and-types/) —
+    {ref "sets-and-types"}[chapter]
+  * [Orders and lattices](slides/2-4-orders-lattices/) —
+    {ref "orders-and-lattices"}[chapter], same lecture as the sets
 
 A deck appears here when its chapter is taught.
 

@@ -46,6 +46,30 @@ tag := "rings-and-fields"
 
 This section is published right before the chapter is taught.
 
+## Fields
+%%%
+tag := "fields-def"
+number := false
+%%%
+
+This section is published right before the chapter is taught.
+
+## The integers mod n
+%%%
+tag := "zmod-ring"
+number := false
+%%%
+
+This section is published right before the chapter is taught.
+
+## Ordered rings
+%%%
+tag := "ordered-rings"
+number := false
+%%%
+
+This section is published right before the chapter is taught.
+
 # Morphisms
 %%%
 tag := "morphisms"
@@ -60,9 +84,48 @@ tag := "substructures"
 
 This section is published right before the chapter is taught.
 
+## Subgroups form a complete lattice
+%%%
+tag := "subgroup-lattice"
+number := false
+%%%
+
+This section is published right before the chapter is taught.
+
 # Quotient structures
 %%%
 tag := "quotients"
+%%%
+
+This section is published right before the chapter is taught.
+
+## The integers mod 6 as a quotient
+%%%
+tag := "zmod-six-quotient"
+number := false
+%%%
+
+This section is published right before the chapter is taught.
+
+# The Chinese remainder theorem
+%%%
+tag := "chinese-remainder"
+%%%
+
+This section is published right before the chapter is taught.
+
+## Sums and intersections of ideals in Lean
+%%%
+tag := "ideal-sums"
+number := false
+%%%
+
+This section is published right before the chapter is taught.
+
+## The Chinese remainder theorem in Lean
+%%%
+tag := "crt-lean"
+number := false
 %%%
 
 This section is published right before the chapter is taught.

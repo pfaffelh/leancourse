@@ -61,6 +61,14 @@ tag := "principal-filter"
 
 This section is published right before the chapter is taught.
 
+## Infima of filters
+%%%
+tag := "filter-infima"
+number := false
+%%%
+
+This section is published right before the chapter is taught.
+
 # The atTop filter
 %%%
 tag := "atTop-filter"
@@ -96,9 +104,23 @@ tag := "filter-tendsto"
 
 This section is published right before the chapter is taught.
 
+# Continuity
+%%%
+tag := "filter-continuity"
+%%%
+
+This section is published right before the chapter is taught.
+
 # Filter.Eventually and Filter.Frequently
 %%%
 tag := "eventually-frequently"
+%%%
+
+This section is published right before the chapter is taught.
+
+# Limits through the order
+%%%
+tag := "filter-tendsto-order"
 %%%
 
 This section is published right before the chapter is taught.

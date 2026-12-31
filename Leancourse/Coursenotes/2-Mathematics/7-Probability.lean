@@ -22,6 +22,44 @@ tag := "probability"
 
 This section is published right before the chapter is taught.
 
+# Monads
+%%%
+tag := "monad-definition"
+%%%
+
+This section is published right before the chapter is taught.
+
+## Reading a monad
+%%%
+number := false
+tag := "reading-monad"
+%%%
+
+This section is published right before the chapter is taught.
+
+## Examples
+%%%
+number := false
+tag := "monad-examples"
+%%%
+
+This section is published right before the chapter is taught.
+
+# Monads in Lean
+%%%
+tag := "monads-in-lean"
+%%%
+
+This section is published right before the chapter is taught.
+
+## `do`-notation
+%%%
+number := false
+tag := "do-notation"
+%%%
+
+This section is published right before the chapter is taught.
+
 # Monads in mathematics
 %%%
 tag := "monads"

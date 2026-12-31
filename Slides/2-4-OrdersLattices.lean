@@ -22,16 +22,16 @@ namespace SlidesOrders
 #doc (Slides) "Orders and lattices" =>
 
 ```css
-.reveal section:has(.thm, .math) h2 { text-align: left; font-size: 1.05em; border-bottom: 2px solid #34499a; padding-bottom: 0.15em; margin-bottom: 0.4em; }
-.reveal section:has(.thm, .math) p { text-align: left; font-size: 0.68em; margin: 0.3em 0; line-height: 1.25; }
-.reveal section:has(.thm, .math) ol, .reveal section:has(.thm, .math) ul { display: block; margin: 0.1em 0 0.1em 1.6em; }
-.reveal section:has(.thm, .math) li { font-size: 0.68em; margin: 0.05em 0; line-height: 1.25; }
-.reveal section:has(.thm, .math) li p { font-size: 1em; margin: 0; }
+.reveal section:has(.thm, .proof, .mslide) h2 { text-align: left; font-size: 1.05em; border-bottom: 2px solid #34499a; padding-bottom: 0.15em; margin-bottom: 0.4em; }
+.reveal section:has(.thm, .proof, .mslide) p { text-align: left; font-size: 0.68em; margin: 0.3em 0; line-height: 1.25; }
+.reveal section:has(.thm, .proof, .mslide) ol, .reveal section:has(.thm, .proof, .mslide) ul { display: block; margin: 0.1em 0 0.1em 1.6em; }
+.reveal section:has(.thm, .proof, .mslide) li { font-size: 0.68em; margin: 0.05em 0; line-height: 1.25; }
+.reveal section:has(.thm, .proof, .mslide) li p { font-size: 1em; margin: 0; }
 .reveal .r-vstack.thm, .reveal .r-vstack.proof { align-items: stretch; justify-content: flex-start; }
 .reveal .r-vstack.thm { background: #eef0f7; border-radius: 6px; box-shadow: 2px 3px 6px rgba(0,0,0,0.25); padding: 0 0.6em 0.15em; margin: 0.2em 0 0.35em; overflow: hidden; }
 .reveal .r-vstack.thm > p:first-child { margin-top: 0; }
 .reveal .r-vstack.thm > p:first-child > strong:first-child { display: block; background: #34499a; color: #fff; font-weight: normal; margin: 0 -0.88em 0.2em; padding: 0.06em 0.88em; }
-.reveal section:has(.thm, .math) .katex-display { margin: 0.2em 0; }
+.reveal section:has(.thm, .proof, .mslide) .katex-display { margin: 0.2em 0; }
 .reveal .r-vstack.proof::after { content: "\25A1"; align-self: flex-end; font-size: 0.8em; margin-top: -1.3em; }
 .reveal section p { font-size: 0.8em; line-height: 1.32; margin: 0.42em 0; }
 .reveal section p.key, .reveal section .key p { color: #1b91ff; }
@@ -52,11 +52,11 @@ namespace SlidesOrders
 .reveal .r-hstack { align-items: flex-start; justify-content: center; gap: 0.6em; }
 .reveal .r-hstack > .r-vstack:has(.hasse-arrow) { align-self: center; }
 .reveal .r-hstack .r-vstack > * { margin: 0.1em 0; }
-.reveal section img.hasse { height: 240px; max-width: none; margin: 0.1em 0; }
+.reveal section img.hasse { height: 200px; max-width: none; margin: 0.1em 0; }
 .reveal .r-hstack > .r-vstack { flex-shrink: 0; }
-.reveal .r-hstack .r-vstack > p:first-child:not(.hasse-arrow) { font-size: 0.65em; margin: 0; white-space: nowrap; }
+.reveal .r-hstack .r-vstack > p:first-child:not(.hasse-arrow) { font-size: 0.5em; margin: 0; white-space: nowrap; }
 .reveal section p.hasse-cap, .reveal section .hasse-cap p { font-size: 0.55em; color: #52514e; text-align: center; white-space: nowrap; }
-.reveal section p.hasse-arrow, .reveal section .hasse-arrow p { font-size: 0.6em; color: #2a78d6; margin: 0; }
+.reveal section p.hasse-arrow, .reveal section .hasse-arrow p { font-size: 0.5em; color: #2a78d6; margin: 0; }
 .reveal section p.hasse-arrow.head, .reveal section .head p { font-size: 1.4em; line-height: 0.8; }
 ```
 
@@ -138,7 +138,7 @@ The subsets of a type form a complete lattice. Monotone maps on a complete latti
 
 # Examples of orders
 
-:::class "math"
+:::class "mslide"
 *Examples.*
 :::
 
@@ -149,7 +149,11 @@ The subsets of a type form a complete lattice. Monotone maps on a complete latti
 
 # Drawing an order
 
-*Definition* (Hasse diagram). An arrow `a → b` for each covering pair `a ⋖ b`: `a < b ∧ ∀ c, a < c → ¬ c < b`.
+:::::class "thm"
+::::vstack
+*Definition (Hasse diagram).* An arrow `a → b` for each covering pair `a ⋖ b`: `a < b ∧ ∀ c, a < c → ¬ c < b`.
+::::
+:::::
 
 :::::::hstack
 ::::::vstack
@@ -305,7 +309,7 @@ $$`a \sqcap b \le a, \qquad a \sqcap b \le b, \qquad c \le a \wedge c \le b \Rig
 
 # Examples of lattices
 
-:::class "math"
+:::class "mslide"
 *Examples.*
 :::
 
@@ -386,7 +390,7 @@ $$`\begin{gathered} \forall s \in S:\; s \le \sup S, \qquad (\forall s \in S:\; 
 
 # Examples of complete lattices
 
-:::class "math"
+:::class "mslide"
 *Examples.*
 :::
 
@@ -654,7 +658,7 @@ The proof uses only `l a ≤ b ↔ a ≤ u b` and monotonicity, nothing about se
 
 # Eight theorems
 
-:::class "math"
+:::class "mslide"
 *Setting.* $`A`, $`B` preorders, $`l : A \to B`, $`u : B \to A` with $`l \dashv u`; further hypotheses in each theorem.
 :::
 
